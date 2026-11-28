@@ -15,7 +15,7 @@ def check_no_extra_files(directory, allowed, turn_in_files=None, recursive=False
     # entry actually a subject's own "you must not leave any additional
     # files" rule (present in every C0X/rush/bsq/shell subject's own
     # Instructions chapter, and explicitly the *first* preliminary check
-    # on bsq's real defense evaluation sheet, ahead of norm/compile) - this
+    # in a bsq defense, ahead of norm/compile) - this
     # was never enforced anywhere in the pipeline before.
     if not os.path.isdir(directory):
         return True

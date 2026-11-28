@@ -83,35 +83,34 @@ VALID_MAPS = {
         "..........\n"
     ),
 
-    # --- Mirrors the "Feature Tests" (Test 00-Test 10) from bsq's defense
-    # evaluation sheet - Test 00 is already covered above by "1x1 single
-    # empty cell".
-    "eval sheet Test 01: 1x1 map that cannot be filled": "1.ox\no\n",
-    "eval sheet Test 02: 5x5 map": _grid_map(
+    # --- Ten feature maps, from a 1x1 map with no free cell to 1000x1000
+    # (a 1x1 single empty cell is covered above).
+    "1x1 map that cannot be filled": "1.ox\no\n",
+    "5x5 map": _grid_map(
         5, 5, ".", "o", "x", lambda r, c: (r, c) in {(0, 4), (2, 2), (4, 0)}
     ),
-    "eval sheet Test 03: 8x8 chessboard (tie-break must pick topmost, then leftmost)": (
+    "8x8 chessboard (tie-break must pick topmost, then leftmost)": (
         _grid_map(8, 8, ".", "o", "x", lambda r, c: (r + c) % 2 == 0)
     ),
-    "eval sheet Test 04: 10x10 map": _grid_map(
+    "10x10 map": _grid_map(
         10, 10, ".", "o", "x", lambda r, c: (r * 3 + c * 5) % 11 == 0
     ),
-    "eval sheet Test 05: 10x10 map with non-default special characters (digits)": (
+    "10x10 map with non-default special characters (digits)": (
         _grid_map(10, 10, "1", "2", "3", lambda r, c: (r * 3 + c * 5) % 11 == 0)
     ),
-    "eval sheet Test 06: non-square 150x100 map": _grid_map(
+    "non-square 150x100 map": _grid_map(
         100, 150, ".", "o", "x", lambda r, c: (r * 7 + c * 13) % 23 == 0
     ),
-    "eval sheet Test 07: empty 100x100 map": _grid_map(
+    "empty 100x100 map": _grid_map(
         100, 100, ".", "o", "x", lambda r, c: False
     ),
-    "eval sheet Test 08: 100x100 map with obstacles": _grid_map(
+    "100x100 map with obstacles": _grid_map(
         100, 100, ".", "o", "x", lambda r, c: (r * 7 + c * 13) % 23 == 0
     ),
-    "eval sheet Test 09: 100x100 with two equal-size (6x6) solutions, topmost-leftmost wins": (
+    "100x100 with two equal-size (6x6) solutions, topmost-leftmost wins": (
         _two_block_map(100, 100, 6, (10, 10), (60, 60))
     ),
-    "eval sheet Test 10: 1000x1000 map": _grid_map(
+    "1000x1000 map": _grid_map(
         1000, 1000, ".", "o", "x", lambda r, c: (r * 31 + c * 17) % 97 == 0
     ),
 }
