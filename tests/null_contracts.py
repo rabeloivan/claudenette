@@ -5,7 +5,6 @@ house rule checks termination, not an invented return value for unspecified
 NULL behavior. Shell programs are tested through their real CLI, not main(NULL).
 """
 from pathlib import Path
-import os
 import re
 import tempfile
 

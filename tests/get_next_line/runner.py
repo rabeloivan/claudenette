@@ -224,9 +224,9 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
                            CasePresentation('Static variables', f'{static_count} declarations',
                                             expected='at most one static variable',
                                             actual=f'{static_count} declarations', details=(('Buffer', label),)))
-            except Exception as error:
+            except Exception as exc:
                 report(f'{label} variable declarations can be checked', False,
-                       f'{type(error).__name__}: {error}')
+                       f'{type(exc).__name__}: {exc}')
             print_test_section('Input and returned lines — ' + label)
             for description, data in file_cases(buffer_size):
                 execute(binary, 'file', [data], f'{label}, {description}')

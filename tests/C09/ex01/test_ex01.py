@@ -42,7 +42,7 @@ def run_C09_ex01(student_file):
         shutil.copytree(os.path.join(resource_dir, "includes"), os.path.join(test_env, "includes"))
         shutil.copy(student_file, os.path.join(test_env, "Makefile"))
 
-        print_command_execution(f"make (in a scratch dir seeded with our own srcs/+includes/)")
+        print_command_execution("make (in a scratch dir seeded with our own srcs/+includes/)")
 
         lib_path = os.path.join(test_env, "libft.a")
         obj_paths = [os.path.join(test_env, "srcs", n.replace(".c", ".o")) for n in SRCS]

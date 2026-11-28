@@ -6,7 +6,7 @@ from utils.ui import (
 )
 
 from ...shell_utils import run_sh
-from ..chelou import BASE_NBR1, BASE_NBR2, expected_output
+from ..chelou import expected_output
 
 # The subject's two worked examples, verbatim. They are graded like any other
 # case AND used as a self-check on tests/shell01/chelou.py below - if a future

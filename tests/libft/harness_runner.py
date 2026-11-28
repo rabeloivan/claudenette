@@ -27,7 +27,7 @@ REFS_DIR = os.path.join(LIBFT_DIR, "refs")
 
 console = Console()
 
-_REF_ARCHIVE = []
+_REF_ARCHIVE: list[str | None] = []
 
 
 def harness_path(function_name):

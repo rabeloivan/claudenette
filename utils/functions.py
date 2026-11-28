@@ -89,7 +89,7 @@ SYMBOL_ALIASES = {
 # directory holding one or two, but libft turns in 43 flat files at the
 # repository root, which without this cache is ~1,850 compilations for a
 # single run. Keyed on (path, mtime, flags) so an edited file is re-read.
-_DEFINED_CACHE = {}
+_DEFINED_CACHE: dict[tuple, set[str]] = {}
 
 
 def get_defined_functions(file_path, extra_flags=None):
@@ -151,7 +151,7 @@ def _defined_functions_uncached(file_path, extra_flags=None):
             os.remove(obj_path)
 
 
-_ALLOWED_CHECKED = {}
+_ALLOWED_CHECKED: dict[tuple, bool] = {}
 
 
 def check_allowed_functions(file_path, allowed, extra_flags=None, strict_symbols=None, announce=True):

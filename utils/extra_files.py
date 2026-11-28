@@ -7,7 +7,7 @@ from utils.ui import print_command_execution
 
 console = Console()
 
-_CHECKED = {}
+_CHECKED: dict[tuple, bool] = {}
 
 
 def check_no_extra_files(directory, allowed, turn_in_files=None, recursive=False):

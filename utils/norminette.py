@@ -43,7 +43,7 @@ def _could_not_check(filename, reason):
 # directory of its own, but libft's 45 keys share one, so a header turned in
 # there (main.turned_in_headers) would otherwise be re-checked, and its result
 # re-printed, once per key. Keyed on mtime so an edited file is re-read.
-_CHECKED = {}
+_CHECKED: dict[tuple, bool] = {}
 
 
 def _cache_key(file_path, extra_rules=None):

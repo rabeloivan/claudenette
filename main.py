@@ -398,7 +398,7 @@ if __name__ == "__main__":
     print()
 
     start_time = time.time()
-    results = []
+    results: list[tuple[str, str]] = []
     # Display names of any separately evaluated entries, kept out of the
     # mandatory score streak. Libft 19.3 has no such entries.
     bonus_names = set()

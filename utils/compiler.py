@@ -28,7 +28,7 @@ HARNESS_FLAGS = ["-fsigned-char"]
 # meant to begin at 1 - can still pass by luck; catching those would take a
 # second build with =zero, deliberately not paid for.
 _STACK_INIT_FLAG = "-ftrivial-auto-var-init=pattern"
-_stack_init_supported = []
+_stack_init_supported: list[bool] = []
 
 
 def _harness_flags():
@@ -50,7 +50,7 @@ def _harness_flags():
 # Sources the grader itself supplies to every build of the current entry, such as
 # the ft_putchar.c Piscine Reloaded promises: "we will compile your code with our
 # ft_putchar.c". main.py sets them per entry, so no other entry inherits them.
-_LINKED_SOURCES = []
+_LINKED_SOURCES: list[str] = []
 
 
 def set_linked_sources(paths):

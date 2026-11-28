@@ -1,3 +1,4 @@
+from collections.abc import Callable
 import os
 import re
 
@@ -88,7 +89,10 @@ TURN_IN_FILES = [name for name in ALLOWED_FILES if name != '.git']
 PRESERVE_ORDER = True
 
 # Subject 19.3, read down each column in Part 1. All three parts are mandatory.
-_PART1 = [
+# (display name, runner, allowed functions, options)
+_Entry = tuple[str, Callable[..., object], list[str], dict[str, list[str]]]
+
+_PART1: list[_Entry] = [
     ("ft_isalpha", run_libft_ft_isalpha, [], {}),
     ("ft_isdigit", run_libft_ft_isdigit, [], {}),
     ("ft_isalnum", run_libft_ft_isalnum, [], {}),
@@ -115,7 +119,7 @@ _PART1 = [
     ("ft_strdup", run_libft_ft_strdup, ["malloc"], {}),
 ]
 
-_PART2 = [
+_PART2: list[_Entry] = [
     ("ft_substr", run_libft_ft_substr, ["malloc"], {}),
     ("ft_strjoin", run_libft_ft_strjoin, ["malloc"], {}),
     ("ft_strtrim", run_libft_ft_strtrim, ["malloc"], {}),
@@ -129,7 +133,7 @@ _PART2 = [
     ("ft_putnbr_fd", run_libft_ft_putnbr_fd, ["write"], {}),
 ]
 
-_PART3 = [
+_PART3: list[_Entry] = [
     ("ft_lstnew", run_libft_ft_lstnew, ["malloc"], {}),
     ("ft_lstadd_front", run_libft_ft_lstadd_front, [], {}),
     ("ft_lstsize", run_libft_ft_lstsize, [], {}),
