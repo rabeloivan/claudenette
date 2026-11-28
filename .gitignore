@@ -10,6 +10,7 @@
 !/requirements.txt
 !/tests/
 !/utils/
+!/assets/
 
 # Runtime source and the exact data files read by C09 and shell00 tests.
 /tests/**
@@ -22,6 +23,10 @@
 /utils/**
 !/utils/**/
 !/utils/**/*.py
+
+# README images only.
+/assets/**
+!/assets/*.png
 
 # Never publish generated artifacts, reference submissions or AI metadata,
 # even when they appear inside an otherwise permitted source directory.

@@ -7,20 +7,7 @@ in, and how your code behaves.
 > Claudenette is an unofficial study aid, not affiliated with 42. Its tests are its
 > own, not the Moulinette's, so passing here does not guarantee passing there.
 
-```
-~/libft $> claudenette --compact ft_strlen ft_strlcpy ft_strchr ft_strdup ft_split
-
-FUNCTION                                   TESTS                                      RESULT
-ft_strlen                              ✓×27  (27/27)                                      OK
-ft_strlcpy                    ✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓  (23/23)                            OK
-ft_strchr                           ✓×16  ✖×22  (16/38)                                   KO
-ft_strdup                              ✓×25  (25/25)                                      OK
-ft_split                               ✓×32  (32/32)                                      OK
-
-Result:      ft_strlen: OK, ft_strlcpy: OK, ft_strchr: KO, ft_strdup: OK, ft_split: OK
-Final score: 40/100
-Status:      FAILED
-```
+![Claudenette --compact on a get_next_line submission: both parts OK, 125/100](assets/compact-get-next-line.png)
 
 ## Table of Contents
 
