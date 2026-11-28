@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -96,3 +97,33 @@ def mentions_libtool(makefile_path):
         if "libtool" in stripped:
             return True
     return False
+
+
+def makefile_wildcards(makefile_path):
+    """Lines of a Makefile that select files by wildcard.
+
+    Sources must be listed by name, never selected by wildcard. Flagged: the $(wildcard ...) function, a $(shell ...) that
+    lists files, and a glob in a variable or rule line (`SRC = *.c`). Recipe
+    lines (tab-indented commands such as `rm -f *.o`) and `%` pattern rules are
+    not file selection and stay allowed.
+    """
+    try:
+        with open(makefile_path, encoding="utf-8", errors="replace") as handle:
+            lines = handle.read().splitlines()
+    except OSError:
+        return []
+    found = []
+    continued = False  # inside a backslash-continued variable or rule line
+    for number, line in enumerate(lines, 1):
+        code = line.split("#", 1)[0]
+        recipe = line.startswith("\t") and not continued
+        continued = code.rstrip().endswith("\\") and not recipe
+        if not code.strip():
+            continue
+        selected = code.split("=", 1)[1] if "=" in code and not recipe else code
+        if re.search(r"\$[({]\s*wildcard\b", code) or re.search(
+                r"\$[({]\s*shell\s+[^)}]*\b(?:ls|find)\b", code):
+            found.append(f"line {number}: {line.strip()}")
+        elif not recipe and re.search(r"[*?]", selected):
+            found.append(f"line {number}: {line.strip()}")
+    return found

@@ -13,6 +13,7 @@ from utils.ui import (
 from ..build_utils import (
     archive_defines,
     archive_is_ar,
+    makefile_wildcards,
     mentions_libtool,
     run_make,
     seeded_copy,
@@ -83,6 +84,15 @@ def run_libft_makefile(student_file):
             title='Language flags', result='-std=c99 absent',
         )
 
+        # Sources listed by name: a wildcard in the Makefile fails.
+        wildcards = makefile_wildcards(os.path.join(build_dir, "Makefile"))
+        check(
+            not wildcards,
+            "the Makefile lists sources without wildcards",
+            detail="; ".join(wildcards) or None,
+            title='Source list', result='no wildcard',
+        )
+
         # 2. the library is an ar archive, not a libtool one
         check(
             archive_is_ar(lib_path),
@@ -147,6 +157,16 @@ def run_libft_makefile(student_file):
             f"`make {NAME}` (the $(NAME) rule) builds the library",
             title='Library target', result=NAME + ' created',
         )
+
+        # Subject 19.3: "Declaring global variables is strictly forbidden."
+        # Imported here to avoid a cycle: tests.source_globals imports
+        # tests.libft.build_utils.
+        from tests.source_globals import globals_check
+        from pathlib import Path
+        run_make(build_dir, ["fclean"])
+        no_globals, count = globals_check(Path(build_dir))
+        check(no_globals, "the sources declare no global variables",
+              detail=count, title='Global variables', result='none declared')
 
         print_exercise_result("Makefile", passed_count, total_count)
         return passed_count == total_count

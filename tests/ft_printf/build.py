@@ -7,7 +7,8 @@ import shutil
 import subprocess
 import tempfile
 
-from tests.libft.build_utils import archive_defines, archive_is_ar, mentions_libtool, run_make
+from tests.libft.build_utils import (archive_defines, archive_is_ar, makefile_wildcards,
+                                     mentions_libtool, run_make)
 from utils.functions import COMPILER_ARTIFACTS, SYMBOL_ALIASES
 from utils.runner import TestUnavailable
 from utils.ui import CasePresentation
@@ -63,6 +64,11 @@ def check_makefile(project, check):
           'compile commands use -Wall, -Wextra and -Werror', dry[-1200:],
           presentation=CasePresentation('Compilation flags', '-Wall -Wextra -Werror',
                                         expected='-Wall -Wextra -Werror', actual=dry[-1200:]))
+    wildcards = [f'{path.relative_to(project)} {line}' for path in sorted(project.rglob('Makefile'))
+                 if '.git' not in path.parts for line in makefile_wildcards(str(path))]
+    check(not wildcards, 'the Makefile lists sources without wildcards', '; '.join(wildcards),
+          presentation=CasePresentation('Source list', 'no wildcard', expected='sources listed by name',
+                                        actual='; '.join(wildcards)))
     check(all(not mentions_libtool(str(path)) for path in project.rglob('Makefile')),
           'Makefile follows the subject restriction on libtool',
           presentation=CasePresentation('Archive tool', 'libtool absent', actual='libtool invoked'))
