@@ -1,6 +1,7 @@
 """get_next_line 14.3, with its optional multiple-descriptor bonus."""
 from pathlib import Path
 
+from ..libft import get_advisories as readme_advisories
 from .runner import BUFFER_SIZES, run_mandatory, run_bonus
 
 PRESERVE_ORDER = True
@@ -27,3 +28,8 @@ def get_mapping():
                                   for size in BUFFER_SIZES]},
         )
     return mapping
+
+
+def get_advisories():
+    # Chapter V: the same README rules as Libft and ft_printf.
+    return readme_advisories()

@@ -74,8 +74,9 @@ scores only what it ran: run the whole project to know where you stand.
 | Option | Effect |
 | --- | --- |
 | `--compact` | Show the summary table only, without the details of each case |
-| `--skip-norm` | Do not run norminette |
+| `--skip-norm` | Do not run norminette (refused where no norminette check runs, such as shell exercises) |
 | `--skip-fn` | Do not check for forbidden functions |
+| `--version` | Print the Claudenette version and exit |
 
 Without `--compact`, every case is shown with what was called, what was expected
 and what your code returned.

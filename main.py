@@ -91,6 +91,7 @@ def output_layout(module_name):
     if module in DELIMITED_STAGES:
         return 'delimited'
     return 'blocks' if module in BLOCK_STAGES else None
+from utils import __version__
 from utils.compiler import set_linked_sources
 from utils.extra_files import check_no_extra_files
 from utils.functions import check_allowed_functions
@@ -138,6 +139,14 @@ def oracle_hint(tool):
     if package is None:
         return f"install the package providing {tool}"
     return f"{tool} should be provided by the campus ({package}); ask campus staff if missing"
+
+
+def uses_norminette(entry):
+    """Whether grading this mapping entry runs norminette at all."""
+    options = entry[3] if len(entry) == 4 else {}
+    if options.get("runner_checks_norm"):
+        return True
+    return not options.get("skip_precheck", False)
 
 
 def preflight(test_map, skip_norm, skip_fn):
@@ -330,6 +339,10 @@ def get_current_exercise_mapping():
 
 
 if __name__ == "__main__":
+    # Answers from anywhere, before the banner and the submission-directory check.
+    if "--version" in sys.argv[1:]:
+        print(f"Claudenette version {__version__}")
+        sys.exit(0)
     print_header()
 
     test_map, dir_name, test_module = get_current_exercise_mapping()
@@ -358,12 +371,13 @@ if __name__ == "__main__":
     compact = "--compact" in argv
 
     unknown_flags = [
-        a for a in argv if a.startswith("-") and a not in ("--skip-norm", "--skip-fn", "--compact")
+        a for a in argv if a.startswith("-")
+        and a not in ("--skip-norm", "--skip-fn", "--compact", "--version")
     ]
     if unknown_flags:
         error_msg = f"Unknown option: {' '.join(unknown_flags)}"
         console.print(f"[deep_pink2]{error_msg:^{BANNER_WIDTH}s}[/deep_pink2]")
-        fix_msg = "Valid options: --skip-norm, --skip-fn, --compact"
+        fix_msg = "Valid options: --skip-norm, --skip-fn, --compact, --version"
         console.print(f"[white]{fix_msg:^{BANNER_WIDTH}s}[/white]")
         sys.exit(EXIT_NO_VERDICT)
 
@@ -386,6 +400,16 @@ if __name__ == "__main__":
             sys.exit(EXIT_NO_VERDICT)
 
         sorted_paths = filtered_paths
+
+    # --skip-norm bypasses norminette only. Where no selected exercise runs it
+    # (shell exercises, a lone Makefile), the flag would merely hide that nothing
+    # was skipped.
+    if skip_norm and not any(uses_norminette(test_map[k]) for k in sorted_paths):
+        error_msg = f"--skip-norm does not apply: {display_name} runs no norminette check."
+        console.print(f"[deep_pink2]{error_msg:^{BANNER_WIDTH}s}[/deep_pink2]")
+        fix_msg = "Run again without --skip-norm."
+        console.print(f"[white]{fix_msg:^{BANNER_WIDTH}s}[/white]")
+        sys.exit(EXIT_NO_VERDICT)
 
     # Preflight the filtered set, not the whole module: asking for `ex00` must
     # not fail because some other exercise needs a tool this run never reaches.
@@ -751,7 +775,8 @@ if __name__ == "__main__":
     get_advisories = getattr(test_module, "get_advisories", None)
     advisories = get_advisories() if callable(get_advisories) else []
     if advisories:
-        if compact or test_module.__name__ != 'tests.ft_printf' or bonus_blocked:
+        # Their last block already ends with a blank line.
+        if compact or test_module.__name__ not in ('tests.ft_printf', 'tests.get_next_line') or bonus_blocked:
             print()
         for line in advisories:
             console.print(f"[yellow]Note: {line}[/yellow]", highlight=False)
