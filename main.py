@@ -299,6 +299,7 @@ def get_current_exercise_mapping():
         "libft",
         "get_next_line",
         "ft_printf",
+        "push_swap",
     }
 
     if re.match(r"^C(0[0-9]|1[0-3])$", current_dir):
@@ -350,7 +351,7 @@ if __name__ == "__main__":
     if test_map is None:
         error_msg = (
             f"Current directory '{dir_name}' does not match expected pattern "
-            "(C00~13, rush00, rush01, rush02, bsq, shell00, shell01, piscine_reloaded, libft, get_next_line, ft_printf)."
+            "(C00~13, rush00, rush01, rush02, bsq, shell00, shell01, piscine_reloaded, libft, get_next_line, ft_printf, push_swap)."
         )
         fix_msg = "Please navigate to an appropriate directory to run tests."
         console.print(f"[deep_pink2]{error_msg:^{BANNER_WIDTH}s}[/deep_pink2]")
@@ -444,7 +445,8 @@ if __name__ == "__main__":
     for student_file_path in sorted_paths:
         with exercise_report(lambda: results[-1], compact=compact,
                              concise=piscine or test_module.__name__ in (
-                                 'tests.libft', 'tests.ft_printf', 'tests.get_next_line'),
+                                 'tests.libft', 'tests.ft_printf', 'tests.get_next_line',
+                                 'tests.push_swap'),
                              presenter=presenters.get(student_file_path),
                              stages=output_layout(test_module.__name__)):
             mapping_entry = test_map[student_file_path]

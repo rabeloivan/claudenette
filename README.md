@@ -93,8 +93,12 @@ and what your code returned.
 | libft (19.3) | your repository root | 43 mandatory functions, list functions included; no bonus. README is a note only |
 | ft_printf (12.1) | `ft_printf` | A `bonus` rule enables two bonus groups. Output is compared against Linux/glibc, even on macOS |
 | get_next_line (14.3) | `get_next_line` | `BUFFER_SIZE` from 1 to 10000000, plus 0, -1 and INT_MAX; the bonus covers several file descriptors |
+| push_swap (1.2) | `push_swap` | Every strategy flag and `--bench` are checked; 3 values in at most 5 operations and 5 values in at most 15; adaptive under 2000 operations for 100 values and 12000 for 500. A `bonus` rule enables the checker. README is a note only |
 
 Directory names are case-insensitive.
+
+**In production:** the Python modules of the new common core (Python Modules 00–10)
+are being prepared and will be added in a future version.
 
 ## Reading the Result
 
@@ -192,8 +196,8 @@ avoids tools those exercises do not use.
 <summary><b>How reliable is it?</b></summary>
 
 Every exercise of every supported project is tested, on Ubuntu and macOS. Libft,
-ft_printf, get_next_line and C00–C13 had the most review; bsq, the rushes and the shell modules had
-less, so a gap is likelier there. Norminette is pinned to 3.3.60.
+ft_printf, get_next_line, push_swap and C00–C13 had the most review; bsq, the rushes
+and the shell modules had less, so a gap is likelier there. Norminette is pinned to 3.3.60.
 
 </details>
 
