@@ -52,8 +52,8 @@ def run_shell00_ex02(student_file):
                 # silently alters permission bits, confirmed empirically.
                 tf.extractall(scratch, filter="fully_trusted")
                 # Dates come from the archive: tarfile never restores a
-                # symlink's own mtime on extraction, while tar -xf - what
-                # the evaluator runs before ls -l - does.
+                # symlink's own mtime on extraction, while tar -xf (run
+                # before ls -l) does.
                 mtimes = {os.path.normpath(m.name): m.mtime for m in tf.getmembers()}
             extracted_ok = True
         except Exception as e:

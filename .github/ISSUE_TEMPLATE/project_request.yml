@@ -1,0 +1,17 @@
+name: Project Support Request
+description: Ask for a project or module Claudenette does not grade yet.
+labels: [enhancement]
+body:
+  - type: input
+    id: project
+    attributes:
+      label: Project
+      description: The project name and, if you know it, the subject version.
+      placeholder: minitalk (version 3)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Anything useful, such as the parts of the subject that are easy to get wrong.

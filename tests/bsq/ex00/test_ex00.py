@@ -21,7 +21,7 @@ ALLOWED = ["open", "close", "read", "write", "malloc", "free", "exit"]
 
 def _grid_map(rows, cols, empty_c, obstacle_c, full_c, is_obstacle):
     # Builds a well-formed map string from a per-cell predicate, for maps too
-    # large/regular to spell out as a literal - used by the eval-sheet-scale
+    # large/regular to spell out as a literal - used by the large-map
     # Feature Test cases below (Test 04 onward).
     header = f"{rows}{empty_c}{obstacle_c}{full_c}\n"
     body = "\n".join(

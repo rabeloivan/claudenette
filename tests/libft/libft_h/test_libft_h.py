@@ -145,7 +145,7 @@ def run_libft_libft_h(student_file):
         passed = 0
         print_test_section('Header validation')
 
-        # 1. Self-contained. Evaluation mains typically include only libft.h,
+        # 1. Self-contained. A test main typically includes only libft.h,
         #    so a header that leans on its includer - say, using size_t with no
         #    <stddef.h> of its own - builds fine alongside your .c files and
         #    breaks everything else. It is also the precondition for the

@@ -119,8 +119,8 @@ def run_variant(student_file, variant, variant_file):
     # exact output. INT_MIN/INT_MAX specifically: a guard against one
     # extreme (e.g. an abs()-style negation that only overflows at
     # INT_MIN) does not imply a guard against the other exists too - a real
-    # submission passed 100% on automated moulinette but scored 0 from
-    # human evaluators for guarding only INT_MIN, not INT_MAX, so both
+    # submission passed 100% on automated moulinette but scored 0 for
+    # guarding only INT_MIN, not INT_MAX, so both
     # boundaries are tested explicitly and independently, not just a small
     # representative negative number.
     robustness_cases = [

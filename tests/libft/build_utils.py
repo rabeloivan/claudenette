@@ -65,7 +65,7 @@ def archive_defines(archive_path):
     Every harness compiles the student's ft_*.c directly, so nothing else in
     the pipeline ever links against libft.a - a Makefile whose SRCS forgot a
     file built an archive missing that function and still scored OK, while
-    the evaluation links its tests against the archive and fails. Names are
+    a test linked against the archive fails. Names are
     compared by symbol, not by member file name, so a Makefile that builds its
     objects somewhere else or under other names is judged on what the linker
     will actually find. Leading underscores are stripped (Mach-O prefixes one).

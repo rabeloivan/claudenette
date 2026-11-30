@@ -1,0 +1,57 @@
+name: Wrong Result or Crash
+description: Claudenette gave a result you believe is wrong, or stopped with an error.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not paste your whole project: a few lines
+        that reproduce the problem are enough, and your code stays yours.
+  - type: input
+    id: project
+    attributes:
+      label: Project
+      description: The project or module you ran it on, and the exercise if any.
+      placeholder: get_next_line, C07 ex02, libft ft_split...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Claudenette version
+      description: The output of `python3 ~/claudenette/main.py --version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Campus machine (Ubuntu 22.04)
+        - Other Linux
+        - macOS
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The exact command, including filters and options.
+      placeholder: claudenette --compact ft_strchr
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Claudenette output
+      description: The failing case, with its expected and got values (or the error).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Why you think it is wrong
+      description: What the subject says, or what you expected and why.
+    validations:
+      required: true

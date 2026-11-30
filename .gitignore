@@ -11,6 +11,8 @@
 !/tests/
 !/utils/
 !/assets/
+!/SECURITY.md
+!/.github/
 
 # Runtime source and the exact data files read by C09 and shell00 tests.
 /tests/**
@@ -23,6 +25,11 @@
 /utils/**
 !/utils/**/
 !/utils/**/*.py
+
+# Issue templates only.
+/.github/**
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/*.yml
 
 # README images only.
 /assets/**

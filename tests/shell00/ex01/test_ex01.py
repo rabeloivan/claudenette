@@ -50,7 +50,7 @@ def run_shell00_ex01(student_file):
                 # so exact-bit preservation is what's actually needed here.
                 tf.extractall(scratch, filter="fully_trusted")
                 # Read from the archive, not the extracted file: tar -xf
-                # restores these, and so the evaluator's ls -l shows them.
+                # restores these, and so ls -l after extraction shows them.
                 mtimes = {os.path.normpath(m.name): m.mtime for m in tf.getmembers()}
             extracted_ok = True
         except Exception as e:
