@@ -186,6 +186,16 @@ def _run(root, part, check_symbols, name, norm_check=None):
               header.stderr, presentation=CasePresentation(
                   'Standalone compilation and ft_printf prototype',
                   expected='int ft_printf(const char *, ...)', actual=header.stderr or None))
+        print_test_section('Source requirements')
+        # Imported here: tests.source_globals imports tests.libft.build_utils.
+        from tests.source_globals import globals_check
+        try:
+            no_globals, count = globals_check(project, part != 'mandatory')
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            no_globals, count = False, f'could not verify global variables: {exc}'
+        check(no_globals, 'the sources declare no global variables', count,
+              presentation=CasePresentation('File-scope variables', 'none',
+                                            expected='no global variables', actual=count))
         cases = {'mandatory': mandatory_cases, 'width': width_cases, 'signs': sign_cases}[part]()
         lines = ['static void prepare_case(int index)', '{', '    switch (index)', '    {']
         for index, case in enumerate(cases):

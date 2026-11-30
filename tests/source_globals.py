@@ -11,6 +11,8 @@ from tests.libft.build_utils import run_make
 
 
 def globals_check(root, bonus=False):
+    from norminette.exceptions import CParsingError
+
     sources = [str(path) for path in sorted(root.rglob('*'))
                if path.suffix in ('.c', '.h') and '.git' not in path.parts
                and (bonus or not path.stem.endswith('_bonus'))]
@@ -40,6 +42,9 @@ def globals_check(root, bonus=False):
                     defines.extend((arg, command[index + 1]))
                 elif arg.startswith(('-D', '-U')):
                     defines.append(arg)
-        found, _ = variable_counts([source, *headers], [*flags, *defines])
+        try:
+            found, _ = variable_counts([source, *headers], [*flags, *defines])
+        except CParsingError as exc:  # norminette reports the same file as an error
+            return False, f'could not parse {Path(source).name} for global variables: {exc}'
         count += found
     return count == 0, f'{count} file-scope variable declarations'
