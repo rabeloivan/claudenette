@@ -4,6 +4,13 @@ A local tester for 42 projects. Run it inside your project directory and it chec
 what the Moulinette would look at: norminette, forbidden functions, the files you turn
 in, and how your code behaves.
 
+Claudenette is a test harness, not just an output diff. For C projects it compiles
+your functions into its own test programs and calls them directly, edge cases, NULL
+pointers, failed allocations and memory leaks included. For the Python modules it
+imports your code and calls your functions and classes directly.
+
+Made by a 42 student, for 42 students.
+
 > Claudenette is an unofficial study aid, not affiliated with 42. Its tests are its
 > own, not the Moulinette's, so passing here does not guarantee passing there.
 
@@ -38,7 +45,7 @@ git clone https://github.com/rabeloivan/claudenette.git ~/claudenette
 python3 ~/claudenette/install.py
 ```
 
-The installer puts its Python dependencies (`rich`, `norminette`) in
+The installer puts its Python dependencies (`rich`, `norminette`, `flake8`, `mypy`) in
 `~/claudenette/.deps/` and changes nothing else on your system. The C tools (`cc`,
 `make`, `ar`, `nm`) come from the campus machine.
 
@@ -74,7 +81,7 @@ scores only what it ran: run the whole project to know where you stand.
 | Option | Effect |
 | --- | --- |
 | `--compact` | Show the summary table only, without the details of each case |
-| `--skip-norm` | Do not run norminette (refused where no norminette check runs, such as shell exercises) |
+| `--skip-norm` | Do not run norminette (refused where no norminette check runs, such as shell and Python exercises) |
 | `--skip-fn` | Do not check for forbidden functions |
 | `--version` | Print the Claudenette version and exit |
 
@@ -93,12 +100,29 @@ and what your code returned.
 | libft (19.3) | your repository root | 43 mandatory functions, list functions included; no bonus. README is a note only |
 | ft_printf (12.1) | `ft_printf` | A `bonus` rule enables two bonus groups. Output is compared against Linux/glibc, even on macOS |
 | get_next_line (14.3) | `get_next_line` | `BUFFER_SIZE` from 1 to 10000000, plus 0, -1 and INT_MAX; the bonus covers several file descriptors |
-| push_swap (1.2) | `push_swap` | Every strategy flag and `--bench` are checked; 3 values in at most 5 operations and 5 values in at most 15; adaptive under 2000 operations for 100 values and 12000 for 500. A `bonus` rule enables the checker. README is a note only |
+| push_swap (1.2) *(preview)* | `push_swap` | Every strategy flag and `--bench` are checked; 3 values in at most 5 operations and 5 values in at most 15; adaptive under 2000 operations for 100 values and 12000 for 500. A `bonus` rule enables the checker. README is a note only |
+| Python Module 00: Growing Code (3.0) *(preview)* | `python-module-00`, `python_module_00` or `Python00` | flake8 replaces norminette; ex7 also runs mypy |
+| Python Module 01: Code Cultivation (3.2) *(preview)* | `python-module-01`, `python_module_01` or `Python01` | |
+| Python Module 02: Garden Guardian (3.0) *(preview)* | `python-module-02`, `python_module_02` or `Python02` | |
+| Python Module 03: Data Quest (3.1) *(preview)* | `python-module-03`, `python_module_03` or `Python03` | |
+| Python Module 04: Data Archivist (3.0) *(preview)* | `python-module-04`, `python_module_04` or `Python04` | |
+| Python Module 05: Code Nexus (3.1) *(preview)* | `python-module-05`, `python_module_05` or `Python05` | |
+| Python Module 05-bis: The Codex *(preview)* | `python-module-05-bis`, `python_module_05_bis` or `Python05bis` | `.env` loading uses python-dotenv, installed with Claudenette |
+| Python Module 06: The Codex (2.0) *(preview)* | `python-module-06`, `python_module_06` or `Python06` | |
+| Python Module 06-bis: Code Nexus (1.0) *(preview)* | `python-module-06-bis`, `python_module_06_bis` or `Python06bis` | |
+| Python Module 07: DataDeck (3.0) *(preview)* | `python-module-07`, `python_module_07` or `Python07` | |
+| Python Module 08: The Matrix *(preview)* | `python-module-08`, `python_module_08` or `Python08` | |
+| Python Module 09: Cosmic Data *(preview)* | `python-module-09`, `python_module_09` or `Python09` | Pydantic models; the libraries the subject uses come with the installer |
+| Python Module 10: Functional Programming *(preview)* | `python-module-10`, `python_module_10` or `Python10` | |
 
 Directory names are case-insensitive.
 
-**In production:** the Python modules of the new common core (Python Modules 00–10)
-are being prepared and will be added in a future version.
+**Preview modules** are marked *(preview)*. They have not been validated at all: they
+were written from our own reading of the subject, by someone who has not reached that
+project yet, and never checked against a real, graded submission. They may be wrong,
+sometimes badly, and a KO there may be our mistake. If a result looks wrong,
+[open an issue](https://github.com/rabeloivan/claudenette/issues/new?template=bug_report.yml)
+with the case number and your reasoning, and we will check it and fix the module.
 
 ## Reading the Result
 
@@ -107,21 +131,24 @@ are being prepared and will be added in a future version.
 | `OK` | Everything passed |
 | `KO` | Your code compiled but behaved incorrectly |
 | `NORM ERR` | Norminette error |
+| `FLAKE8 ERR` | flake8 error (Python modules) |
 | `FORBIDDEN FN` | You called a function the subject does not allow |
+| `MYPY ERR` | mypy found a type error the subject does not ask you to keep (Python modules) |
 | `EXTRA FILES` | Files the subject does not ask you to turn in |
 | `ABSENT` | A file you must turn in is missing |
 | `SKIPPED` | Passed what ran, but you skipped a check with `--skip-norm` or `--skip-fn` |
 | `UNKNOWN` | A required check could not run reliably here; no score is given |
 | `CRASH` | Claudenette itself failed. That is our bug, not necessarily yours |
 
-When several apply, the most severe wins: `EXTRA FILES` > `NORM ERR` >
-`FORBIDDEN FN` > `CRASH` > `UNKNOWN` > `KO` > `SKIPPED` > `OK`.
+When several apply, the most severe wins: `EXTRA FILES` > `NORM ERR` / `FLAKE8 ERR` >
+`FORBIDDEN FN` > `MYPY ERR` > `CRASH` > `UNKNOWN` > `KO` > `SKIPPED` > `OK`.
 
 **The score stops at the first failure.** Exercises count in order, and the first
 one that is not `OK` (or `SKIPPED`) ends the count. If `ex00` fails, the score is 0
 no matter how many later exercises pass, so fix them in order. `PASSED` starts at 50.
 
-**Bonus.** A bonus is graded only when the mandatory part is 100%. A complete bonus
+**Bonus.** A bonus is graded only when the mandatory part is 100%. If the mandatory
+part is `UNKNOWN`, the bonus is `UNKNOWN` too. A complete bonus
 gives 125/100; one of ft_printf's two bonus groups alone gives 112/100.
 With `--skip-norm` or `--skip-fn` the bonus is still graded, but it adds no points
 and the status is `UNKNOWN`.
@@ -196,8 +223,9 @@ avoids tools those exercises do not use.
 <summary><b>How reliable is it?</b></summary>
 
 Every exercise of every supported project is tested, on Ubuntu and macOS. Libft,
-ft_printf, get_next_line, push_swap and C00–C13 had the most review; bsq, the rushes
-and the shell modules had less, so a gap is likelier there. Norminette is pinned to 3.3.60.
+ft_printf, get_next_line and C00–C13 had the most review; bsq, the rushes
+and the shell modules had less, so a gap is likelier there. Modules marked *(preview)*
+have not been checked against a real submission yet. Norminette is pinned to 3.3.60.
 
 </details>
 
@@ -230,6 +258,10 @@ Claudenette uses its own harnesses and interface.
 The report style, with its banner, per-exercise results and a score that stops at the
 first failure, follows [mini-moulinette](https://github.com/k11q/mini-moulinette) by
 Khairul Haaziq (k11q), MIT license. No mini-moulinette code is included.
+
+For the Python modules, [Germinette](https://github.com/ExceptedPrism3/germinette) by
+42 Heilbronn students (MIT license) was a second reading of the subjects we compared
+ours against. No Germinette code is included.
 
 ## License
 

@@ -1,4 +1,4 @@
-# Claudenette's Python dependencies. Both are on PyPI; install them into a
+# Claudenette's Python dependencies. Install them from PyPI into a
 # checkout-local .deps/ directory with `python3 install.py`, as the README
 # shows. This needs neither sudo nor the system pip/venv packages.
 #
@@ -13,3 +13,8 @@
 # you already have them; if not, see the README.
 rich==15.0.0
 norminette==3.3.60
+# Python Module 00: subject-mandated style and ex7 type checks.
+flake8==7.3.0
+mypy==1.19.1
+# Python Module 05-bis ex1: the subject requires python-dotenv for .env loading.
+python-dotenv==1.0.1

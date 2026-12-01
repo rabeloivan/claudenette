@@ -1,6 +1,7 @@
 import fnmatch
 import glob
 import importlib
+import importlib.util
 import os
 import re
 import shutil
@@ -26,6 +27,12 @@ if os.path.isdir(LOCAL_DEPS):
 # and "could not run" looked the same and neither differed from PASSED.
 EXIT_CODES = {"PASSED": 0, "FAILED": 1}
 EXIT_NO_VERDICT = 2
+
+# Printed after the trailer for a module whose package sets PREVIEW = True.
+PREVIEW_NOTICE = (
+    "Preview module: not yet checked against a real submission, so a KO may be our mistake.",
+    "Wrong result? Report it: github.com/rabeloivan/claudenette/issues",
+)
 
 
 def _tilde(path):
@@ -74,11 +81,12 @@ from tests.null_contracts import run_null_contracts
 from tests.memory_contracts import run_memory_contracts
 from tests.piscine_boundaries import run_boundary_contracts
 from tests.piscine_presentation import PISCINE_MODULES, PiscinePresentation
+from tests import python_verdicts
 
 # Projects of many independent functions get one delimited block per function;
 # one program with helpers gets a delimiter between its stages, as ft_printf does.
 DELIMITED_STAGES = frozenset(['rush00', 'rush01', 'rush02', 'bsq'])
-BLOCK_STAGES = (PISCINE_MODULES - DELIMITED_STAGES) | {'libft', 'piscine_reloaded'}
+BLOCK_STAGES = (PISCINE_MODULES - DELIMITED_STAGES) | {'libft', 'python_module_00', 'python_module_01', 'python_module_02', 'python_module_03', 'python_module_04', 'python_module_05', 'python_module_05_bis', 'python_module_06', 'python_module_06_bis', 'python_module_07', 'python_module_08', 'python_module_09', 'python_module_10', 'piscine_reloaded'}
 
 
 def source_module_of(entry, module):
@@ -146,10 +154,27 @@ def uses_norminette(entry):
     options = entry[3] if len(entry) == 4 else {}
     if options.get("runner_checks_norm"):
         return True
-    return not options.get("skip_precheck", False)
+    return not options.get("skip_precheck", False) and not options.get("python_precheck")
 
 
 def preflight(test_map, skip_norm, skip_fn):
+    python_modules = set()
+    for entry in test_map.values():
+        options = entry[3] if len(entry) == 4 else {}
+        python_modules.update(options.get("requires_python_modules", []))
+    missing_python = [name for name in sorted(python_modules)
+                      if importlib.util.find_spec(name) is None]
+    from tests import python_libraries
+    student = set()
+    for entry in test_map.values():
+        options = entry[3] if len(entry) == 4 else {}
+        student.update(options.get("requires_student_libraries", []))
+    missing_python += python_libraries.missing(sorted(student))
+    if missing_python:
+        console.print("Missing Python tools: " + ", ".join(missing_python), markup=False)
+        for line in install_lines():
+            console.print(line, markup=False)
+        sys.exit(EXIT_NO_VERDICT)
     # Without this, a missing external tool is not an error: check_norminette
     # and check_allowed_functions each print a yellow "skipping" line and
     # return True. On a machine with no norminette that means every exercise
@@ -304,6 +329,32 @@ def get_current_exercise_mapping():
 
     if re.match(r"^C(0[0-9]|1[0-3])$", current_dir):
         package_name = current_dir
+    elif current_dir.lower() in {"python-module-00", "python_module_00", "python00"}:
+        package_name = "python_module_00"
+    elif current_dir.lower() in {"python-module-01", "python_module_01", "python01"}:
+        package_name = "python_module_01"
+    elif current_dir.lower() in {"python-module-02", "python_module_02", "python02"}:
+        package_name = "python_module_02"
+    elif current_dir.lower() in {"python-module-03", "python_module_03", "python03"}:
+        package_name = "python_module_03"
+    elif current_dir.lower() in {"python-module-04", "python_module_04", "python04"}:
+        package_name = "python_module_04"
+    elif current_dir.lower() in {"python-module-05", "python_module_05", "python05"}:
+        package_name = "python_module_05"
+    elif current_dir.lower() in {"python-module-05-bis", "python_module_05_bis", "python05bis"}:
+        package_name = "python_module_05_bis"
+    elif current_dir.lower() in {"python-module-06", "python_module_06", "python06"}:
+        package_name = "python_module_06"
+    elif current_dir.lower() in {"python-module-06-bis", "python_module_06_bis", "python06bis"}:
+        package_name = "python_module_06_bis"
+    elif current_dir.lower() in {"python-module-07", "python_module_07", "python07"}:
+        package_name = "python_module_07"
+    elif current_dir.lower() in {"python-module-08", "python_module_08", "python08"}:
+        package_name = "python_module_08"
+    elif current_dir.lower() in {"python-module-09", "python_module_09", "python09"}:
+        package_name = "python_module_09"
+    elif current_dir.lower() in {"python-module-10", "python_module_10", "python10"}:
+        package_name = "python_module_10"
     elif current_dir.lower() in {"piscine_reloaded", "piscine-reloaded"}:
         package_name = "piscine_reloaded"
     elif current_dir.lower() in project_names:
@@ -351,7 +402,7 @@ if __name__ == "__main__":
     if test_map is None:
         error_msg = (
             f"Current directory '{dir_name}' does not match expected pattern "
-            "(C00~13, rush00, rush01, rush02, bsq, shell00, shell01, piscine_reloaded, libft, get_next_line, ft_printf, push_swap)."
+            "(C00~13, rush00, rush01, rush02, bsq, shell00, shell01, piscine_reloaded, libft, get_next_line, ft_printf, push_swap, python-module-00, python-module-01, python-module-02, python-module-03, python-module-04, python-module-05, python-module-05-bis, python-module-06, python-module-06-bis, python-module-07, python-module-08, python-module-09, python-module-10)."
         )
         fix_msg = "Please navigate to an appropriate directory to run tests."
         console.print(f"[deep_pink2]{error_msg:^{BANNER_WIDTH}s}[/deep_pink2]")
@@ -403,8 +454,8 @@ if __name__ == "__main__":
         sorted_paths = filtered_paths
 
     # --skip-norm bypasses norminette only. Where no selected exercise runs it
-    # (shell exercises, a lone Makefile), the flag would merely hide that nothing
-    # was skipped.
+    # (shell exercises, a lone Makefile, the Python modules, whose flake8 is a
+    # required style check), the flag would merely hide that nothing was skipped.
     if skip_norm and not any(uses_norminette(test_map[k]) for k in sorted_paths):
         error_msg = f"--skip-norm does not apply: {display_name} runs no norminette check."
         console.print(f"[deep_pink2]{error_msg:^{BANNER_WIDTH}s}[/deep_pink2]")
@@ -446,7 +497,16 @@ if __name__ == "__main__":
         with exercise_report(lambda: results[-1], compact=compact,
                              concise=piscine or test_module.__name__ in (
                                  'tests.libft', 'tests.ft_printf', 'tests.get_next_line',
-                                 'tests.push_swap'),
+                                 'tests.push_swap', 'tests.python_module_00',
+                                 'tests.python_module_01', 'tests.python_module_02',
+                                 'tests.python_module_03', 'tests.python_module_04',
+                                 'tests.python_module_05', 'tests.python_module_05_bis',
+                                 'tests.python_module_06',
+                                 'tests.python_module_06_bis',
+                                 'tests.python_module_07',
+                                 'tests.python_module_08',
+                                 'tests.python_module_09',
+                                 'tests.python_module_10'),
                              presenter=presenters.get(student_file_path),
                              stages=output_layout(test_module.__name__)):
             mapping_entry = test_map[student_file_path]
@@ -467,13 +527,17 @@ if __name__ == "__main__":
             # SKIPPED counts as complete here: every check that ran passed, and
             # the user chose --skip-norm/--skip-fn knowing the risk. The bonus
             # is still graded but awards no points (see print_final_summary).
+            mandatory = [status for name, status in results if name not in bonus_names]
             if options.get("requires_mandatory") and any(
-                status not in ("OK", "SKIPPED") for name, status in results if name not in bonus_names
+                status not in ("OK", "SKIPPED") for status in mandatory
             ):
                 if not bonus_blocked:
                     console.print("[bright_black]Bonus requires a complete mandatory pass.[/bright_black]")
                 bonus_blocked = True
-                results.append((ex_name, "KO"))
+                # A mandatory part that could not be checked (UNKNOWN) says
+                # nothing against the bonus: it is unknown too, not KO.
+                unchecked = all(status in ("OK", "SKIPPED", "UNKNOWN") for status in mandatory)
+                results.append((ex_name, "UNKNOWN" if unchecked else "KO"))
                 continue
 
             # TODO is checked BEFORE the file-exists test on purpose. An exercise
@@ -543,7 +607,12 @@ if __name__ == "__main__":
                 recursive=options.get('recursive_extra_files', False),
             ) if allowed_set else True
 
-            if skip_precheck:
+            if options.get("python_precheck"):
+                norm_passed, fns_passed = test_module.check_prechecks(
+                    required_paths, skip_norm=skip_norm, skip_fn=skip_fn,
+                )
+                checks_bypassed = skip_norm or skip_fn
+            elif skip_precheck:
                 # Norminette and "allowed functions" are C-specific concepts
                 # (style rules, nm -u on a compiled object) - for an exercise
                 # whose deliverable isn't C at all (a shell one-liner, a
@@ -636,6 +705,7 @@ if __name__ == "__main__":
             # ladder below fold it in like any other failure.
             crashed = False
             unavailable = False
+            python_verdicts.reset()
             with function_report(os.path.splitext(os.path.basename(student_file_path))[0],
                                  enabled=student_file_path.endswith(".c") and dir_name.lower() != "rush00") as group:
                 try:
@@ -721,12 +791,17 @@ if __name__ == "__main__":
                     check_runner_functions()
                 fns_passed = all(runner_function_results)
 
+            # Python modules: flake8 is their style check (FLAKE8 ERR, NORM ERR's rank)
+            # and mypy, when the subject asks for it, outranks the behavior tests.
+            python_entry = bool(options.get("python_precheck"))
             if not files_passed:
                 results.append((ex_name, "EXTRA FILES"))
             elif not norm_passed:
-                results.append((ex_name, "NORM ERR"))
+                results.append((ex_name, "FLAKE8 ERR" if python_entry else "NORM ERR"))
             elif not fns_passed:
                 results.append((ex_name, "FORBIDDEN FN"))
+            elif python_entry and python_verdicts.mypy_failed():
+                results.append((ex_name, "MYPY ERR"))
             elif crashed:
                 results.append((ex_name, "CRASH"))
             elif unavailable:
@@ -813,5 +888,8 @@ if __name__ == "__main__":
     )
     trailer = "Claudenette is a test automation tool. Its score is not an official Moulinette grade."
     console.print(f"\n[orange3]{trailer:^{BANNER_WIDTH}s}[/orange3]", highlight=False)
+    if getattr(test_module, "PREVIEW", False):
+        for line in PREVIEW_NOTICE:
+            console.print(f"[orange3]{line:^{BANNER_WIDTH}s}[/orange3]", highlight=False)
 
     sys.exit(EXIT_CODES.get(status, EXIT_NO_VERDICT))

@@ -3,6 +3,7 @@
 import os
 import hashlib
 import json
+import shutil
 import zipfile
 from pathlib import Path
 import subprocess
@@ -45,8 +46,22 @@ def main():
         if result.returncode:
             print(result.stdout + result.stderr, file=sys.stderr)
             return 2
+        # The libraries the Python Module exercises import live apart from the
+        # tools above: only the student's scripts ever see them.
+        print('Installing the Python Module libraries in .deps/student/ ...', flush=True)
+        # A fresh target: pip --target --upgrade leaves the old dist-info behind.
+        shutil.rmtree(REPO / '.deps' / 'student', ignore_errors=True)
+        result = subprocess.run([
+            sys.executable, '-m', 'pip', '--isolated', 'install', '--disable-pip-version-check',
+            '--no-warn-script-location', '--no-input', '--upgrade', '--only-binary=:all:',
+            '--target', str(REPO / '.deps' / 'student'),
+            '-r', str(REPO / 'requirements-python-modules.txt'),
+        ], capture_output=True, text=True, env=bootstrap_env)
+        if result.returncode:
+            print(result.stdout + result.stderr, file=sys.stderr)
+            return 2
     env = {**os.environ, 'PYTHONPATH': str(REPO / '.deps')}
-    check = subprocess.run([sys.executable, '-c', 'import rich, norminette'], env=env,
+    check = subprocess.run([sys.executable, '-c', 'import rich, norminette, flake8, mypy'], env=env,
                            capture_output=True, text=True)
     if check.returncode:
         print(check.stderr, file=sys.stderr)

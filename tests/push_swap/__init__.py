@@ -34,8 +34,13 @@ def get_mapping():
 
 def get_advisories():
     # Chapter VII: the same README rules as Libft and ft_printf, plus content
-    # only a peer can judge.
+    # Claudenette cannot judge.
     return readme_advisories() + [
-        'Peer review: verify four distinct strategies, operation-model complexity, '
-        'the algorithms\' explanation and adaptive rationale, and both learners\' '
-        'contributions in README.md.'] + heuristics.NOTES
+        'Not checked by Claudenette: four distinct strategies, operation-model '
+        'complexity, the algorithms\' explanation and adaptive rationale, and both '
+        'learners\' contributions in README.md.'] + heuristics.NOTES
+
+
+# Not yet validated against a real submission: main.py prints a
+# preview notice after the score. Remove after the joint validation.
+PREVIEW = True

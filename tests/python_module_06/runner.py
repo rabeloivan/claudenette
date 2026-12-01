@@ -1,0 +1,12 @@
+"""Run The Codex 2.0: structure, mypy on the tree, then the scenario probe."""
+from pathlib import Path
+
+from tests.python_tree import run_tree_entry
+from .checks import ENTRIES, mypy_verdict, run_tree_tool, structure_errors
+
+PROBE = Path(__file__).with_name('probe.py')
+
+
+def run_entry(index, label):
+    return run_tree_entry(index, label, ENTRIES[index][2], structure_errors, run_tree_tool,
+                          mypy_verdict, PROBE)
