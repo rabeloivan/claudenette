@@ -10,7 +10,7 @@ from utils.runner import run_test_case
 from utils.ui import (CasePresentation, print_command_execution, print_exercise_result,
                       print_test_fail, print_test_pass, print_test_section, print_test_stage)
 from .cases import file_cases
-from .declarations import variable_counts
+from .declarations import defined_functions, variable_counts
 
 HERE = Path(__file__).resolve().parent
 BUFFER_SIZES = (None, 1, 10, 42, 9999, 10000000)
@@ -226,6 +226,21 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
                                             actual=f'{static_count} declarations', details=(('Buffer', label),)))
             except Exception as exc:
                 report(f'{label} variable declarations can be checked', False,
+                       f'{type(exc).__name__}: {exc}')
+            # The subject puts every helper in the utils file, so the main file
+            # defines get_next_line alone; Norminette caps the utils file at five.
+            main_file = Path(sources[0]).name
+            try:
+                defined = defined_functions(sources[0], [header], flags)
+                found = ', '.join(defined) or 'no function'
+                report(f'{label}, {main_file} defines only get_next_line, helpers in the utils file',
+                       defined == ['get_next_line'], f'{main_file} defines {found}',
+                       CasePresentation(f'Functions in {main_file}', 'get_next_line only',
+                                        expected='get_next_line only; helpers in '
+                                                 + Path(sources[1]).name,
+                                        actual=found, details=(('Buffer', label),)))
+            except Exception as exc:
+                report(f'{label} function definitions can be checked', False,
                        f'{type(exc).__name__}: {exc}')
             print_test_section('Input and returned lines — ' + label)
             for description, data in file_cases(buffer_size):
