@@ -28,6 +28,25 @@ if os.path.isdir(LOCAL_DEPS):
 EXIT_CODES = {"PASSED": 0, "FAILED": 1}
 EXIT_NO_VERDICT = 2
 
+# --help, in the GNU layout that shell completion (zsh's _gnu_generic) reads.
+HELP_TEXT = """\
+Usage: claudenette [OPTION]... [FILTER]...
+Grade the 42 project in the current directory; the directory's name selects it.
+
+Options:
+  --compact     show the summary table only, without the details of each case
+  --skip-norm   do not run norminette (the result is then UNKNOWN)
+  --skip-fn     do not check forbidden functions (the result is then UNKNOWN)
+  --version     print the Claudenette version and exit
+  -h, --help    print this help and exit
+
+Filters are substrings of exercise or function names: ex0 matches ex00 to ex09,
+and 'claudenette ft_strchr ft_split' grades only those two functions.
+A filtered run scores only what it ran.
+
+Supported projects and statuses: https://github.com/rabeloivan/claudenette
+"""
+
 # Printed after the trailer for a module whose package sets PREVIEW = True.
 PREVIEW_NOTICE = (
     "Preview module: not yet checked against a real submission, so a KO may be our mistake.",
@@ -392,6 +411,9 @@ def get_current_exercise_mapping():
 
 if __name__ == "__main__":
     # Answers from anywhere, before the banner and the submission-directory check.
+    if "--help" in sys.argv[1:] or "-h" in sys.argv[1:]:
+        print(HELP_TEXT, end="")
+        sys.exit(0)
     if "--version" in sys.argv[1:]:
         print(f"Claudenette version {__version__}")
         sys.exit(0)
@@ -429,7 +451,7 @@ if __name__ == "__main__":
     if unknown_flags:
         error_msg = f"Unknown option: {' '.join(unknown_flags)}"
         console.print(f"[deep_pink2]{error_msg:^{BANNER_WIDTH}s}[/deep_pink2]")
-        fix_msg = "Valid options: --skip-norm, --skip-fn, --compact, --version"
+        fix_msg = "Valid options: --skip-norm, --skip-fn, --compact, --version, --help"
         console.print(f"[white]{fix_msg:^{BANNER_WIDTH}s}[/white]")
         sys.exit(EXIT_NO_VERDICT)
 

@@ -61,6 +61,25 @@ echo "alias claudenette='python3 ~/claudenette/main.py'" >> ~/.bashrc && source 
 echo "alias claudenette='python3 ~/claudenette/main.py'" >> ~/.config/fish/config.fish && source ~/.config/fish/config.fish
 ```
 
+**Tab completion (optional).** To complete options with Tab (`claudenette --sk` →
+`--skip-`), add the lines for your shell:
+
+```bash
+# zsh: these lines replace the alias, so keep them after it
+cat >> ~/.zshrc <<'EOF'
+unalias claudenette 2>/dev/null
+function claudenette { python3 ~/claudenette/main.py "$@"; }
+(( $+functions[compdef] )) || { autoload -Uz compinit && compinit -u; }
+compdef _gnu_generic claudenette
+EOF
+source ~/.zshrc
+# bash
+echo 'complete -W "--compact --skip-norm --skip-fn --version --help" claudenette' >> ~/.bashrc && source ~/.bashrc
+# fish: first delete the alias line from ~/.config/fish/config.fish, then
+echo 'function claudenette; python3 ~/claudenette/main.py $argv; end' >> ~/.config/fish/config.fish
+echo 'complete -c claudenette -f -a "--compact --skip-norm --skip-fn --version --help"' >> ~/.config/fish/config.fish
+```
+
 ## Usage
 
 Run it **from inside the project directory**. The directory's name tells Claudenette
@@ -84,6 +103,7 @@ scores only what it ran: run the whole project to know where you stand.
 | `--skip-norm` | Do not run norminette (refused where no norminette check runs, such as shell and Python exercises) |
 | `--skip-fn` | Do not check for forbidden functions |
 | `--version` | Print the Claudenette version and exit |
+| `--help` | Show the options and exit |
 
 Without `--compact`, every case is shown with what was called, what was expected
 and what your code returned.
@@ -92,30 +112,41 @@ and what your code returned.
 
 | Project | Run from | Good to know |
 | --- | --- | --- |
-| C00–C13 | `C00` … `C13` | |
-| rush00, rush01, rush02 | `rush00` … | rush00 grades all five variants and scores 0 or 100–125 |
-| bsq | `bsq` | |
-| shell00, shell01 | `shell00`, `shell01` | |
+| C00–C13 (versions below) | `C00` … `C13` | |
+| rush00 (8.0), rush01 (8.0), rush02 (11.0) | `rush00` … | rush00 grades all five variants and scores 0 or 100–125 |
+| bsq (9.2) | `bsq` | |
+| shell00 (5.1), shell01 (8.1) | `shell00`, `shell01` | |
 | Piscine Reloaded (2.2) | `piscine_reloaded` or `piscine-reloaded` | Do not turn in `ft_putchar`: Claudenette supplies its own, like the Moulinette |
-| libft (19.3) | your repository root | 43 mandatory functions, list functions included; no bonus. README is a note only |
+| libft (19.3) | your repository root | 43 mandatory functions, list functions included; no bonus |
 | ft_printf (12.1) | `ft_printf` | A `bonus` rule enables two bonus groups. Output is compared against Linux/glibc, even on macOS |
 | get_next_line (14.3) | `get_next_line` | `BUFFER_SIZE` from 1 to 10000000, plus 0, -1 and INT_MAX; the bonus covers several file descriptors |
-| push_swap (1.2) *(preview)* | `push_swap` | Every strategy flag and `--bench` are checked; 3 values in at most 5 operations and 5 values in at most 15; adaptive under 2000 operations for 100 values and 12000 for 500. A `bonus` rule enables the checker. README is a note only |
+| push_swap (1.2) *(preview)* | `push_swap` | Every strategy flag and `--bench` are checked; 3 values in at most 5 operations and 5 values in at most 15; adaptive under 2000 operations for 100 values and 12000 for 500. A `bonus` rule enables the checker |
 | Python Module 00: Growing Code (3.0) *(preview)* | `python-module-00`, `python_module_00` or `Python00` | flake8 replaces norminette; ex7 also runs mypy |
 | Python Module 01: Code Cultivation (3.2) *(preview)* | `python-module-01`, `python_module_01` or `Python01` | |
 | Python Module 02: Garden Guardian (3.0) *(preview)* | `python-module-02`, `python_module_02` or `Python02` | |
 | Python Module 03: Data Quest (3.1) *(preview)* | `python-module-03`, `python_module_03` or `Python03` | |
 | Python Module 04: Data Archivist (3.0) *(preview)* | `python-module-04`, `python_module_04` or `Python04` | |
 | Python Module 05: Code Nexus (3.1) *(preview)* | `python-module-05`, `python_module_05` or `Python05` | |
-| Python Module 05-bis: The Codex *(preview)* | `python-module-05-bis`, `python_module_05_bis` or `Python05bis` | `.env` loading uses python-dotenv, installed with Claudenette |
+| Python Module 05-bis: The Codex (1.0) *(preview)* | `python-module-05-bis`, `python_module_05_bis` or `Python05bis` | `.env` loading uses python-dotenv, installed with Claudenette |
 | Python Module 06: The Codex (2.0) *(preview)* | `python-module-06`, `python_module_06` or `Python06` | |
 | Python Module 06-bis: Code Nexus (1.0) *(preview)* | `python-module-06-bis`, `python_module_06_bis` or `Python06bis` | |
 | Python Module 07: DataDeck (3.0) *(preview)* | `python-module-07`, `python_module_07` or `Python07` | |
-| Python Module 08: The Matrix *(preview)* | `python-module-08`, `python_module_08` or `Python08` | |
-| Python Module 09: Cosmic Data *(preview)* | `python-module-09`, `python_module_09` or `Python09` | Pydantic models; the libraries the subject uses come with the installer |
-| Python Module 10: Functional Programming *(preview)* | `python-module-10`, `python_module_10` or `Python10` | |
+| Python Module 08: The Matrix (3.2) *(preview)* | `python-module-08`, `python_module_08` or `Python08` | |
+| Python Module 09: Cosmic Data (3.0) *(preview)* | `python-module-09`, `python_module_09` or `Python09` | Pydantic models; the libraries the subject uses come with the installer |
+| Python Module 10: Functional Programming (3.2) *(preview)* | `python-module-10`, `python_module_10` or `Python10` | |
 
 Directory names are case-insensitive.
+
+Where a subject asks for a README.md (libft, ft_printf, get_next_line, push_swap),
+Claudenette only adds a note about it; the README never changes the result.
+
+<details>
+<summary>Subject versions of C00–C13</summary>
+
+C00 8 · C01 6 · C02 6 · C03 5 · C04 5 · C05 7 · C06 8 · C07 6 · C08 14 · C09 5.0 ·
+C10 7.1 · C11 8.0 · C12 9.1 · C13 6.0
+
+</details>
 
 **Preview modules** are marked *(preview)*. They have not been validated at all: they
 were written from our own reading of the subject, by someone who has not reached that
