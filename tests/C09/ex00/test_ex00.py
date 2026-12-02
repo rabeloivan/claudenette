@@ -36,8 +36,8 @@ def _run_C09_ex00(student_file):
         print_exercise_result("ex00/libft_creator.sh", 0, 1)
         return False
 
-    norm_ok = all(check_norminette(path) for path in sibling_paths)
-    fns_ok = all(check_allowed_functions(path, ["write"]) for path in sibling_paths)
+    norm_ok = all([check_norminette(path) for path in sibling_paths])
+    fns_ok = all([check_allowed_functions(path, ["write"]) for path in sibling_paths])
 
     lib_path = os.path.join(student_dir, "libft.a")
     if os.path.exists(lib_path):

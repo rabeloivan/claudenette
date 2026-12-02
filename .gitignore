@@ -15,14 +15,12 @@
 !/SECURITY.md
 !/.github/
 
-# Runtime source and the exact data files read by C09 and shell00 tests.
+# Runtime source.
 /tests/**
 !/tests/**/
 !/tests/**/*.py
 !/tests/**/*.c
 !/tests/**/*.h
-!/tests/shell00/ex07/resources/a.txt
-!/tests/shell00/ex07/resources/sw.diff
 /utils/**
 !/utils/**/
 !/utils/**/*.py

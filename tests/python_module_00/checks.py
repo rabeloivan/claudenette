@@ -5,7 +5,7 @@ import subprocess
 import tokenize
 
 from tests.python_tools import run_tool
-from utils.ui import console, print_command_execution
+from utils.ui import print_check_result, print_command_execution
 
 __all__ = ['run_tool', 'structure_errors', 'forbidden_errors', 'check_prechecks']
 
@@ -110,13 +110,13 @@ def check_prechecks(paths, skip_norm=False, skip_fn=False):
             norm_ok, diagnostic = run_tool('flake8', paths)
         except subprocess.TimeoutExpired:
             norm_ok, diagnostic = False, 'flake8 timed out'
-        console.print('flake8: OK!' if norm_ok else diagnostic, markup=False)
+        print_check_result('flake8: OK!' if norm_ok else diagnostic, norm_ok)
         print()
     if not skip_fn:
         print_command_execution('checking Python authorized calls')
         for path in paths:
             errors = forbidden_errors(path)
             calls_ok = calls_ok and not errors
-            console.print('\n'.join(errors) if errors else f'{Path(path).name}: OK!', markup=False)
+            print_check_result('\n'.join(errors) if errors else f'{Path(path).name}: OK!', not errors)
         print()
     return norm_ok, calls_ok

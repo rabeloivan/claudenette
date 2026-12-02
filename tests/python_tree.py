@@ -14,7 +14,7 @@ from utils.ui import (CasePresentation, print_command_execution, print_exercise_
                       print_test_fail, print_test_pass, print_test_section)
 
 
-def run_tree_tool(module, files, tree, root='.', student_typed=()):
+def run_tree_tool(module, files, tree, root='.', student_typed=(), extra_flags=()):
     """Run flake8 or mypy on files inside a copy of the whole turn-in tree."""
     with tempfile.TemporaryDirectory(prefix='claudenette-codex-') as directory:
         copy = Path(directory)
@@ -31,6 +31,7 @@ def run_tree_tool(module, files, tree, root='.', student_typed=()):
             flags = ['--config-file', empty_mypy_config(directory), '--no-incremental',
                      '--cache-dir', str(copy / '.cache'), '--python-version', '3.10',
                      *isolation]
+        flags += list(extra_flags)
         result = subprocess.run([sys.executable, '-m', module, *flags, *targets],
                                 cwd=copy, capture_output=True, text=True, timeout=120,
                                 env={**os.environ, 'PYTHONPATH': os.pathsep.join(
@@ -73,8 +74,8 @@ def run_tree_entry(index, label, files, structure_errors, run_tool, mypy_verdict
           'the structure the subject requests', '; '.join(errors),
           title='Structure and type hints', value='match subject')
     if mypy_verdict is not None:  # None: the subject asks for hints, not for mypy
-        print_test_section('Type checking')
         print_command_execution('mypy ' + ' '.join(python))
+        print_test_section('Type checking')
         try:
             ok, diagnostic = run_tool('mypy', python)
         except subprocess.TimeoutExpired:
@@ -83,7 +84,7 @@ def run_tree_entry(index, label, files, structure_errors, run_tool, mypy_verdict
         record_mypy(ok)
         check(ok, f'{label}: passes mypy', 'mypy reports no issue beyond those the '
               'subject expects', diagnostic, title='Type annotations', value='mypy passed')
-    print_test_section('Scenarios — ' + label)
+    print_test_section('Scenarios')
     with tempfile.TemporaryDirectory(prefix='claudenette-codex-meta-') as directory:
         meta = Path(directory) / 'result.json'
         try:

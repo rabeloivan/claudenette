@@ -1,9 +1,14 @@
+import contextlib
+import os
 import re
+import time
 from dataclasses import dataclass
 from itertools import zip_longest
 
 from rich.console import Console
+from rich.live import Live
 from rich.markup import escape
+from rich.spinner import Spinner
 from rich.text import Text
 
 from utils import __version__
@@ -46,6 +51,50 @@ def print_header():
     print()
 
 
+def home_path(path):
+    """A path as the student types it: under the home directory it starts with ~."""
+    path, home = str(path), os.path.expanduser('~')
+    if path == home or path.startswith(home + os.sep):
+        return '~' + path[len(home):]
+    return path
+
+
+class _Running:
+    """A spinner with the elapsed time, redrawn by Live on every refresh."""
+
+    def __init__(self, message, limit):
+        self.message, self.limit, self.start = message, limit, time.monotonic()
+        self.spinner = Spinner('dots', style='bright_black')
+
+    def __rich__(self):
+        elapsed = int(time.monotonic() - self.start)
+        text = f'{self.message}… {elapsed // 60}:{elapsed % 60:02d} elapsed'
+        if self.limit:
+            text += f' (limit {self.limit // 60}:{self.limit % 60:02d})'
+        self.spinner.update(text=Text(text, style='bright_black'))
+        return self.spinner
+
+
+@contextlib.contextmanager
+def running(message, limit=None):
+    """Show that a long step is still running: a spinner line that disappears when
+    the step ends, so the output is the same as without it. Only on a terminal; a
+    redirected or --compact run prints nothing extra."""
+    if not console.is_terminal:
+        yield
+        return
+    with Live(_Running(message, limit), console=console, refresh_per_second=8,
+              transient=True):
+        yield
+
+
+def print_check_result(text, ok):
+    """A precheck's answer under its Executing line: green when it passed, pink when it
+    did not, as the C prechecks (norminette, allowed functions) print theirs."""
+    console.print(text, style='sea_green2' if ok else 'deep_pink2', markup=False,
+                  highlight=False)
+
+
 def print_command_execution(command, failed_build=False):
     presenter = current_presenter()
     if presenter is not None:
@@ -82,6 +131,13 @@ def print_command_execution(command, failed_build=False):
             return
         begin_stage(kind)
         staged.stage_fresh = False
+    gap = _take_fail_gap()
+    # A command after cases of the same stage (mypy between two Python sections)
+    # stands apart from them; a failed case already ended with that gap.
+    if staged is not None and staged.case_open:
+        if not gap:
+            console.print()
+        staged.case_open = False
     _print_wrapped('Executing: ', Text(command, style='bright_black'), 'bright_black')
 
 
@@ -117,6 +173,7 @@ def begin_stage(kind, after_silent_stage=False):
         staged.stage_fresh = True
     elif gap_needed:
         console.print()
+        staged.stage_fresh = True  # the next section title reuses this gap
     staged.stage = kind
     staged.case_open = staged.blank_pending = False
 
@@ -142,15 +199,27 @@ class CasePresentation:
     details: tuple = ()
 
 
+# A failed case ends with its own blank line; the next section, stage or summary
+# reuses that gap instead of adding a second one (no triple line breaks).
+_GAP_AFTER_FAIL = False
+
+
+def _take_fail_gap():
+    global _GAP_AFTER_FAIL
+    gap, _GAP_AFTER_FAIL = _GAP_AFTER_FAIL, False
+    return gap
+
+
 def print_test_section(title, separate=False):
     if concise_cases():
         staged = staged_report()
         fresh = staged is not None and staged.stage_fresh
         if staged is not None:
             staged.stage_fresh = staged.blank_pending = False
+        gap = _take_fail_gap()
         if separate:
-            print_test_stage(blank_before=True, reset_index=False)
-        elif not fresh:
+            print_test_stage(blank_before=not gap, reset_index=False)
+        elif not fresh and not gap:
             console.print()
         console.print(Text(title, style='bold'))
 
@@ -263,7 +332,9 @@ def print_test_pass(index, description, presentation=None):
     index = record_case(index, True, description)
     prefix = f" ✓ [{index}] "
     if concise_cases():
+        # The presenter may open a section first; it reuses a failed case's gap.
         presentation = presentation or present_case(description, True)
+        _take_fail_gap()
         _case_printed()
         view = presentation or CasePresentation(description.removesuffix(' as expected'))
         if view.result:
@@ -277,6 +348,7 @@ def print_test_pass(index, description, presentation=None):
         else:
             _print_wrapped(prefix, Text(view.title, style='sea_green2'), 'sea_green2')
         return
+    _take_fail_gap()
     _print_wrapped(prefix, Text(description, style='sea_green2'), 'sea_green2')
 
 
@@ -300,6 +372,11 @@ def print_test_fail(index, description, expected=None, actual=None, presentation
             if value is not None:
                 _print_wrapped(indent + (label + ':').ljust(width + 2), Text(str(value)), 'deep_pink2')
         console.print()
+        global _GAP_AFTER_FAIL
+        _GAP_AFTER_FAIL = True
+        staged = staged_report()
+        if staged is not None:
+            staged.case_open = False  # the gap is already printed
         return
     # Keep the scenario; show expected/actual only when the caller has them.
     _print_wrapped(f" ✖ [{index}] ", Text(description, style='deep_pink2'), 'deep_pink2')
@@ -309,9 +386,14 @@ def print_test_fail(index, description, expected=None, actual=None, presentation
         _print_wrapped('       got:      ', Text(display_str(str(actual), limit=200)), 'deep_pink2')
 
 
+SUMMARIES_PRINTED = 0
+
+
 def print_exercise_result(exercise_name, passed, total, failed=False):
+    global SUMMARIES_PRINTED
     if record_summary(exercise_name, passed, total):
         return
+    SUMMARIES_PRINTED += 1
     presenter = current_presenter()
     if presenter is not None:
         exercise_name = presenter.summary_name(exercise_name)
@@ -320,7 +402,7 @@ def print_exercise_result(exercise_name, passed, total, failed=False):
         # The summary already ends with the gap the next block needs.
         staged.blank_pending = staged.case_open = False
         staged.stage_fresh = True
-    if concise_cases():
+    if not _take_fail_gap() and concise_cases():
         console.print()
     exercise_name = escape(exercise_name)
     if total == 0:

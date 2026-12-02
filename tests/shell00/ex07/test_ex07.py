@@ -1,3 +1,4 @@
+import hashlib
 import os
 
 from utils.ui import (
@@ -7,15 +8,35 @@ from utils.ui import (
     print_test_pass,
 )
 
-# a.txt and sw.diff are 42's own resources for this exercise, and are the one
-# piece of 42 material this repo deliberately ships (the subject PDFs are
-# gitignored). Without them `b` has no defined content at all - the subject
-# only says "create b so that diff a b > sw.diff" and never prints sw.diff -
-# so the grader reads them on every run rather than using them as reference
-# documentation. See README.md's "Subjects" section.
+# a.txt and sw.diff are 42's own resources for this exercise and are not shipped.
+# The expected b is known by the SHA-256 of each of its lines (computed once from
+# them), so b is graded line by line without publishing either file. When the two
+# files sit in RESOURCE_DIR (a developer copy), the expected text is shown too.
 RESOURCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resources")
 A_PATH = os.path.join(RESOURCE_DIR, "a.txt")
 DIFF_PATH = os.path.join(RESOURCE_DIR, "sw.diff")
+EXPECTED_LINE_HASHES = (
+    "41827d2a613a12fc", "81bbbd461a414b31", "28439787ce091d24", "e3b0c44298fc1c14",
+    "e3b0c44298fc1c14", "2aac481574805244", "a80562008aa8bf7d", "e3b0c44298fc1c14",
+    "e3b0c44298fc1c14", "e3b0c44298fc1c14", "e3b0c44298fc1c14", "e3b0c44298fc1c14",
+)
+
+
+def line_hash(line):
+    return hashlib.sha256(line.encode("latin-1", "replace")).hexdigest()[:16]
+
+
+def expected_text():
+    """The expected lines when 42's resources are present, else None."""
+    try:
+        with open(A_PATH, newline="") as fh:
+            a_lines = fh.read().split("\n")
+        with open(DIFF_PATH, newline="") as fh:
+            diff_lines = fh.read().split("\n")
+    except OSError:
+        return None
+    lines = apply_normal_diff(a_lines, diff_lines)
+    return lines if [line_hash(line) for line in lines] == list(EXPECTED_LINE_HASHES) else None
 
 
 def apply_normal_diff(a_lines, diff_lines):
@@ -86,26 +107,12 @@ def apply_normal_diff(a_lines, diff_lines):
 
 
 def run_shell00_ex07(student_file):
-    if not os.path.exists(A_PATH) or not os.path.exists(DIFF_PATH):
-        print_test_fail(
-            1,
-            "claudenette is missing its own reference files for this exercise "
-            "(tests/shell00/ex07/resources/{a.txt,sw.diff}) - this is a grader "
-            "problem, not a problem with your submission",
-        )
-        print_exercise_result("ex07/b", 0, 1)
-        return False
-
-    with open(A_PATH, newline="") as fh:
-        a_lines = fh.read().split("\n")
-    with open(DIFF_PATH, newline="") as fh:
-        diff_lines = fh.read().split("\n")
-
-    expected = apply_normal_diff(a_lines, diff_lines)
+    expected = expected_text()
+    count = len(EXPECTED_LINE_HASHES)
 
     print_command_execution("diff a b  (compared against the subject's sw.diff)")
 
-    with open(student_file, newline="") as fh:
+    with open(student_file, newline="", encoding="latin-1") as fh:
         actual = fh.read().split("\n")
 
     passed = 0
@@ -114,43 +121,41 @@ def run_shell00_ex07(student_file):
     # 1. Line count. Reported separately because "your file has 9 lines, it
     #    should have 11" is far more actionable than the first differing line
     #    when a whole block is missing.
-    if len(actual) == len(expected):
-        print_test_pass(1, f"b has {len(expected)} lines as expected")
+    if len(actual) == count:
+        print_test_pass(1, f"b has {count} lines as expected")
         passed += 1
     else:
         print_test_fail(
             1,
             "b does not have the expected number of lines",
-            expected=f"{len(expected)} lines",
+            expected=f"{count} lines",
             actual=f"{len(actual)} lines",
         )
 
     # 2. Content, first difference reported precisely. Trailing whitespace
     #    matters here: sw.diff's second replacement line genuinely ends in a
     #    space, and `diff a b` would not match without it.
-    first_bad = None
-    for n, (want, got) in enumerate(zip(expected, actual), 1):
-        if want != got:
-            first_bad = (n, want, got)
-            break
+    first_bad = next((n for n, (want, got) in enumerate(zip(EXPECTED_LINE_HASHES, actual), 1)
+                      if want != line_hash(got)), None)
 
-    if first_bad is None and len(actual) == len(expected):
+    if first_bad is None and len(actual) == count:
         print_test_pass(2, "b matches the file sw.diff describes, byte for byte")
         passed += 1
     elif first_bad is None:
         print_test_fail(
             2,
             "b matches as far as it goes but is the wrong length",
-            expected=f"{len(expected)} lines",
+            expected=f"{count} lines",
             actual=f"{len(actual)} lines",
         )
     else:
-        n, want, got = first_bad
         print_test_fail(
             2,
-            f"b differs from what sw.diff describes, first at line {n}",
-            expected=want,
-            actual=got,
+            f"b differs from what sw.diff describes, first at line {first_bad}",
+            expected=(expected[first_bad - 1] if expected is not None else
+                      f"line {first_bad} of the b that sw.diff describes "
+                      "(diff a b with the subject's files shows it)"),
+            actual=actual[first_bad - 1],
         )
 
     print_exercise_result("ex07/b", passed, total)

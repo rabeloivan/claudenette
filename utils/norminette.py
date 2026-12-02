@@ -164,7 +164,7 @@ def _run_norminette(file_path, extra_rules=None):
                                       markup=False, highlight=False)
                     elif "Error:" in line:
                         console.print(line.strip(), style='deep_pink2', markup=False, highlight=False)
-                if not grouped_output:
+                if not grouped_output and not defer_stage_blank():
                     print()
                 return False
             console.print(f"[deep_pink2]{filename}: Error![/deep_pink2]")
@@ -177,8 +177,9 @@ def _run_norminette(file_path, extra_rules=None):
                         f"[deep_pink2]{clean_line}[/deep_pink2]", highlight=False
                     )
 
-            # A grouped report keeps its files together; its stage end adds the gap.
-            if not grouped_output:
+            # A grouped report keeps its files together; its stage end adds the gap,
+            # as it does after a file that passed (one gap, not two).
+            if not grouped_output and not defer_stage_blank():
                 print()
             return False
         else:

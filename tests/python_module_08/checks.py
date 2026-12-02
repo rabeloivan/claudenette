@@ -6,7 +6,7 @@ import subprocess
 
 from tests.python_tools import hint_errors, read_tree
 from tests.python_tree import run_tree_tool as shared_tree_tool
-from utils.ui import console, print_command_execution
+from utils.ui import print_check_result, print_command_execution
 
 __all__ = ['ENTRIES', 'TREE', 'check_prechecks', 'forbidden_errors', 'structure_errors',
            'run_tree_tool', 'mypy_verdict', 'flake8_verdict', 'entry_of', 'root_errors']
@@ -153,14 +153,14 @@ def check_prechecks(paths, skip_norm=False, skip_fn=False):
             norm_ok, diagnostic = False, 'flake8 timed out'
         if norm_ok and diagnostic:
             diagnostic += '\nAccepted: import errors are allowed in ex1 by the subject.'
-        console.print(diagnostic if diagnostic else 'flake8: OK!', markup=False)
+        print_check_result(diagnostic if diagnostic else 'flake8: OK!', not diagnostic)
         print()
     if not skip_fn:
         print_command_execution('checking Python authorized imports')
         for path in files:
             errors = forbidden_errors(path)
             calls_ok = calls_ok and not errors
-            console.print('\n'.join(f'{path}: {e}' for e in errors) if errors
-                          else f'{path}: OK!', markup=False)
+            print_check_result('\n'.join(f'{path}: {e}' for e in errors) if errors
+                          else f'{path}: OK!', not errors)
         print()
     return norm_ok, calls_ok

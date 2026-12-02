@@ -47,13 +47,14 @@ A filtered run scores only what it ran.
 Supported projects and statuses: https://github.com/rabeloivan/claudenette
 """
 
-# Printed after the trailer for a module whose package sets PREVIEW = True.
-PREVIEW_NOTICE = (
-    "Preview module: not yet checked against a real submission, so a KO may be our mistake.",
-    "Wrong result? Report it: github.com/rabeloivan/claudenette/issues",
-)
+# Printed after the trailer: the preview line only for a module whose package
+# sets PREVIEW = True, the report line for every module.
+PREVIEW_NOTICE = "Preview module: not yet checked against a real submission, so a KO may be our mistake."
+REPORT_LINE = "Wrong result? Report it: github.com/rabeloivan/claudenette/issues"
 
 
+# Kept here, not imported from utils.ui (home_path): it runs before rich is known
+# to be installed, when utils.ui cannot be imported.
 def _tilde(path):
     home = os.path.expanduser("~")
     if path == home or path.startswith(home + os.sep):
@@ -123,6 +124,7 @@ from utils.compiler import set_linked_sources
 from utils.extra_files import check_no_extra_files
 from utils.functions import check_allowed_functions
 from utils.norminette import check_norminette
+from utils import ui
 from utils.ui import BANNER_WIDTH, print_final_summary, print_header
 
 console = Console(width=BANNER_WIDTH)
@@ -190,9 +192,15 @@ def preflight(test_map, skip_norm, skip_fn):
         student.update(options.get("requires_student_libraries", []))
     missing_python += python_libraries.missing(sorted(student))
     if missing_python:
-        console.print("Missing Python tools: " + ", ".join(missing_python), markup=False)
-        for line in install_lines():
-            console.print(line, markup=False)
+        setup, install, run = install_lines()
+        console.print()
+        console.print("[deep_pink2]Claudenette can't grade without these tools:[/deep_pink2]")
+        print()
+        console.print(f"  [deep_pink2]missing:[/deep_pink2] {', '.join(missing_python)}", highlight=False)
+        console.print(f"  [white]fix:[/white]     {setup}", highlight=False, soft_wrap=True)
+        console.print(f"           {install}", highlight=False)
+        console.print(f"  [white]then:[/white]    {run}", highlight=False, soft_wrap=True)
+        print()
         sys.exit(EXIT_NO_VERDICT)
     # Without this, a missing external tool is not an error: check_norminette
     # and check_allowed_functions each print a yellow "skipping" line and
@@ -344,6 +352,7 @@ def get_current_exercise_mapping():
         "get_next_line",
         "ft_printf",
         "push_swap",
+        "codexion",
     }
 
     if re.match(r"^C(0[0-9]|1[0-3])$", current_dir):
@@ -374,6 +383,16 @@ def get_current_exercise_mapping():
         package_name = "python_module_09"
     elif current_dir.lower() in {"python-module-10", "python_module_10", "python10"}:
         package_name = "python_module_10"
+    elif current_dir.lower() in {"call-me-maybe", "call_me_maybe"}:
+        package_name = "call_me_maybe"
+    elif current_dir.lower() in {"fly-in", "fly_in"}:
+        package_name = "fly_in"
+    elif current_dir.lower() in {"a-maze-ing", "a_maze_ing", "amazeing"}:
+        package_name = "a_maze_ing"
+    elif current_dir.lower() in {"netpractice", "net_practice", "net-practice"}:
+        package_name = "netpractice"
+    elif current_dir.lower() in {"born2beroot", "born2be_root", "born2be-root"}:
+        package_name = "born2beroot"
     elif current_dir.lower() in {"piscine_reloaded", "piscine-reloaded"}:
         package_name = "piscine_reloaded"
     elif current_dir.lower() in project_names:
@@ -397,15 +416,18 @@ def get_current_exercise_mapping():
         # only on macOS's case-insensitive filesystem - and 42's clusters
         # run Linux. This also stays correct if the clone lives elsewhere.
         repo_root = os.path.dirname(os.path.abspath(__file__))
-        missing_path = os.path.join(repo_root, "tests", package_name, "__init__.py")
-        fix_msg = f"Make sure '{missing_path}' exists."
+        missing_path = _tilde(os.path.join(repo_root, "tests", package_name, "__init__.py"))
         console.print(f"[deep_pink2]{error_msg:^{BANNER_WIDTH}s}[/deep_pink2]")
-        console.print(f"[white]{fix_msg:^{BANNER_WIDTH}s}[/white]")
+        console.print(f"[white]{'This checkout is incomplete; this file is missing:':^{BANNER_WIDTH}s}[/white]")
+        console.print(f"[white]{missing_path:^{BANNER_WIDTH}s}[/white]", highlight=False, soft_wrap=True)
+        console.print(f"[white]{'Update or clone claudenette again.':^{BANNER_WIDTH}s}[/white]")
         sys.exit(EXIT_NO_VERDICT)
 
     except AttributeError:
         error_msg = f"Error: {current_dir} module is missing 'get_mapping()' function."
+        fix_msg = "This is a bug in claudenette. Please report it: github.com/rabeloivan/claudenette/issues"
         console.print(f"[deep_pink2]{error_msg:^{BANNER_WIDTH}s}[/deep_pink2]")
+        console.print(f"[white]{fix_msg:^{BANNER_WIDTH}s}[/white]")
         sys.exit(EXIT_NO_VERDICT)
 
 
@@ -422,11 +444,10 @@ if __name__ == "__main__":
     test_map, dir_name, test_module = get_current_exercise_mapping()
 
     if test_map is None:
-        error_msg = (
-            f"Current directory '{dir_name}' does not match expected pattern "
-            "(C00~13, rush00, rush01, rush02, bsq, shell00, shell01, piscine_reloaded, libft, get_next_line, ft_printf, push_swap, python-module-00, python-module-01, python-module-02, python-module-03, python-module-04, python-module-05, python-module-05-bis, python-module-06, python-module-06-bis, python-module-07, python-module-08, python-module-09, python-module-10)."
-        )
-        fix_msg = "Please navigate to an appropriate directory to run tests."
+        # The directory name selects the module; the list of names lives in the
+        # README and --help, where it does not wrap over seven centered lines.
+        error_msg = f"Current directory '{dir_name}' is not a supported project."
+        fix_msg = "Run claudenette from the project directory (e.g. C00, libft, python-module-00); see --help."
         console.print(f"[deep_pink2]{error_msg:^{BANNER_WIDTH}s}[/deep_pink2]")
         console.print(f"[white]{fix_msg:^{BANNER_WIDTH}s}[/white]")
         sys.exit(EXIT_NO_VERDICT)
@@ -470,7 +491,9 @@ if __name__ == "__main__":
 
         if not filtered_paths:
             error_msg = f"No exercises matched '{' '.join(targets)}'."
+            fix_msg = "Filters match exercise or function names; run without filters to grade everything."
             console.print(f"[deep_pink2]{error_msg:^{BANNER_WIDTH}s}[/deep_pink2]")
+            console.print(f"[white]{fix_msg:^{BANNER_WIDTH}s}[/white]")
             sys.exit(EXIT_NO_VERDICT)
 
         sorted_paths = filtered_paths
@@ -515,11 +538,41 @@ if __name__ == "__main__":
     if compact:
         start_compact_report([display_names.get(test_map[path][0], test_map[path][0]) for path in sorted_paths])
 
+    # The Piscine turns in exNN/ directories: anything else at the repository
+    # root (an output capture, a stray file) is an extra file for every exercise,
+    # as bsq's root check already makes it. Built from the whole module, so a
+    # filtered run does not report the other exercises' directories.
+    # The same holds for any module whose every entry lives in a subdirectory
+    # (Python Modules 00-05 and 08-10); modules that already check the whole
+    # tree recursively need nothing more.
+    # An entry sits in a subdirectory when its key has one (ex0/file.py) or names
+    # the directory every one of its files lives in (Python Modules 08-10: 'ex0').
+    def entry_top(path, entry):
+        parts = os.path.normpath(path).split(os.sep)
+        if len(parts) > 1 or piscine:
+            return parts[0]
+        files = (entry[3] if len(entry) == 4 else {}).get('source_files') or []
+        if files and all(os.path.normpath(f).split(os.sep)[0] == path for f in files):
+            return path
+        return None
+
+    # Whether the last unit's output already ends with a blank line (a PASS/FAIL
+    # summary, Missing file, not implemented): the notes then add no second one.
+    last_block_gap = False
+    root_turn_in = None
+    tops = {entry_top(path, entry) for path, entry in test_map.items()}
+    recursive = any((entry[3] if len(entry) == 4 else {}).get('recursive_extra_files')
+                    for entry in test_map.values())
+    if None not in tops and '.' not in tops and not recursive:
+        root_turn_in = sorted(tops)
+
     for student_file_path in sorted_paths:
         with exercise_report(lambda: results[-1], compact=compact,
                              concise=piscine or test_module.__name__ in (
                                  'tests.libft', 'tests.ft_printf', 'tests.get_next_line',
-                                 'tests.push_swap', 'tests.python_module_00',
+                                 'tests.push_swap', 'tests.codexion', 'tests.fly_in', 'tests.call_me_maybe', 'tests.a_maze_ing',
+                                 'tests.netpractice', 'tests.born2beroot',
+                                 'tests.python_module_00',
                                  'tests.python_module_01', 'tests.python_module_02',
                                  'tests.python_module_03', 'tests.python_module_04',
                                  'tests.python_module_05', 'tests.python_module_05_bis',
@@ -560,6 +613,7 @@ if __name__ == "__main__":
                 # nothing against the bonus: it is unknown too, not KO.
                 unchecked = all(status in ("OK", "SKIPPED", "UNKNOWN") for status in mandatory)
                 results.append((ex_name, "UNKNOWN" if unchecked else "KO"))
+                last_block_gap = False
                 continue
 
             # TODO is checked BEFORE the file-exists test on purpose. An exercise
@@ -580,6 +634,7 @@ if __name__ == "__main__":
                 results.append((ex_name, "TODO"))
                 print()
                 last_was_grouped = True
+                last_block_gap = True
                 continue
 
             required_paths = list(dict.fromkeys([student_file_path] + options.get("source_files", [])))
@@ -593,6 +648,7 @@ if __name__ == "__main__":
                 results.append((ex_name, "ABSENT"))
                 print()
                 last_was_grouped = True
+                last_block_gap = True
                 continue
 
             last_was_grouped = False
@@ -624,10 +680,14 @@ if __name__ == "__main__":
                 else:
                     allowed_set = [own_name] + explicit
 
+            root_passed = check_no_extra_files(
+                '.', root_turn_in, turn_in_files=[f'{top}/' for top in root_turn_in],
+            ) if root_turn_in else True
             files_passed = check_no_extra_files(
                 check_dir, allowed_set, turn_in_files=options.get('turn_in_files'),
                 recursive=options.get('recursive_extra_files', False),
             ) if allowed_set else True
+            files_passed = root_passed and files_passed
 
             if options.get("python_precheck"):
                 norm_passed, fns_passed = test_module.check_prechecks(
@@ -728,6 +788,7 @@ if __name__ == "__main__":
             crashed = False
             unavailable = False
             python_verdicts.reset()
+            summaries_before = ui.SUMMARIES_PRINTED
             with function_report(os.path.splitext(os.path.basename(student_file_path))[0],
                                  enabled=student_file_path.endswith(".c") and dir_name.lower() != "rush00") as group:
                 try:
@@ -782,6 +843,7 @@ if __name__ == "__main__":
                     if group is not None:
                         group.unavailable = True
                     record_problem('environment', str(exc))
+                    print()
                     console.print(f'Test unavailable: {exc}', style='yellow', markup=False)
                 except Exception as exc:
                     if group is not None:
@@ -799,6 +861,14 @@ if __name__ == "__main__":
                     )
                     print()
                     traceback.print_exc()
+
+            # A header, Makefile or script whose harness did not build returns
+            # before printing its summary (only .c units have a grouped one):
+            # close the block as any other unit does.
+            if (piscine and group is None and dir_name.lower() != "rush00" and not tests_passed
+                    and not unavailable and not crashed and ui.SUMMARIES_PRINTED == summaries_before):
+                ui.print_exercise_result(student_file_path, 0, 0)
+            last_block_gap = ui.SUMMARIES_PRINTED != summaries_before
 
             # Complete source prechecks even if an unavailable/crashed runner
             # stopped before reaching its header or runtime presentation stage.
@@ -874,8 +944,7 @@ if __name__ == "__main__":
     get_advisories = getattr(test_module, "get_advisories", None)
     advisories = get_advisories() if callable(get_advisories) else []
     if advisories:
-        # Their last block already ends with a blank line.
-        if compact or test_module.__name__ not in ('tests.ft_printf', 'tests.get_next_line') or bonus_blocked:
+        if compact or not last_block_gap:
             print()
         for line in advisories:
             console.print(f"[yellow]Note: {line}[/yellow]", highlight=False)
@@ -910,8 +979,8 @@ if __name__ == "__main__":
     )
     trailer = "Claudenette is a test automation tool. Its score is not an official Moulinette grade."
     console.print(f"\n[orange3]{trailer:^{BANNER_WIDTH}s}[/orange3]", highlight=False)
-    if getattr(test_module, "PREVIEW", False):
-        for line in PREVIEW_NOTICE:
-            console.print(f"[orange3]{line:^{BANNER_WIDTH}s}[/orange3]", highlight=False)
+    notice = (PREVIEW_NOTICE, REPORT_LINE) if getattr(test_module, "PREVIEW", False) else (REPORT_LINE,)
+    for line in notice:
+        console.print(f"[orange3]{line:^{BANNER_WIDTH}s}[/orange3]", highlight=False)
 
     sys.exit(EXIT_CODES.get(status, EXIT_NO_VERDICT))

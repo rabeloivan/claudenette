@@ -34,7 +34,9 @@ def run_files(paths, label):
     for path in paths:
         path = Path(path).resolve()
         name = path.stem
-        print_test_section('Function structure — ' + name)
+        # An exercise with several files names the file in each title (ex6).
+        suffix = ' — ' + name if len(paths) > 1 else ''
+        print_test_section('Function structure' + suffix)
         errors = structure_errors(path)
         check(not errors, f'{name}: requested function and file structure',
               actual='; '.join(errors) if errors else None,
@@ -44,8 +46,8 @@ def run_files(paths, label):
         if errors:
             continue
         if name == 'ft_seed_inventory':
-            print_test_section('Type annotations')
             print_command_execution('mypy ' + path.name)
+            print_test_section('Type annotations')
             try:
                 ok, diagnostic = run_tool('mypy', [path])
             except subprocess.TimeoutExpired:
@@ -54,7 +56,7 @@ def run_files(paths, label):
             check(ok, 'seed inventory type annotations pass mypy', actual=diagnostic,
                   presentation=CasePresentation('Type annotations and function body', 'mypy passed',
                       expected='valid annotations and a type-correct body', actual=diagnostic))
-        print_test_section('Output and return values — ' + name)
+        print_test_section('Output and return values' + suffix)
         for case in cases(name):
             with tempfile.TemporaryDirectory(prefix='claudenette-python-case-') as directory:
                 source = Path(directory) / path.name

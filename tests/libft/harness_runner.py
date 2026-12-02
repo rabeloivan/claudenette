@@ -83,7 +83,6 @@ def check_student_definition(student_file, symbol):
                f"{symbol}() — nothing to test.")
     record_problem('implementation', message)
     console.print(message, style='deep_pink2', markup=False, highlight=False)
-    print()
     return False
 
 
@@ -199,7 +198,6 @@ def run_harness_cases(
                     "which the subject forbids in your own prototypes.[/deep_pink2]",
                     highlight=False,
                 )
-                print()
                 print_exercise_result(display_name, 0, len(cases))
                 return False
 

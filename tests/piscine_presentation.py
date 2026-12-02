@@ -187,7 +187,7 @@ class PiscinePresentation:
             return 'Header validation'
         if self.name == 'Makefile':
             return 'Makefile checks'
-        if message.startswith(('`make`', 'bare `make`', 'a second `make`', 'make ', 'Makefile')):
+        if message.startswith(('`make`', '`make ', 'bare `make`', 'a second `make`', 'make ', 'Makefile')):
             return 'Makefile checks'
         if self.module.startswith('shell'):
             return 'Shell checks'

@@ -1,8 +1,6 @@
 import os
 
 from utils.compiler import compile_source
-from utils.functions import check_allowed_functions
-from utils.norminette import check_norminette
 from utils.runner import run_test_case
 from utils.ui import (
     display_str,
@@ -88,9 +86,6 @@ def run_C07_ex04(student_file):
         print_exercise_result("ex04/ft_convert_base.c", 0, 1)
         return False
 
-    norm_ok_2 = check_norminette(second_file)
-    allowed_ok_2 = check_allowed_functions(second_file, ["malloc", "free"])
-
     if not compile_source([student_file, second_file, harness_path, FREE_TRACKER], exe_path):
         return False
 
@@ -158,4 +153,4 @@ def run_C07_ex04(student_file):
     if os.path.exists(exe_path):
         os.remove(exe_path)
 
-    return passed_count == total_count and norm_ok_2 and allowed_ok_2
+    return passed_count == total_count

@@ -17,8 +17,8 @@ def check_all_c_files(student_dir, allowed):
     c_files = discover_c_files(student_dir)
     if not c_files:
         return False
-    norm_ok = all(check_norminette(path) for path in c_files)
-    fns_ok = all(check_allowed_functions(path, allowed) for path in c_files)
+    norm_ok = all([check_norminette(path) for path in c_files])
+    fns_ok = all([check_allowed_functions(path, allowed) for path in c_files])
     return norm_ok and fns_ok
 
 

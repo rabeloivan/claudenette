@@ -71,10 +71,12 @@ def _run_C11_ex05(student_file):
     student_dir = os.path.dirname(student_file)
 
     c_files = sorted(glob.glob(os.path.join(student_dir, "*.c")))
-    checks_ok = bool(c_files) and all(
-        check_norminette(path) and check_allowed_functions(path, ["write"])
-        for path in c_files
-    )
+    # Every source through norminette, then every source through nm, so each
+    # command is shown once with all its files (as bsq and C10 do), and no
+    # failing file hides the ones after it.
+    norm_ok = all([check_norminette(path) for path in c_files])
+    fns_ok = all([check_allowed_functions(path, ["write"]) for path in c_files])
+    checks_ok = bool(c_files) and norm_ok and fns_ok
 
     print_command_execution("make")
     build_result = run_make(student_dir)

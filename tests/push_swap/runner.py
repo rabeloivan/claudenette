@@ -7,6 +7,7 @@ import shlex
 import subprocess
 import tempfile
 
+from utils.norminette import already_checked
 from utils.reporting import current_group, function_report, grouped_norm_report
 from utils.runner import run_test_case
 from utils.ui import (CasePresentation, print_command_execution, print_exercise_result,
@@ -119,7 +120,10 @@ def _run(root, bonus, check_symbols, name, norm_check=None):
         if norm_check is not None:
             sources = [source for pattern in ('*.h', '*.c') for source in sorted(root.rglob(pattern))
                        if '.git' not in source.parts]
-            norm_stage = bool(sources)
+            # A bonus run over sources the mandatory unit already checked prints no
+            # Norm results, so it opens no Norm stage (no empty delimited stage).
+            norm_stage = bool(sources) and not (
+                bonus and all(already_checked(str(source)) for source in sources))
             if norm_stage:
                 if not bonus:  # the bonus unit opens right after the mandatory delimiter
                     print_test_stage(reset_index=False)

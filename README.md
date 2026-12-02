@@ -134,11 +134,17 @@ and what your code returned.
 | Python Module 08: The Matrix (3.2) *(preview)* | `python-module-08`, `python_module_08` or `Python08` | |
 | Python Module 09: Cosmic Data (3.0) *(preview)* | `python-module-09`, `python_module_09` or `Python09` | Pydantic models; the libraries the subject uses come with the installer |
 | Python Module 10: Functional Programming (3.2) *(preview)* | `python-module-10`, `python_module_10` or `Python10` | |
+| Born2beroot (5.2) *(preview)* | `born2beroot` | Two modes. In your repository, `signature.txt` is compared with your VM's disk (VirtualBox or UTM). Inside the VM, run with `sudo` from a folder named `born2beroot`: the whole setup is checked, from SSH and the firewall to the password policy, sudo and `monitoring.sh`. Starting the VM changes its signature, so test on a copy |
+| A-Maze-ing (2.3) *(preview)* | `a-maze-ing`, `a_maze_ing` or `amazeing` | The output file is checked cell by cell: walls, border, "42", perfect maze or playable board, shortest path. Reproducibility uses the seed key of your default configuration file (any key with "seed" in its name), else `SEED`; the display runs headless |
+| codexion (1.5) *(preview)* | `codexion` | The log is replayed against the rules: neighbours never share a dongle, cooldown, burnout logged within 10 ms, edf liveness. Also leaks and data races (ThreadSanitizer) |
+| fly-in (3.1) *(preview)* | `fly-in` or `fly_in` | Every turn is replayed: zone and link capacities, restricted and blocked zones. At most 1.25 × the optimum on the 9 maps; the bonus is the optimum. Needs the subject's map files, anywhere in your repository or in `~/claudenette/tests/fly_in/maps` |
+| call-me-maybe (1.7) *(preview)* | `call-me-maybe` or `call_me_maybe` | The static checks (structure, forbidden packages, lint) always run. The program run needs `uv`, and your project run once with internet (`uv sync`, then your program) so its packages and Qwen/Qwen3-0.6B are cached; otherwise it is UNKNOWN. The 5-minute limit is measured on your machine |
+| NetPractice (6.3) *(preview)* | `netpractice`, `net_practice` or `net-practice` | Each `levelN.json` is checked on the board the interface builds for your login (README first line, else `$USER`) with the interface's own goals. Needs the subject's `net_practice.1.10.tgz` in `~/claudenette/tests/netpractice/levels` |
 
 Directory names are case-insensitive.
 
-Where a subject asks for a README.md (libft, ft_printf, get_next_line, push_swap),
-Claudenette only adds a note about it; the README never changes the result.
+Where a subject asks for a README.md (libft and every project after it), Claudenette
+only adds a note about it; the README never changes the result.
 
 <details>
 <summary>Subject versions of C00–C13</summary>
@@ -190,7 +196,7 @@ So `claudenette && git push` pushes only when you pass.
 ## FAQ
 
 <details>
-<summary><b>"Current directory does not match expected pattern"</b></summary>
+<summary><b>"Current directory is not a supported project"</b></summary>
 
 You ran it from the wrong place. `cd` into the project directory itself (for example
 `~/piscine/C01`, not `~/piscine`), and check that its name matches the table above.
@@ -200,8 +206,10 @@ You ran it from the wrong place. `cd` into the project directory itself (for exa
 <details>
 <summary><b>Everything is <code>EXTRA FILES</code>.</b></summary>
 
-The directory may contain only the files you turn in, plus `.git`. Object files,
-`libft.a`, executables, `.gitignore` and logs all count. Run `make fclean` and move
+The directory may contain only the files you turn in, plus `.git`; in the Piscine and
+the Python Modules this includes the repository root, next to your `exNN/` folders.
+Object files, `libft.a`, executables, output captures and logs all count, and so does
+`.gitignore` unless the subject asks for one. Run `make fclean` and move
 other files out. Claudenette builds in a scratch copy, so it never adds files itself.
 
 </details>
@@ -293,6 +301,11 @@ Khairul Haaziq (k11q), MIT license. No mini-moulinette code is included.
 For the Python modules, [Germinette](https://github.com/ExceptedPrism3/germinette) by
 42 Heilbronn students (MIT license) was a second reading of the subjects we compared
 ours against. No Germinette code is included.
+
+For codexion, the [Codexion Visualizer](https://codexion-visualizer.sacha-dev.me/), a
+student-made log checker and simulator, was a cross-check: its simulator agrees with
+every simulation Claudenette expects to complete or to burn out. No visualizer code is
+included.
 
 ## License
 

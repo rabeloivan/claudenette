@@ -18,6 +18,11 @@ def check_no_extra_files(directory, allowed, turn_in_files=None, recursive=False
     # was never enforced anywhere in the pipeline before.
     if not os.path.isdir(directory):
         return True
+    # The .git directory comes with the clone of the turn-in repository: it is
+    # always accepted and never listed, so no module's line names it.
+    allowed = ['.git'] + [name for name in allowed if name != '.git']
+    shown = [name for name in (turn_in_files if turn_in_files is not None else allowed)
+             if name != '.git']
 
     # Every Piscine key checks its own exercise directory, so each check is
     # distinct and prints once. libft's 45 keys all share the repository root
@@ -35,13 +40,13 @@ def check_no_extra_files(directory, allowed, turn_in_files=None, recursive=False
         for current, dirs, files in os.walk(directory):
             entries.extend(os.path.relpath(os.path.join(current, name), directory)
                            for name in dirs + files)
-            if os.path.abspath(current) == os.path.abspath(directory) and '.git' in allowed:
+            if os.path.abspath(current) == os.path.abspath(directory):
                 dirs[:] = [name for name in dirs if name != '.git']
         entries.sort()
     else:
         entries = sorted(os.listdir(directory))
     label = 'turn-in' if turn_in_files is not None else 'allowed'
-    allowed_display = ", ".join(turn_in_files if turn_in_files is not None else allowed)
+    allowed_display = ", ".join(shown)
     print_command_execution(f"checking for extra files ({label}: {allowed_display})")
 
     extra = [

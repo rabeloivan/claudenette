@@ -16,7 +16,9 @@ def get_mapping():
             "ex04",
             run_C07_ex04,
             ["malloc", "free"],
-            {"allowed_files": ["ft_convert_base2.c"]},
+            {"allowed_files": ["ft_convert_base2.c"],
+             # Both files go through norminette, then both through nm.
+             "source_files": ["ex04/ft_convert_base.c", "ex04/ft_convert_base2.c"]},
         ),
         "ex05/ft_split.c": ("ex05", run_C07_ex05, ["malloc"]),
     }

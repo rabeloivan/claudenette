@@ -10,7 +10,7 @@ import sys
 import tempfile
 import tokenize
 
-from utils.ui import console, print_command_execution
+from utils.ui import print_check_result, print_command_execution
 
 # Third-party packages mypy may see: only what Claudenette itself installs for the
 # subjects (python-dotenv). Libraries installed on the grading machine (system or
@@ -279,13 +279,13 @@ def run_prechecks(paths, forbidden_errors, skip_norm=False, skip_fn=False):
             norm_ok, diagnostic = run_tool('flake8', paths)
         except subprocess.TimeoutExpired:
             norm_ok, diagnostic = False, 'flake8 timed out'
-        console.print('flake8: OK!' if norm_ok else diagnostic, markup=False)
+        print_check_result('flake8: OK!' if norm_ok else diagnostic, norm_ok)
         print()
     if not skip_fn:
         print_command_execution('checking Python authorized calls')
         for path in paths:
             errors = forbidden_errors(path)
             calls_ok = calls_ok and not errors
-            console.print('\n'.join(errors) if errors else f'{Path(path).name}: OK!', markup=False)
+            print_check_result('\n'.join(errors) if errors else f'{Path(path).name}: OK!', not errors)
         print()
     return norm_ok, calls_ok
