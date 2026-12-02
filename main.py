@@ -95,7 +95,7 @@ from utils.reporting import (
     exercise_report, function_report, start_compact_report, finish_compact_report,
     record_problem,
 )
-from utils.runner import RUNTIME_ISSUES, TestUnavailable
+from utils.runner import RUNTIME_ISSUES, TestInconclusive, TestUnavailable
 from tests.libft.harness_runner import check_student_definition
 from tests.null_contracts import run_null_contracts
 from tests.memory_contracts import run_memory_contracts
@@ -103,10 +103,44 @@ from tests.piscine_boundaries import run_boundary_contracts
 from tests.piscine_presentation import PISCINE_MODULES, PiscinePresentation
 from tests import python_verdicts
 
-# Projects of many independent functions get one delimited block per function;
-# one program with helpers gets a delimiter between its stages, as ft_printf does.
-DELIMITED_STAGES = frozenset(['rush00', 'rush01', 'rush02', 'bsq'])
-BLOCK_STAGES = (PISCINE_MODULES - DELIMITED_STAGES) | {'libft', 'python_module_00', 'python_module_01', 'python_module_02', 'python_module_03', 'python_module_04', 'python_module_05', 'python_module_05_bis', 'python_module_06', 'python_module_06_bis', 'python_module_07', 'python_module_08', 'python_module_09', 'python_module_10', 'piscine_reloaded'}
+# Every supported project: its package under tests/, the directory names that select
+# it (compared lowercased) and its output layout. Projects of many independent
+# functions get one block per function ('blocks'); the rushes and bsq get a
+# delimiter between stages ('delimited'); one program with helpers prints its stages
+# in sequence, as ft_printf does (None). C00-C13 are matched exactly by
+# PISCINE_DIRECTORY instead, so a lowercase 'c00' is not a project.
+PROJECTS = {
+    **{f'C{index:02}': ((), 'blocks') for index in range(14)},
+    'shell00': (('shell00',), 'blocks'),
+    'shell01': (('shell01',), 'blocks'),
+    'rush00': (('rush00',), 'delimited'),
+    'rush01': (('rush01',), 'delimited'),
+    'rush02': (('rush02',), 'delimited'),
+    'bsq': (('bsq',), 'delimited'),
+    'piscine_reloaded': (('piscine_reloaded', 'piscine-reloaded'), 'blocks'),
+    'libft': (('libft',), 'blocks'),
+    'ft_printf': (('ft_printf',), None),
+    'get_next_line': (('get_next_line',), None),
+    'push_swap': (('push_swap',), None),
+    **{f'python_module_{number}': ((f'python-module-{number.replace("_", "-")}', f'python_module_{number}',
+                                    f'python{number.replace("_", "")}'), 'blocks')
+       for number in ('00', '01', '02', '03', '04', '05', '05_bis', '06', '06_bis',
+                      '07', '08', '09', '10')},
+    'codexion': (('codexion',), None),
+    'fly_in': (('fly-in', 'fly_in'), None),
+    'call_me_maybe': (('call-me-maybe', 'call_me_maybe'), None),
+    'a_maze_ing': (('a-maze-ing', 'a_maze_ing', 'amazeing'), None),
+    'netpractice': (('netpractice', 'net_practice', 'net-practice'), None),
+    'born2beroot': (('born2beroot', 'born2be_root', 'born2be-root'), None),
+}
+PISCINE_DIRECTORY = re.compile(r'^C(0[0-9]|1[0-3])$')
+PROJECT_OF_DIRECTORY = {name: package for package, (names, _) in PROJECTS.items() for name in names}
+assert len(PROJECT_OF_DIRECTORY) == sum(len(names) for names, _ in PROJECTS.values())
+
+
+# Piscine subjects that say "Norminette must be launched with the -R
+# CheckForbiddenSourceHeader flag".
+SOURCE_HEADER_RULE_MODULES = frozenset(['C00', 'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C09'])
 
 
 def source_module_of(entry, module):
@@ -115,14 +149,12 @@ def source_module_of(entry, module):
 
 
 def output_layout(module_name):
-    module = module_name.split('.')[-1]
-    if module in DELIMITED_STAGES:
-        return 'delimited'
-    return 'blocks' if module in BLOCK_STAGES else None
+    return PROJECTS[module_name.split('.')[-1]][1]
 from utils import __version__
 from utils.compiler import set_linked_sources
 from utils.extra_files import check_no_extra_files
 from utils.functions import check_allowed_functions
+from utils import norminette
 from utils.norminette import check_norminette
 from utils import ui
 from utils.ui import BANNER_WIDTH, print_final_summary, print_header
@@ -154,7 +186,7 @@ def norminette_available():
 # The Debian/Ubuntu package providing each tool a test grades against. All of
 # them ship with macOS, so there a missing one means PATH has lost /usr/bin;
 # on Linux one goes missing on a minimal install - plain ubuntu:22.04 has no
-# hexdump, which is why tools/docker/Dockerfile adds bsdextrautils.
+# hexdump (package bsdextrautils).
 ORACLE_PACKAGES = {
     "hexdump": "bsdextrautils",
     "tail": "coreutils",
@@ -323,7 +355,7 @@ def turned_in_headers(key, test_map):
     ft_list.h (every C12 exercise), ft_btree.h (C13) and the headers of the
     Makefile-built exercises are turned in and must follow the norm, but only
     keys were ever norminetted - a header breaking the norm scored OK, where
-    the moulinette checks every file. A directory key needs none of this:
+    the norm applies to every file. A directory key needs none of this:
     norminette already recurses into it.
     """
     here = os.path.dirname(key) or "."
@@ -338,69 +370,14 @@ def turned_in_headers(key, test_map):
 def get_current_exercise_mapping():
     current_dir = os.path.basename(os.getcwd())
 
-    # libft is the first common-core module rather than a Piscine one. It is
-    # graded at a git repository root holding flat ft_*.c files, not a
-    # directory of exNN/ subdirectories - see tests/libft/__init__.py.
-    project_names = {
-        "rush00",
-        "rush01",
-        "rush02",
-        "bsq",
-        "shell00",
-        "shell01",
-        "libft",
-        "get_next_line",
-        "ft_printf",
-        "push_swap",
-        "codexion",
-    }
-
-    if re.match(r"^C(0[0-9]|1[0-3])$", current_dir):
+    # Project directories (unlike C00-C13) aren't consistently cased across
+    # campuses/students (e.g. "Rush00"): the package on disk is lowercase, so the
+    # name is normalized for the lookup while the user's actual directory name is
+    # reported everywhere else.
+    if PISCINE_DIRECTORY.match(current_dir):
         package_name = current_dir
-    elif current_dir.lower() in {"python-module-00", "python_module_00", "python00"}:
-        package_name = "python_module_00"
-    elif current_dir.lower() in {"python-module-01", "python_module_01", "python01"}:
-        package_name = "python_module_01"
-    elif current_dir.lower() in {"python-module-02", "python_module_02", "python02"}:
-        package_name = "python_module_02"
-    elif current_dir.lower() in {"python-module-03", "python_module_03", "python03"}:
-        package_name = "python_module_03"
-    elif current_dir.lower() in {"python-module-04", "python_module_04", "python04"}:
-        package_name = "python_module_04"
-    elif current_dir.lower() in {"python-module-05", "python_module_05", "python05"}:
-        package_name = "python_module_05"
-    elif current_dir.lower() in {"python-module-05-bis", "python_module_05_bis", "python05bis"}:
-        package_name = "python_module_05_bis"
-    elif current_dir.lower() in {"python-module-06", "python_module_06", "python06"}:
-        package_name = "python_module_06"
-    elif current_dir.lower() in {"python-module-06-bis", "python_module_06_bis", "python06bis"}:
-        package_name = "python_module_06_bis"
-    elif current_dir.lower() in {"python-module-07", "python_module_07", "python07"}:
-        package_name = "python_module_07"
-    elif current_dir.lower() in {"python-module-08", "python_module_08", "python08"}:
-        package_name = "python_module_08"
-    elif current_dir.lower() in {"python-module-09", "python_module_09", "python09"}:
-        package_name = "python_module_09"
-    elif current_dir.lower() in {"python-module-10", "python_module_10", "python10"}:
-        package_name = "python_module_10"
-    elif current_dir.lower() in {"call-me-maybe", "call_me_maybe"}:
-        package_name = "call_me_maybe"
-    elif current_dir.lower() in {"fly-in", "fly_in"}:
-        package_name = "fly_in"
-    elif current_dir.lower() in {"a-maze-ing", "a_maze_ing", "amazeing"}:
-        package_name = "a_maze_ing"
-    elif current_dir.lower() in {"netpractice", "net_practice", "net-practice"}:
-        package_name = "netpractice"
-    elif current_dir.lower() in {"born2beroot", "born2be_root", "born2be-root"}:
-        package_name = "born2beroot"
-    elif current_dir.lower() in {"piscine_reloaded", "piscine-reloaded"}:
-        package_name = "piscine_reloaded"
-    elif current_dir.lower() in project_names:
-        # Project directories (unlike C00-C13) aren't consistently cased
-        # across campuses/students (e.g. "Rush00") - the package on disk is
-        # lowercase, so normalize for the import while still reporting the
-        # user's actual directory name everywhere else.
-        package_name = current_dir.lower()
+    elif current_dir.lower() in PROJECT_OF_DIRECTORY:
+        package_name = PROJECT_OF_DIRECTORY[current_dir.lower()]
     else:
         return None, current_dir, None
 
@@ -442,6 +419,10 @@ if __name__ == "__main__":
     print_header()
 
     test_map, dir_name, test_module = get_current_exercise_mapping()
+    # Each subject names its own norminette flags; see utils/norminette.py.
+    norminette.DEFAULT_RULES[:] = (["CheckForbiddenSourceHeader"]
+                                   if test_module.__name__.split('.')[-1] in SOURCE_HEADER_RULE_MODULES
+                                   else [])
 
     if test_map is None:
         # The directory name selects the module; the list of names lives in the
@@ -523,6 +504,7 @@ if __name__ == "__main__":
     # Display names of any separately evaluated entries, kept out of the
     # mandatory score streak. Libft 19.3 has no such entries.
     bonus_names = set()
+    inconclusive_entries = set()
     bonus_blocked = False
     # What rush00 was told - see rush00_printed_own_summary below.
     rush00_precheck_ok = False
@@ -568,20 +550,7 @@ if __name__ == "__main__":
 
     for student_file_path in sorted_paths:
         with exercise_report(lambda: results[-1], compact=compact,
-                             concise=piscine or test_module.__name__ in (
-                                 'tests.libft', 'tests.ft_printf', 'tests.get_next_line',
-                                 'tests.push_swap', 'tests.codexion', 'tests.fly_in', 'tests.call_me_maybe', 'tests.a_maze_ing',
-                                 'tests.netpractice', 'tests.born2beroot',
-                                 'tests.python_module_00',
-                                 'tests.python_module_01', 'tests.python_module_02',
-                                 'tests.python_module_03', 'tests.python_module_04',
-                                 'tests.python_module_05', 'tests.python_module_05_bis',
-                                 'tests.python_module_06',
-                                 'tests.python_module_06_bis',
-                                 'tests.python_module_07',
-                                 'tests.python_module_08',
-                                 'tests.python_module_09',
-                                 'tests.python_module_10'),
+                             concise=True,
                              presenter=presenters.get(student_file_path),
                              stages=output_layout(test_module.__name__)):
             mapping_entry = test_map[student_file_path]
@@ -603,8 +572,10 @@ if __name__ == "__main__":
             # the user chose --skip-norm/--skip-fn knowing the risk. The bonus
             # is still graded but awards no points (see print_final_summary).
             mandatory = [status for name, status in results if name not in bonus_names]
+            # An entry UNKNOWN only by an inconclusive check passed every graded case.
             if options.get("requires_mandatory") and any(
-                status not in ("OK", "SKIPPED") for status in mandatory
+                status not in ("OK", "SKIPPED") and name not in inconclusive_entries
+                for name, status in results if name not in bonus_names
             ):
                 if not bonus_blocked:
                     console.print("[bright_black]Bonus requires a complete mandatory pass.[/bright_black]")
@@ -700,9 +671,9 @@ if __name__ == "__main__":
                 # whose deliverable isn't C at all (a shell one-liner, a
                 # filesystem artifact), running them isn't just unnecessary,
                 # it's a category error, even though they happen to no-op
-                # harmlessly rather than misfire. Real moulinette doesn't apply
-                # either check to these exercises, so this tester shouldn't
-                # either - skip both entirely instead of relying on the no-op.
+                # harmlessly rather than misfire. Neither check means anything
+                # for these exercises, so skip both entirely instead of relying
+                # on the no-op.
                 norm_passed = True
                 fns_passed = True
                 checks_bypassed = False
@@ -838,6 +809,18 @@ if __name__ == "__main__":
                         tests_passed = tests_passed and null_passed and memory_passed and not RUNTIME_ISSUES
                     if group is not None:
                         group.success = tests_passed
+                except TestInconclusive as exc:
+                    # Every case ran and none failed; one finding has no verdict.
+                    # Its case is already shown; the explanation follows the status.
+                    unavailable = True
+                    tests_passed = True
+                    if group is not None:
+                        group.success = True
+                        group.inconclusive = True
+                    record_problem('inconclusive', str(exc))
+                    inconclusive_entries.add(ex_name)
+                    ui.INCONCLUSIVE_ENTRIES.add(ex_name)
+                    ui.INCONCLUSIVE_NOTES.append(str(exc))
                 except TestUnavailable as exc:
                     unavailable = True
                     if group is not None:
@@ -896,7 +879,8 @@ if __name__ == "__main__":
                 results.append((ex_name, "MYPY ERR"))
             elif crashed:
                 results.append((ex_name, "CRASH"))
-            elif unavailable:
+            elif unavailable and not (ex_name in inconclusive_entries and checks_bypassed):
+                # A skipped check outranks an inconclusive one: SKIPPED, note kept.
                 results.append((ex_name, "UNKNOWN"))
             elif not tests_passed:
                 results.append((ex_name, "KO"))
@@ -937,7 +921,7 @@ if __name__ == "__main__":
     # SKIPPED is that the student knows this run doesn't predict the real
     # moulinette.
     # Advisories: requirements a module can check but that don't decide the
-    # grade - libft's README.md is judged by peers, not by the moulinette.
+    # grade - a program cannot judge what libft's README.md says.
     # They print right above the score, in the same yellow as the warnings
     # below, and never touch it. A module opts in with get_advisories(),
     # which runs with the student's directory as cwd, like get_mapping().
@@ -971,6 +955,10 @@ if __name__ == "__main__":
     else:
         visible_results = [(display_names.get(name, name), result) for name, result in results]
         status = print_final_summary(visible_results, bonus_names=bonus_names, compact=compact)
+        if ui.INCONCLUSIVE_NOTES:
+            print()
+        for note in ui.INCONCLUSIVE_NOTES:
+            console.print(f"[yellow]Note: {note}[/yellow]", highlight=False)
 
     elapsed = time.time() - start_time
     console.print(

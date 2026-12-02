@@ -274,12 +274,54 @@ def _run_rush02_ex00(student_file):
                 actual=actual,
             )
 
-        # --- bonuses ---
-        # Tracked entirely separately from passed_count/total_count above:
-        # the subject's own rule ("if a bonus works but the mandatory one
-        # fails the tests, you will receive a score of 0") only ever lets a
-        # mandatory failure zero out a bonus, never the other way around -
-        # a failed or unattempted bonus must not cost the mandatory score.
+    finally:
+        shutil.rmtree(fixture_dir, ignore_errors=True)
+
+    # "You must submit a Makefile, which will compile your project using the
+    # rules $NAME, clean and fclean." Everything above only ran `make fclean`
+    # (ignoring its result) and `make`, so a Makefile missing any of the three
+    # passed. Last, because it ends on fclean.
+    for rule_ok, rule_desc, rule_exp, rule_act in check_makefile_rules(
+        student_dir, BINARY, build_rule=BINARY
+    ):
+        check(rule_ok, rule_desc, expected=rule_exp, actual=rule_act)
+
+    print_exercise_result("ex00/Makefile", passed_count, total_count)
+
+    run_make(student_dir, "fclean")
+    if os.path.exists(binary_path):
+        os.remove(binary_path)
+    for name in os.listdir(student_dir):
+        if name.endswith(".o"):
+            os.remove(os.path.join(student_dir, name))
+
+    return passed_count == total_count and checks_ok
+
+
+def run_rush02_bonus(student_file):
+    """Bonus entry, graded only after a complete mandatory part (+25)."""
+    with scratch_exercise(student_file) as copied:
+        return _run_rush02_bonus(copied)
+
+
+def _run_rush02_bonus(student_file):
+    student_dir = os.path.dirname(student_file)
+    run_make(student_dir, "fclean")
+    run_make(student_dir)
+    binary_path = os.path.join(student_dir, BINARY)
+    if not os.path.exists(binary_path):
+        print_test_fail(1, f"`make` did not produce {BINARY}")
+        print_exercise_result("ex00/Makefile [bonus]", 0, 1)
+        return False
+    print_command_execution(f"{binary_path} <dict> <number or ->")
+    fixture_dir = tempfile.mkdtemp(prefix="claudenette_rush02_bonus_")
+    try:
+        base_dict = default_dictionary()
+        default_dict_path = os.path.join(fixture_dir, "default.dict")
+        _write_dict(default_dict_path, base_dict)
+        # A separate entry: "if a bonus works but the mandatory one fails the
+        # tests, you will receive a score of 0", so main.py runs it only after
+        # a complete mandatory part, and a failed bonus never costs that part.
         #
         # Only 2 of the 3 stated bonuses are testable. "Using '-', ',',
         # 'and' to be closer to the correct written syntax" has neither an
@@ -370,25 +412,7 @@ def _run_rush02_ex00(student_file):
         )
 
         print_exercise_result("ex00/Makefile [bonus: translation, stdin]", bonus_passed, bonus_total)
+        return bonus_total > 0 and bonus_passed == bonus_total
     finally:
         shutil.rmtree(fixture_dir, ignore_errors=True)
-
-    # "You must submit a Makefile, which will compile your project using the
-    # rules $NAME, clean and fclean." Everything above only ran `make fclean`
-    # (ignoring its result) and `make`, so a Makefile missing any of the three
-    # passed. Last, because it ends on fclean.
-    for rule_ok, rule_desc, rule_exp, rule_act in check_makefile_rules(
-        student_dir, BINARY, build_rule=BINARY
-    ):
-        check(rule_ok, rule_desc, expected=rule_exp, actual=rule_act)
-
-    print_exercise_result("ex00/Makefile", passed_count, total_count)
-
-    run_make(student_dir, "fclean")
-    if os.path.exists(binary_path):
-        os.remove(binary_path)
-    for name in os.listdir(student_dir):
-        if name.endswith(".o"):
-            os.remove(os.path.join(student_dir, name))
-
-    return passed_count == total_count and checks_ok
+        run_make(student_dir, "fclean")

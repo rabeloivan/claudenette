@@ -390,7 +390,7 @@ void	*malloc(unsigned long size)
 ** 0x5555555555555555, which faults when dereferenced, instead of the value
 ** the student is no longer entitled to. macOS's MallocScribble fills freed
 ** memory with the same 0x55, and glibc clobbers the first 16 bytes with its
-** tcache bookkeeping, so the real moulinette fails such code too.
+** tcache bookkeeping, so such code can fail on a real system too.
 **
 ** Only blocks this arena handed out are touched; a pointer from anywhere
 ** else is left alone. Returns whether ptr was such a block.

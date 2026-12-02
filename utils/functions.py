@@ -35,8 +35,7 @@ COMPILER_ARTIFACTS = {
     #
     # Names are matched with leading underscores stripped, hence the bare
     # spellings. Missing the glibc one made every errno-using exercise report
-    # FORBIDDEN FN on Linux while passing on macOS - caught by running the
-    # fixture sweep inside the Ubuntu image (tools/docker/), not on the host.
+    # FORBIDDEN FN on Linux while passing on macOS.
     "error",
     "errno_location",
     "errno",
@@ -45,8 +44,7 @@ COMPILER_ARTIFACTS = {
     # `ops[0] = op_add;`, the whole point of a function-pointer day - loads
     # it through the GOT (op_add@GOTPCREL), and the assembler then lists
     # _GLOBAL_OFFSET_TABLE_ as undefined. do-op solutions built that way
-    # were FORBIDDEN FN on Linux only; the audit's amd64 logs already had
-    # it, masked by the NORM ERR its Makefile key reported then.
+    # were FORBIDDEN FN on Linux only.
     "GLOBAL_OFFSET_TABLE_",
 }
 

@@ -1,6 +1,6 @@
 /* Independently implemented contract campaigns informed by the four Francinette
  * suites. No upstream runtime/UI or allocator-size assumptions are used.
- * Provenance and domain decisions: docs/FRANCINETTE_COVERAGE.md. */
+ * Credited in the README's Acknowledgments. */
 #include <ctype.h>
 #include <limits.h>
 #include <stdint.h>

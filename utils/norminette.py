@@ -102,6 +102,14 @@ def _sorted_by_file(output):
     return '\n'.join(preamble + [line for block in blocks for line in block])
 
 
+# The -R rules a subject tells students to launch norminette with (C00-C07 and
+# C09: CheckForbiddenSourceHeader). main.py sets them per project; an exercise
+# adds its own (CheckDefine for the macro exercises, C08 ex01/ex02 and Piscine
+# Reloaded ex22). norminette 3 keeps only the last -R: CheckDefine allows the
+# function-like macro those exercises ask for, so it is placed last.
+DEFAULT_RULES = []
+
+
 def _run_norminette(file_path, extra_rules=None):
     filename = os.path.basename(file_path)
     group = current_group()
@@ -117,16 +125,16 @@ def _run_norminette(file_path, extra_rules=None):
         return True
 
     rule_args = []
-    for rule in ["CheckForbiddenSourceHeader"] + list(extra_rules or []):
+    for rule in dict.fromkeys(DEFAULT_RULES + list(extra_rules or [])):
         rule_args += ["-R", rule]
-    rule_display = " ".join(rule_args)
+    rule_display = " ".join(rule_args + [""])
 
     if shutil.which("norminette") is not None:
         cmd_list = ["norminette"] + rule_args + [file_path]
-        display_cmd = f"norminette {rule_display} {filename}"
+        display_cmd = f"norminette {rule_display}{filename}"
     else:
         cmd_list = [sys.executable, "-m", "norminette"] + rule_args + [file_path]
-        display_cmd = f"python -m norminette {rule_display} {filename}"
+        display_cmd = f"python -m norminette {rule_display}{filename}"
 
     print_command_execution(display_cmd)
 

@@ -1,6 +1,6 @@
 """Reviewed Francinette C00-C05 inputs, using Claudenette's stronger oracles.
 
-Sources and exclusions: docs/FRANCINETTE_COVERAGE.md. No upstream UI/runtime.
+Credited in the README's Acknowledgments. No upstream UI/runtime.
 """
 from tests.case_order import input_order, unique_cases
 

@@ -11,8 +11,8 @@ from .ex09.test_ex09 import run_shell00_ex09
 
 # Every shell00 exercise turns in shell content or a raw filesystem
 # artifact, never C - norminette and "allowed functions" are both
-# C-specific concepts (style rules, nm -u on a compiled object) that real
-# moulinette never applies here, so main.py's automatic pre-check is
+# C-specific concepts (style rules, nm -u on a compiled object) that do
+# not apply here, so main.py's automatic pre-check is
 # skipped outright for all of them rather than left to harmlessly no-op.
 SKIP_PRECHECK = {"skip_precheck": True}
 

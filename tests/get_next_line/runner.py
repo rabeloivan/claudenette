@@ -6,9 +6,10 @@ from pathlib import Path
 from utils.compiler import _harness_flags, compile_source
 from utils.reporting import (concise_cases, current_group, function_report, grouped_norm_report,
                              grouped_symbols_report)
-from utils.runner import run_test_case
+from utils.runner import TestInconclusive, run_test_case
 from utils.ui import (CasePresentation, print_command_execution, print_exercise_result,
-                      print_test_fail, print_test_pass, print_test_section, print_test_stage)
+                      print_test_fail, print_test_pass, print_test_section, print_test_stage,
+                      print_test_unknown)
 from .cases import file_cases
 from .declarations import defined_functions, variable_counts
 
@@ -21,6 +22,7 @@ MEMORY_BUFFER_SIZES = (1, 42, 9999, 10000000)
 LARGE_ARENA = ['-DH_ARENA_SIZE=134217728', '-DH_BLOCK_MAX=65536']
 INT_MAX_BUFFER = 2147483647
 NONPOSITIVE_BUFFER_SIZES = (0, -1)
+PARTIAL_BUFFER_SIZE = 42
 
 
 def run_mandatory(student_file, norm_check=None, function_check=None):
@@ -107,6 +109,52 @@ def _run_limits(temp, root, name, sources, execute, report):
                                     details=(('Buffer', label),)))
 
 
+def _run_partial(temp, root, name, sources, bonus, report, inconclusive):
+    """The caller stops after one line (one per descriptor for the bonus) and closes
+    the descriptors. Memory still allocated then is what valgrind calls "still
+    reachable": the subject does not rule on it, so it is inconclusive, never KO."""
+    label = f'BUFFER_SIZE={PARTIAL_BUFFER_SIZE}'
+    binary = temp / 'get_next_line_partial'
+    flags = ['-Wall', '-Wextra', '-Werror', '-I', str(root), '-Dread=gnl_read',
+             '-DGNL_TRACK_MEMORY', f'-D BUFFER_SIZE={PARTIAL_BUFFER_SIZE}']
+    if not compile_source(sources + [str(HERE / 'harness.c'), str(HERE.parent / 'free_tracker.c')],
+                          str(binary), flags, announce=not concise_cases()):
+        return
+    _announce_block(f'{name}_partial')
+    print_test_section('Memory after a partial read — ' + label)
+    mode, inputs = (('partial_multi', [b'a1\na2\n', b'b1\nb2\n', b'c1\nc2\n']) if bonus
+                    else ('partial', [b'first\nsecond\nthird\n']))
+    paths = []
+    for index, data in enumerate(inputs):
+        path = temp / f'partial-{index}'
+        path.write_bytes(data)
+        paths.append(str(path))
+    output, error, code = run_test_case(str(binary), args=[mode, *paths], timeout=5)
+    scenario = ('one line read from each of three descriptors, then all closed' if bonus
+                else 'one line read, then the descriptor closed')
+    description = f'{label}, memory once the caller stops before EOF'
+    expected = 'no memory left allocated'
+    details = (('Buffer', label), ('Scenario', scenario))
+    if code != 0 or error or not output.strip().isdigit():
+        diagnostic = error or output or f'exit status {code}'
+        report(description, False, diagnostic,
+               CasePresentation('Memory after a partial read', expected, call=f'{name}(fd)',
+                                expected=expected, actual=diagnostic, details=details))
+        return
+    blocks = int(output.strip())
+    if blocks == 0:
+        report(description, True, '', CasePresentation('Memory after a partial read', expected,
+                                                       call=f'{name}(fd)', details=details))
+        return
+    found = f'{blocks} block{"s" if blocks > 1 else ""} still allocated (valgrind: still reachable)'
+    inconclusive(description, CasePresentation('Memory after a partial read', found, call=f'{name}(fd)',
+                                               expected=expected, actual=found, details=details),
+                 f'{name} keeps {blocks} block{"s" if blocks > 1 else ""} allocated when the caller '
+                 'stops before EOF (valgrind: still reachable); reading until NULL releases '
+                 f'{"them" if blocks > 1 else "it"}. The subject does not say whether this is a leak, '
+                 'so the result is UNKNOWN, not KO.')
+
+
 def _run(root, bonus, name, norm_check=None, function_check=None):
     suffix = '_bonus' if bonus else ''
     sources = [str(root / f'get_next_line{suffix}.c'),
@@ -126,6 +174,15 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
             print_test_fail(total, description, actual=diagnostic or 'check failed',
                             presentation=presentation)
         return success
+
+    inconclusive_note = None
+
+    def inconclusive(description, presentation, note):
+        nonlocal inconclusive_note
+        # Neither passed nor failed: numbered after the last case, outside the
+        # count; the note below turns the entry UNKNOWN.
+        print_test_unknown(total + 1, description, presentation=presentation)
+        inconclusive_note = note
 
     def execute(binary, mode, inputs, description, extra=(), buffer_label=None):
         buffer = buffer_label or label
@@ -324,8 +381,12 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
                         f'BUFFER_SIZE={buffer_size}, descriptor error frees only its own pending memory')
         if prechecks_done:
             _run_limits(temp, root, name, sources, execute, report)
+            _run_partial(temp, root, name, sources, bonus, report, inconclusive)
     if not prechecks_done and norm_check is not None:
         # Nothing compiled: the header was still checked first before this layout.
         norm_check(header)
     print_exercise_result(name, passed, total, failed=not builds_ok)
-    return passed == total and total > 0 and builds_ok
+    success = passed == total and total > 0 and builds_ok
+    if success and inconclusive_note:
+        raise TestInconclusive(inconclusive_note)
+    return success

@@ -2,7 +2,7 @@
 
 Input ideas: fsoares, Tripouille, Alelievr and War Machine. The oracles below
 follow Libft 19.3; retired functions, exact malloc sizes and UB are excluded.
-Detailed provenance/decisions: docs/FRANCINETTE_COVERAGE.md.
+Credited in the README's Acknowledgments.
 """
 import os
 

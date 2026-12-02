@@ -78,7 +78,7 @@ def _run_C11_ex05(student_file):
     fns_ok = all([check_allowed_functions(path, ["write"]) for path in c_files])
     checks_ok = bool(c_files) and norm_ok and fns_ok
 
-    print_command_execution("make")
+    # Built silently, as C10 and bsq do: the Makefile rules are checked below.
     build_result = run_make(student_dir)
 
     binary_path = os.path.join(student_dir, BINARY)

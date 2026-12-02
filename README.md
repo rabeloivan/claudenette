@@ -113,13 +113,13 @@ and what your code returned.
 | Project | Run from | Good to know |
 | --- | --- | --- |
 | C00–C13 (versions below) | `C00` … `C13` | |
-| rush00 (8.0), rush01 (8.0), rush02 (11.0) | `rush00` … | rush00 grades all five variants and scores 0 or 100–125 |
+| rush00 (8.0), rush01 (8.0), rush02 (11.0) | `rush00` … | rush00 grades all five variants and scores 0 or 100–125. rush01's bonus is the 5×5, 7×7 and 9×9 maps; rush02's is another-language dictionary and `-` reading standard input |
 | bsq (9.2) | `bsq` | |
 | shell00 (5.1), shell01 (8.1) | `shell00`, `shell01` | |
 | Piscine Reloaded (2.2) | `piscine_reloaded` or `piscine-reloaded` | Do not turn in `ft_putchar`: Claudenette supplies its own, like the Moulinette |
 | libft (19.3) | your repository root | 43 mandatory functions, list functions included; no bonus |
 | ft_printf (12.1) | `ft_printf` | A `bonus` rule enables two bonus groups. Output is compared against Linux/glibc, even on macOS |
-| get_next_line (14.3) | `get_next_line` | `BUFFER_SIZE` from 1 to 10000000, plus 0, -1 and INT_MAX; the bonus covers several file descriptors |
+| get_next_line (14.3) | `get_next_line` | `BUFFER_SIZE` from 1 to 10000000, plus 0, -1 and INT_MAX; the bonus covers several file descriptors. Last, one line is read and the file closed: memory still allocated then (valgrind's "still reachable") makes the result `UNKNOWN`, never `KO` |
 | push_swap (1.2) *(preview)* | `push_swap` | Every strategy flag and `--bench` are checked; 3 values in at most 5 operations and 5 values in at most 15; adaptive under 2000 operations for 100 values and 12000 for 500. A `bonus` rule enables the checker |
 | Python Module 00: Growing Code (3.0) *(preview)* | `python-module-00`, `python_module_00` or `Python00` | flake8 replaces norminette; ex7 also runs mypy |
 | Python Module 01: Code Cultivation (3.2) *(preview)* | `python-module-01`, `python_module_01` or `Python01` | |
@@ -174,7 +174,7 @@ with the case number and your reasoning, and we will check it and fix the module
 | `EXTRA FILES` | Files the subject does not ask you to turn in |
 | `ABSENT` | A file you must turn in is missing |
 | `SKIPPED` | Passed what ran, but you skipped a check with `--skip-norm` or `--skip-fn` |
-| `UNKNOWN` | A required check could not run reliably here; no score is given |
+| `UNKNOWN` | A required check could not run reliably here (no score is given), or a check found something the subject does not rule on (shown as `?`, the score is given) |
 | `CRASH` | Claudenette itself failed. That is our bug, not necessarily yours |
 
 When several apply, the most severe wins: `EXTRA FILES` > `NORM ERR` / `FLAKE8 ERR` >

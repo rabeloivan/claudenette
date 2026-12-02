@@ -16,7 +16,7 @@ console = Console()
 # on macOS arm64. On arm64 Linux (Docker on Apple Silicon, ARM machines) char
 # is unsigned, and a comparison through plain char such as
 # `(int)(char)a[i] - (int)(char)b[i]` passes the 0x80-vs-0x01 case it fails
-# on the real machines: two known-bad libft fixtures scored OK that way.
+# on the campus machines: known-bad libft comparisons scored OK that way.
 HARNESS_FLAGS = ["-fsigned-char"]
 
 # -ftrivial-auto-var-init=pattern fills every uninitialised local with 0xAA

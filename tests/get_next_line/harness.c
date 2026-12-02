@@ -237,7 +237,8 @@ int main(int argc, char **argv)
 
     if (argc < 3)
         fail("harness needs a scenario and an input path");
-    files = (!strcmp(argv[1], "multi") || !strcmp(argv[1], "multi_error")) ? 3 : 1;
+    files = (!strcmp(argv[1], "multi") || !strcmp(argv[1], "multi_error")
+        || !strcmp(argv[1], "partial_multi")) ? 3 : 1;
     if (argc < files + 2)
         fail("harness needs one input per descriptor");
     for (slot = 0; slot < files; slot++)
@@ -328,6 +329,22 @@ int main(int argc, char **argv)
             fail("read errors and invalid descriptors must return NULL");
         check_memory();
     }
+#ifdef GNL_TRACK_MEMORY
+    else if (!strcmp(argv[1], "partial") || !strcmp(argv[1], "partial_multi"))
+    {
+        /* The caller stops after one line per descriptor and closes them: count
+           what is still allocated (valgrind's "still reachable"). Not a failure:
+           the runner reports it as inconclusive. */
+        for (slot = 0; slot < files; slot++)
+            next_line(slot);
+        for (slot = 0; slot < files; slot++)
+            close(descriptors[slot]);
+        h_check_redzones();
+        size = snprintf(number, sizeof(number), "%d\n", h_alloc_live());
+        write(1, number, (size_t)size);
+        return (0);
+    }
+#endif
     else if (!strcmp(argv[1], "nonpositive"))
     {
         /* Every call returns NULL, repeatedly, without reading or leaking. */

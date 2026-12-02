@@ -148,14 +148,23 @@ def run_C_rush01(student_dir):
 
     print_exercise_result("ex00/*.c", passed_count, total_count)
 
-    # Bonus is entirely separate from the mandatory score above and from
-    # this function's return value: the subject only ever says a failed
-    # *mandatory* case zeroes a working bonus ("if a bonus works but the
-    # mandatory one fails the tests, you will receive a score of 0"), never
-    # the reverse - so a broken or unattempted bonus must not cost the
-    # exercise its mandatory OK. bonus_passed/bonus_total are tracked and
-    # reported on their own print_exercise_result line and never touch
-    # passed_count/total_count.
+    if os.path.exists(exe_path):
+        os.remove(exe_path)
+
+    return passed_count == total_count and fn_ok
+
+
+def run_C_rush01_bonus(student_dir):
+    """Bonus entry: other map sizes, +25 after a complete mandatory part."""
+    c_files = sorted(glob.glob(os.path.join(student_dir, "*.c")))
+    exe_path = "./rush01"
+    if not c_files or not compile_source(c_files, exe_path, flags=["-Wall", "-Wextra", "-Werror"]):
+        print_exercise_result("ex00/*.c [bonus: other map sizes]", 0, 1)
+        return False
+    print_command_execution(f'{exe_path} "<4N clues, N from 5 to 9>"')
+    # A separate entry: "if a bonus works but the mandatory one fails the
+    # tests, you will receive a score of 0", so main.py runs it only after a
+    # complete mandatory part, and a failed bonus never costs that part.
     bonus_passed = 0
     bonus_total = len(BONUS_CASES)
     j = 0
@@ -175,8 +184,7 @@ def run_C_rush01(student_dir):
                 actual=actual,
             )
     print_exercise_result("ex00/*.c [bonus: other map sizes]", bonus_passed, bonus_total)
-
     if os.path.exists(exe_path):
         os.remove(exe_path)
+    return bonus_passed == bonus_total
 
-    return passed_count == total_count and fn_ok

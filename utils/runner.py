@@ -12,6 +12,13 @@ RUNTIME_ISSUES = []
 class TestUnavailable(RuntimeError):
     """A required test cannot establish a verdict in the current environment."""
 
+
+class TestInconclusive(TestUnavailable):
+    """A check ran, but its finding has no established verdict: never a failure.
+
+    The entry becomes UNKNOWN and the message is printed after the status, so the
+    student sees why. Raised after every other case of the entry has passed."""
+
 # Make the allocator hand back DIRTY memory to whatever we run.
 #
 # tests/free_tracker.c poisons malloc for harness-built binaries, but the

@@ -72,7 +72,7 @@ def discover_variants(student_dir):
 
 def check_main_compiles(main_c, student_file, a_variant_file):
     # main.c's own content is irrelevant to functional grading (the subject
-    # says the defense swaps in its own main() to call rush()), but it's
+    # says main() will be modified to test rush()), but it's
     # still a required turn-in file subject to the same "must compile or
     # score 0" gate - and its compilability doesn't depend on which variant
     # it's paired with, so this only needs to run once, not per-variant.
@@ -119,8 +119,7 @@ def run_variant(student_file, variant, variant_file):
     # exact output. INT_MIN/INT_MAX specifically: a guard against one
     # extreme (e.g. an abs()-style negation that only overflows at
     # INT_MIN) does not imply a guard against the other exists too - a real
-    # submission passed 100% on automated moulinette but scored 0 for
-    # guarding only INT_MIN, not INT_MAX, so both
+    # submission guarded only INT_MIN, not INT_MAX, so both
     # boundaries are tested explicitly and independently, not just a small
     # representative negative number.
     robustness_cases = [

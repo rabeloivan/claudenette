@@ -157,8 +157,8 @@ def get_advisories():
     "A README.md file must be provided at the root of your Git repository",
     its very first line italicised and reading "This project has been created
     as part of the 42 curriculum by <login1>[, <login2>...]", with
-    "Description", "Instructions" and "Resources" sections. Peers check this
-    at the defense, not the moulinette, so it is reported as advice and never
+    "Description", "Instructions" and "Resources" sections. Claudenette
+    cannot judge its content, so it is reported as advice and never
     changes the score. Like get_mapping(), runs with the student's directory
     as cwd.
     """

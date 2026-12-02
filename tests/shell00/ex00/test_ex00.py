@@ -25,8 +25,8 @@ def run_shell00_ex00(student_file):
     # The timeout matters here specifically, not just as a generic safety
     # net: a FIFO with no active companion writer is a real, valid solution
     # technique for this exercise, and `cat` on one blocks forever with no
-    # writer attached (see the check_allowed_functions/check_norminette fix
-    # in CLAUDE.md - the same underlying risk, hit here for real).
+    # writer attached (the same risk the allowed-function and norminette
+    # checks guard against, hit here for real).
     actual, err, code = run_test_case("cat", args=[student_file], timeout=5)
 
     if err == "TIMEOUT":

@@ -25,8 +25,8 @@ def ls_date(mtime, now=None):
     """The date column `ls -l` prints for mtime, in local time.
 
     ls prints HH:MM for a timestamp from the last six months, and the year
-    in its place for anything older or in the future - GNU ls's rule, which
-    the moulinette's machines use.
+    in its place for anything older or in the future - GNU ls's rule, as on
+    the campus Linux machines.
     """
     now = time.time() if now is None else now
     t = time.localtime(mtime)

@@ -1,7 +1,7 @@
 """Peer-review hint about the four strategies: a note only, never a verdict.
 
 The subject requires four distinct algorithms (simple O(n^2), medium O(n*sqrt n),
-complex O(n log n), adaptive) and leaves the proof to the defense. A finite
+complex O(n log n), adaptive) without a way to measure the difference. A finite
 measurement cannot prove a complexity class, and two legitimate strategies may
 agree on some input, so these observations are printed as notes (maintainer
 decision, 2026-11-28) and never change a case or the score.
@@ -38,5 +38,5 @@ def collect(binary):
     for first, second in (('simple', 'medium'), ('simple', 'complex'), ('medium', 'complex')):
         if all(streams[first, size] == streams[second, size] for size in SIZES):
             NOTES.append(f'--{first} and --{second} printed identical operations for 100 and 500 '
-                         'values; the subject requires distinct strategies (check at the defense).')
+                         'values; the subject requires a distinct algorithm for each strategy.')
     return NOTES

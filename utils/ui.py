@@ -386,10 +386,34 @@ def print_test_fail(index, description, expected=None, actual=None, presentation
         _print_wrapped('       got:      ', Text(display_str(str(actual), limit=200)), 'deep_pink2')
 
 
+def print_test_unknown(index, description, expected=None, actual=None, presentation=None):
+    """A case with no established verdict: shown in yellow with '?', never a failure."""
+    index = record_case(index, None, description, expected, actual)
+    _case_printed()
+    view = presentation or CasePresentation(description, expected=expected, actual=actual)
+    _print_wrapped(f" ? [{index}] ", Text(view.title, style='yellow'), 'yellow')
+    indent = ' ' * (len(str(index)) + 6)
+    fields = [('Call', view.call or None), ('Expected', view.expected),
+              ('Got', view.actual if view.actual else actual), *view.details]
+    width = max(len(label) for label, _ in fields)
+    for label, value in fields:
+        if value is not None:
+            _print_wrapped(indent + (label + ':').ljust(width + 2), Text(str(value)), 'yellow')
+    console.print()
+    global _GAP_AFTER_FAIL
+    _GAP_AFTER_FAIL = True
+    staged = staged_report()
+    if staged is not None:
+        staged.case_open = False
+
+
+# Messages of TestInconclusive entries, printed after the status (main.py).
+INCONCLUSIVE_NOTES = []
+INCONCLUSIVE_ENTRIES = set()
 SUMMARIES_PRINTED = 0
 
 
-def print_exercise_result(exercise_name, passed, total, failed=False):
+def print_exercise_result(exercise_name, passed, total, failed=False, inconclusive=False):
     global SUMMARIES_PRINTED
     if record_summary(exercise_name, passed, total):
         return
@@ -413,7 +437,11 @@ def print_exercise_result(exercise_name, passed, total, failed=False):
 
     percent = (passed / total) * 100
 
-    if percent == 100 and not failed:
+    if percent == 100 and not failed and inconclusive:
+        console.print(
+            f"[bold black on yellow] UNKNOWN [/bold black on yellow] {exercise_name} ({passed}/{total}) — one check inconclusive\n"
+        )
+    elif percent == 100 and not failed:
         console.print(
             f"[bold black on sea_green2] PASS [/bold black on sea_green2] {exercise_name} ({passed}/{total})\n"
         )
@@ -460,7 +488,12 @@ def print_final_summary(results, bonus_names=None, compact=False):
     # UNKNOWN rather than a PASSED we can't stand behind or a FAILED that
     # would wrongly imply the code is broken.
     any_skipped = False
-    any_unknown = any(status == 'UNKNOWN' for _, status in results)
+    # An entry UNKNOWN only through an inconclusive check passed every graded
+    # case: it scores like SKIPPED, and the status explains the doubt.
+    inconclusive = lambda name, status: status == 'UNKNOWN' and name in INCONCLUSIVE_ENTRIES
+    any_inconclusive = any(inconclusive(n, s) for n, s in results + bonus_results)
+    any_unknown = any(status == 'UNKNOWN' and not inconclusive(name, status)
+                      for name, status in results)
 
     for name, status in results:
         color = _status_color(status)
@@ -470,7 +503,7 @@ def print_final_summary(results, bonus_names=None, compact=False):
         if status == "SKIPPED":
             any_skipped = True
 
-        if status in ("OK", "SKIPPED"):
+        if status in ("OK", "SKIPPED") or inconclusive(name, status):
             if counting_score:
                 passed_for_score += 1
         else:
@@ -496,10 +529,10 @@ def print_final_summary(results, bonus_names=None, compact=False):
         int((passed_for_score / total_exercises) * 100) if total_exercises > 0 else 0
     )
     # 42 awards up to 25 extra points, only on top of a complete mandatory part.
-    bonus_ok = sum(1 for _, s in bonus_results if s in ("OK", "SKIPPED"))
+    bonus_ok = sum(1 for n, s in bonus_results if s in ("OK", "SKIPPED") or inconclusive(n, s))
     bonus_total = len(bonus_results)
     bonus_points = 0
-    if bonus_total and results and score == 100 and not any_skipped and not any_unknown:
+    if bonus_total and results and score == 100 and not any_skipped and not any_unknown and not any_inconclusive:
         bonus_points = 25 * bonus_ok // bonus_total
     final_score = score + bonus_points
 
@@ -512,6 +545,10 @@ def print_final_summary(results, bonus_names=None, compact=False):
     elif any_unknown:
         status_str = "UNKNOWN"
         console.print("Status:      [yellow]UNKNOWN (required tests unavailable)[/yellow]")
+    elif any_inconclusive:
+        status_str = "UNKNOWN"
+        console.print(f"Final score: [yellow]{score}/100[/yellow]", highlight=False)
+        console.print("Status:      [yellow]UNKNOWN (inconclusive check)[/yellow]")
     elif any_skipped:
         status_str = "UNKNOWN"
         console.print(f"Final score: [yellow]{score}/100[/yellow]", highlight=False)
@@ -538,6 +575,8 @@ def print_final_summary(results, bonus_names=None, compact=False):
             bonus_color, note = "yellow", " (not awarded: mandatory part incomplete)"
         elif any_skipped:
             bonus_color, note = "yellow", " (awarded only if the skipped checks pass)"
+        elif any_inconclusive:
+            bonus_color, note = "yellow", " (not awarded while a check is inconclusive)"
         else:
             bonus_color, note = "deep_pink2", " (not awarded)"
         console.print(

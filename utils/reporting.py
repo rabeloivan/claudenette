@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from rich.console import Console
 from rich.table import Table
 from rich.text import Text
-from utils.runner import RUNTIME_ISSUES, TestUnavailable
+from utils.runner import RUNTIME_ISSUES, TestInconclusive, TestUnavailable
 
 console = Console()
 
@@ -48,6 +48,7 @@ class Group:
     total: int = 0
     success: bool = True
     unavailable: bool = False
+    inconclusive: bool = False
     concise: bool = False
     norm_root: str | None = None
     symbols_name: str | None = None
@@ -58,6 +59,7 @@ _REPORT = ContextVar('exercise_report', default=None)
 _GROUP = ContextVar('function_report', default=None)
 _name_width = 18
 _header_shown = False
+_inconclusive_shown = False
 _rush_footer = None
 
 
@@ -175,6 +177,10 @@ def function_report(name, enabled=True, concise=False):
     token = _GROUP.set(group)
     try:
         yield group
+    except TestInconclusive:
+        # Every case passed; one has no verdict: the summary says UNKNOWN.
+        group.inconclusive = True
+        raise
     except TestUnavailable:
         group.unavailable = True
         raise
@@ -186,7 +192,8 @@ def function_report(name, enabled=True, concise=False):
         from utils.ui import print_exercise_result
         # A failed extra build is a real failure, but not an invented test case.
         if not group.unavailable:
-            print_exercise_result(name, group.passed, group.total, failed=not group.success)
+            print_exercise_result(name, group.passed, group.total, failed=not group.success,
+                                  inconclusive=group.inconclusive)
 
 
 def start_compact_report(names):
@@ -203,24 +210,33 @@ def compact_report(name, status, report=None, cases=None):
         from utils.ui import print_test_stage
         print_test_stage(reset_index=False)
     cases = report.cases if cases is None else cases
-    passed = sum(case.passed for case in cases)
-    failed = len(cases) - passed
+    passed = sum(case.passed is True for case in cases)
+    unknown = sum(case.passed is None for case in cases)
+    failed = len(cases) - passed - unknown
     tests = Text()
     compilation_failed = any(kind == 'compile' for kind, _ in report.problems)
     missing_implementation = any(kind == 'implementation' for kind, _ in report.problems)
     unavailable = any(kind == 'environment' for kind, _ in report.problems)
+    inconclusive = any(kind == 'inconclusive' for kind, _ in report.problems)
     if cases:
         if len(cases) <= 24:
             for case in cases:
-                tests.append('✓' if case.passed else '✖', 'sea_green2' if case.passed else 'deep_pink2')
+                mark = ('✓', 'sea_green2') if case.passed else ('?', 'yellow') if case.passed is None \
+                    else ('✖', 'deep_pink2')
+                tests.append(*mark)
         else:
             tests.append(f'✓×{passed}', 'sea_green2')
             if failed:
                 tests.append(f'  ✖×{failed}', 'deep_pink2')
-        tests.append(f'  ({passed}/{len(cases)})')
+            if unknown:
+                tests.append(f'  ?×{unknown}', 'yellow')
+        tests.append(f'  ({passed}/{len(cases) - unknown})')
+        if unknown:
+            global _inconclusive_shown
+            _inconclusive_shown = True
         if compilation_failed:
             tests.append('  compilation failed', 'deep_pink2')
-        if unavailable:
+        if unavailable and not inconclusive:
             tests.append('  test unavailable', 'yellow')
     else:
         tests.append('not implemented' if missing_implementation else
@@ -239,7 +255,8 @@ def compact_report(name, status, report=None, cases=None):
 
 def finish_compact_report():
     console.print()
-    console.print(Text('TESTS: ✓ passed  ✖ failed  ×N count of tests', style='bright_black'))
+    legend = 'TESTS: ✓ passed  ✖ failed  ' + ('? inconclusive  ' if _inconclusive_shown else '')
+    console.print(Text(legend + '×N count of tests', style='bright_black'))
     if _rush_footer:
         from utils.ui import print_rush00_summary
         print_rush00_summary(*_rush_footer)

@@ -46,8 +46,9 @@ def find_biggest_square(grid):
     # DP: dp[i][j] = size of the largest all-empty square with its
     # bottom-right corner at (i, j). Scanning row-major and only updating
     # "best" on a *strictly* greater size (never >=) keeps the first
-    # (topmost, then leftmost) square among ties - see CLAUDE.md for the
-    # proof this is equivalent to comparing top-left corners directly.
+    # (topmost, then leftmost) square among ties. Squares of equal size have
+    # their top-left corner at the same offset from the bottom-right one, so
+    # this order is the same as comparing top-left corners directly.
     rows = len(grid)
     cols = len(grid[0]) if rows else 0
     if rows == 0 or cols == 0:

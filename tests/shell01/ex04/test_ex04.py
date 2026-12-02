@@ -40,8 +40,8 @@ def run_shell01_ex04(student_file):
     # where those happen to be the same token, but Linux prints
     #     ether 7e:66:1b:f3:93:f4  txqueuelen 0  (Ethernet)
     # so the last field is "(Ethernet)". Comparing against that made this test
-    # fail every correct submission on Linux - i.e. on the platform 42's own
-    # moulinette runs - while passing on the author's Mac.
+    # fail every correct submission on Linux - the campus platform - while
+    # passing on the author's Mac.
     ifconfig_out = subprocess.run(
         ["ifconfig"], capture_output=True, text=True, timeout=5
     ).stdout

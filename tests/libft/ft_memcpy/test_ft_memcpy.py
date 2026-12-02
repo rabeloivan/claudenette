@@ -23,5 +23,7 @@ def run_libft_ft_memcpy(student_file):
         (["1"], None, _after(4, 8, 4),
          "copying a 4-byte slice into the middle of dst"),
         (["2"], None, _dump([0xAA] * 16) + "|R1", "n of 0 copies nothing"),
+        (["3"], None, _dump([0xAA] * 16) + "|R1", "n of 0 with a NULL src returns dst"),
+        (["4"], None, _dump([0xAA] * 16) + "|R1", "n of 0 with a NULL dst returns NULL"),
     ]
     return run_harness_cases(student_file, FUNCTION, FUNCTION, cases)
