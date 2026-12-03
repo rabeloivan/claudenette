@@ -119,7 +119,7 @@ and what your code returned.
 | Piscine Reloaded (2.2) | `piscine_reloaded` or `piscine-reloaded` | Do not turn in `ft_putchar`: Claudenette supplies its own, like the Moulinette |
 | libft (19.3) | your repository root | 43 mandatory functions, list functions included; no bonus |
 | ft_printf (12.1) | `ft_printf` | A `bonus` rule enables two bonus groups. Output is compared against Linux/glibc, even on macOS |
-| get_next_line (14.3) | `get_next_line` | `BUFFER_SIZE` from 1 to 10000000, plus 0, -1 and INT_MAX; the bonus covers several file descriptors. Last, one line is read and the file closed: memory still allocated then (valgrind's "still reachable") makes the result `UNKNOWN`, never `KO` |
+| get_next_line (14.3) | `get_next_line` | `BUFFER_SIZE` from 1 to 10000000; the bonus covers several file descriptors. Last, one line is read and the file closed: memory still allocated then (valgrind's "still reachable") makes the result `UNKNOWN`, never `KO` |
 | push_swap (1.2) *(preview)* | `push_swap` | Every strategy flag and `--bench` are checked; 3 values in at most 5 operations and 5 values in at most 15; adaptive under 2000 operations for 100 values and 12000 for 500. A `bonus` rule enables the checker |
 | Python Module 00: Growing Code (3.0) *(preview)* | `python-module-00`, `python_module_00` or `Python00` | flake8 replaces norminette; ex7 also runs mypy |
 | Python Module 01: Code Cultivation (3.2) *(preview)* | `python-module-01`, `python_module_01` or `Python01` | |
@@ -220,15 +220,6 @@ other files out. Claudenette builds in a scratch copy, so it never adds files it
 For functions you design yourself, Claudenette requires that NULL does not crash.
 This is Claudenette's own rule, not 42's. Functions that reproduce a libc function,
 like `ft_strlen` in Libft, are not tested with NULL.
-
-</details>
-
-<details>
-<summary><b>get_next_line got KO with <code>BUFFER_SIZE=0</code> or <code>-1</code>, but the subject never mentions it.</b></summary>
-
-Claudenette requires get_next_line to return NULL there without reading, leaking or
-looping. This is also Claudenette's own rule. These two builds skip `-Werror`, so a
-compiler warning about the constant read size does not count against you.
 
 </details>
 

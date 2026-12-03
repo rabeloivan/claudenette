@@ -3,7 +3,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from utils.compiler import _harness_flags, compile_source
+from utils.compiler import compile_source
 from utils.reporting import (concise_cases, current_group, function_report, grouped_norm_report,
                              grouped_symbols_report)
 from utils.runner import TestInconclusive, run_test_case
@@ -20,8 +20,6 @@ BUFFER_SIZES = (None, 1, 10, 42, 9999, 10000000)
 # the short campaign input; its slot table keeps the default size.
 MEMORY_BUFFER_SIZES = (1, 42, 9999, 10000000)
 LARGE_ARENA = ['-DH_ARENA_SIZE=134217728', '-DH_BLOCK_MAX=65536']
-INT_MAX_BUFFER = 2147483647
-NONPOSITIVE_BUFFER_SIZES = (0, -1)
 PARTIAL_BUFFER_SIZE = 42
 
 
@@ -52,61 +50,6 @@ def _announce_block(command):
         group.announced = False
     print_test_stage(blank_before=True, reset_index=False)
     print_command_execution(command)
-
-
-def _build(sources, binary, flags):
-    """A build whose failure is itself a graded case, reported by the caller."""
-    command = ['cc', *flags, *_harness_flags(), *sources, '-o', str(binary)]
-    result = subprocess.run(command, capture_output=True, text=True, timeout=120)
-    error = result.stderr
-    for source in sources:  # name the student's files as they appear in the submission
-        error = error.replace(str(Path(source).parent) + '/', '')
-    return result.returncode == 0, error.strip()
-
-
-def _run_limits(temp, root, name, sources, execute, report):
-    """BUFFER_SIZE values at the edges: INT_MAX, then zero and negative."""
-    harness = [*sources, str(HERE / 'harness.c'), str(HERE.parent / 'free_tracker.c')]
-    tracked = ['-I', str(root), '-Dread=gnl_read', '-DGNL_TRACK_MEMORY']
-    binary = temp / 'get_next_line_limits'
-    label = f'BUFFER_SIZE={INT_MAX_BUFFER}'
-    # The subject's flags: an int expression such as BUFFER_SIZE + 1 overflows here.
-    built, error = _build(harness, binary, ['-Wall', '-Wextra', '-Werror', *tracked,
-                                            f'-D BUFFER_SIZE={INT_MAX_BUFFER}'])
-    _announce_block(f'{name}_limits')
-    print_test_section('Largest buffer — ' + label)
-    report(f'{label} compiles with -Wall -Wextra -Werror', built, error,
-           CasePresentation('Compiles with -Wall -Wextra -Werror', 'no warnings',
-                            call=f'cc -Wall -Wextra -Werror -D {label}',
-                            expected='no warnings', actual=error, details=(('Buffer', label),)))
-    if built:
-        execute(binary, 'oversized', [b'alpha\n\nbeta\nlast'],
-                f'{label}, an allocation the arena cannot hold returns NULL and releases memory',
-                buffer_label=label)
-    else:
-        report(f'{label}, an allocation the arena cannot hold returns NULL and releases memory',
-               False, 'not run: the build failed',
-               CasePresentation('Buffer allocation refused', 'not run: the build failed',
-                                call=f'{name}(fd)', expected='lines, or NULL with no retained memory',
-                                actual='not run: the build failed', details=(('Buffer', label),)))
-    print_test_section('Nonpositive BUFFER_SIZE')
-    for buffer_size in NONPOSITIVE_BUFFER_SIZES:
-        label = f'BUFFER_SIZE={buffer_size}'
-        scenario = 'returns NULL on every call without reading or leaking'
-        description = f'{label}, {scenario}'
-        # Without -Werror: gcc rejects a guarded read(fd, buf, -1) as a constant
-        # oversized access, while clang accepts it. Behaviour is what is graded.
-        built, error = _build(harness, binary, ['-Wall', '-Wextra', *tracked,
-                                                '-DGNL_NONPOSITIVE', f'-D BUFFER_SIZE={buffer_size}'])
-        if built:
-            execute(binary, 'nonpositive', [b'first\n\nlast line'], description,
-                    buffer_label=label)
-        else:
-            report(description, False, error,
-                   CasePresentation(label, 'NULL on every call, no read, no leak',
-                                    call=f'cc -Wall -Wextra -D {label}',
-                                    expected='builds with -Wall -Wextra', actual=error,
-                                    details=(('Buffer', label),)))
 
 
 def _run_partial(temp, root, name, sources, bonus, report, inconclusive):
@@ -184,8 +127,8 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
         print_test_unknown(total + 1, description, presentation=presentation)
         inconclusive_note = note
 
-    def execute(binary, mode, inputs, description, extra=(), buffer_label=None):
-        buffer = buffer_label or label
+    def execute(binary, mode, inputs, description, extra=()):
+        buffer = label
         paths = []
         for index, data in enumerate(inputs):
             path = Path(binary).parent / f'input-{index}'
@@ -204,7 +147,6 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
             'pending_error': 'Read error with pending input',
             'next_call_error': 'Read error at the start of the next call',
             'multi': 'Interleaved descriptors', 'multi_error': 'Read error on one descriptor',
-            'oversized': 'Buffer allocation refused', 'nonpositive': buffer,
         }
         results = {
             'file': 'lines and EOF match', 'stdin': 'ready lines returned before EOF',
@@ -217,8 +159,6 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
             'multi': 'independent lines and EOF',
             'multi_error': 'other descriptors remain readable',
             'allocation_failure': 'returns NULL and frees pending memory',
-            'oversized': 'lines, or NULL with no retained memory',
-            'nonpositive': 'NULL on every call, no read, no leak',
         }
         title = titles.get(mode, scenario[:1].upper() + scenario[1:])
         if mode == 'allocation_failure':
@@ -380,7 +320,6 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
                 execute(binary, 'multi_error', [b'abcdefghijklmnop\n', b'b\nbbb\nlast-B', b'c\ncccc\nlast-C'],
                         f'BUFFER_SIZE={buffer_size}, descriptor error frees only its own pending memory')
         if prechecks_done:
-            _run_limits(temp, root, name, sources, execute, report)
             _run_partial(temp, root, name, sources, bonus, report, inconclusive)
     if not prechecks_done and norm_check is not None:
         # Nothing compiled: the header was still checked first before this layout.

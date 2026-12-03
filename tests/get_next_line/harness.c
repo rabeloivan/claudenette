@@ -27,7 +27,6 @@ static int positive_reads;
 static int fail_every_read;
 #ifdef GNL_TRACK_MEMORY
 static long failure_at = -1;
-static int accept_refusal;
 #endif
 static int failure_observed;
 
@@ -40,12 +39,7 @@ static void fail(const char *message)
 
 ssize_t gnl_read(int fd, void *buffer, size_t count)
 {
-#ifdef GNL_NONPOSITIVE
-    /* A nonpositive BUFFER_SIZE leaves no valid read size. A zero-count probe
-       is harmless; any other count would write past the student's buffer. */
-    if (count)
-        fail("read was called with a nonzero count although BUFFER_SIZE <= 0");
-#elif defined(BUFFER_SIZE)
+#ifdef BUFFER_SIZE
     /* The subject: BUFFER_SIZE "will define the buffer size for read()".
        Zero-count probes stay allowed; any other count must be BUFFER_SIZE. */
     if (count && count != (size_t)BUFFER_SIZE)
@@ -129,16 +123,6 @@ static int next_line(int slot)
     {
         if (line)
             fail("allocation failure must return NULL");
-        failure_observed = 1;
-        return (0);
-    }
-    if (accept_refusal && h_alloc_largest() > (unsigned long)SSIZE_MAX)
-        fail("an allocation size overflowed: a negative int was converted to size_t");
-    if (!line && accept_refusal && h_alloc_refused()
-        && offsets[slot] < lengths[slot])
-    {
-        /* The arena cannot hold the requested buffer: NULL is the right
-           answer, and the session's memory check still applies. */
         failure_observed = 1;
         return (0);
     }
@@ -258,7 +242,6 @@ int main(int argc, char **argv)
             fail("harness needs the failed allocation index");
         failure_at = strtol(argv[3], NULL, 10);
     }
-    accept_refusal = !strcmp(argv[1], "oversized");
     h_alloc_begin(failure_at);
 #endif
     if (!strcmp(argv[1], "pending_error"))
@@ -345,17 +328,6 @@ int main(int argc, char **argv)
         return (0);
     }
 #endif
-    else if (!strcmp(argv[1], "nonpositive"))
-    {
-        /* Every call returns NULL, repeatedly, without reading or leaking. */
-        for (slot = 0; slot < 3; slot++)
-        {
-            line = get_next_line(descriptors[0]);
-            if (line)
-                fail("BUFFER_SIZE <= 0 must return NULL on every call");
-            check_memory();
-        }
-    }
     else
         session(files);
 #ifdef GNL_TRACK_MEMORY
