@@ -260,8 +260,11 @@ def preflight(test_map, skip_norm, skip_fn):
             if shutil.which(tool) is None:
                 missing_oracles.setdefault(tool, []).append(key)
 
+    # Python entries (python_precheck) run flake8 instead of norminette and build no
+    # C: they need neither cc, nm nor norminette.
     needs_c_toolchain = any(
         not (entry[3] if len(entry) == 4 else {}).get("skip_precheck", False)
+        and not (entry[3] if len(entry) == 4 else {}).get("python_precheck", False)
         for entry in test_map.values()
     )
     if not needs_c_toolchain and not missing_oracles:
