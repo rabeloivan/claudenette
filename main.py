@@ -419,10 +419,6 @@ if __name__ == "__main__":
     print_header()
 
     test_map, dir_name, test_module = get_current_exercise_mapping()
-    # Each subject names its own norminette flags; see utils/norminette.py.
-    norminette.DEFAULT_RULES[:] = (["CheckForbiddenSourceHeader"]
-                                   if test_module.__name__.split('.')[-1] in SOURCE_HEADER_RULE_MODULES
-                                   else [])
 
     if test_map is None:
         # The directory name selects the module; the list of names lives in the
@@ -432,6 +428,11 @@ if __name__ == "__main__":
         console.print(f"[deep_pink2]{error_msg:^{BANNER_WIDTH}s}[/deep_pink2]")
         console.print(f"[white]{fix_msg:^{BANNER_WIDTH}s}[/white]")
         sys.exit(EXIT_NO_VERDICT)
+
+    # Each subject names its own norminette flags; see utils/norminette.py.
+    norminette.DEFAULT_RULES[:] = (["CheckForbiddenSourceHeader"]
+                                   if test_module.__name__.split('.')[-1] in SOURCE_HEADER_RULE_MODULES
+                                   else [])
 
     if re.match(r"^C(0[0-9]|1[0-3])$", dir_name):
         display_name = f"{dir_name[0]} {dir_name[1:]}"
