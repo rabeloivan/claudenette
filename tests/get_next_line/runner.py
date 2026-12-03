@@ -1,9 +1,10 @@
 """Build the student's sources directly, without reference implementations."""
+import re
 import subprocess
 import tempfile
 from pathlib import Path
 
-from utils.compiler import compile_source
+from utils.compiler import LAST_BUILD_ERROR, compile_source
 from utils.reporting import (concise_cases, current_group, function_report, grouped_norm_report,
                              grouped_symbols_report)
 from utils.runner import TestInconclusive, run_test_case
@@ -43,16 +44,41 @@ def run_project(student_file, bonus=False, norm_check=None, function_check=None)
         return success
 
 
-def _announce_block(command):
-    """Each BUFFER_SIZE block names its own run; the group would show only the first."""
+def _compiler_errors(stderr, root, limit=8):
+    """A failed build's diagnostic without the linker's section layout dump (ld64
+    prints ~40 lines of addresses after an out-of-range fixup), at most limit lines."""
+    lines, first, repeats = [], {}, {}
+    for line in stderr.splitlines():
+        line = line.replace(str(root) + '/', '').strip()
+        if not line or re.search(r'final section layout:|\baddr=0x', line):
+            continue
+        # GNU ld repeats "relocation truncated to fit" once per reference, only
+        # the offsets differing: one of each, with the count of the others.
+        shape = re.sub(r'0x[0-9a-fA-F]+', '', line)
+        if shape in first:
+            repeats[shape] = repeats.get(shape, 0) + 1
+            continue
+        first[shape] = len(lines)
+        lines.append(line)
+    for shape, count in repeats.items():
+        lines[first[shape]] += f' (and {count} more like it)'
+    if len(lines) > limit:
+        lines = lines[:limit] + [f'... ({len(lines) - limit} more lines)']
+    return '\n'.join(lines) or 'the compiler gave no diagnostic'
+
+
+def _announce_block(command, stage_open=False):
+    """Each BUFFER_SIZE block names its own run; the group would show only the first.
+    stage_open: the delimiter is already printed (before the default build)."""
     group = current_group()
     if group is not None:
         group.announced = False
-    print_test_stage(blank_before=True, reset_index=False)
+    if not stage_open:
+        print_test_stage(blank_before=True, reset_index=False)
     print_command_execution(command)
 
 
-def _run_partial(temp, root, name, sources, bonus, report, inconclusive):
+def _run_partial(temp, root, name, sources, bonus, report, inconclusive, build_failed):
     """The caller stops after one line (one per descriptor for the bonus) and closes
     the descriptors. Memory still allocated then is what valgrind calls "still
     reachable": the subject does not rule on it, so it is inconclusive, never KO."""
@@ -61,7 +87,8 @@ def _run_partial(temp, root, name, sources, bonus, report, inconclusive):
     flags = ['-Wall', '-Wextra', '-Werror', '-I', str(root), '-Dread=gnl_read',
              '-DGNL_TRACK_MEMORY', f'-D BUFFER_SIZE={PARTIAL_BUFFER_SIZE}']
     if not compile_source(sources + [str(HERE / 'harness.c'), str(HERE.parent / 'free_tracker.c')],
-                          str(binary), flags, announce=not concise_cases()):
+                          str(binary), flags, announce=not concise_cases(), quiet_failure=True):
+        build_failed('partial', PARTIAL_BUFFER_SIZE)
         return
     _announce_block(f'{name}_partial')
     print_test_section('Memory after a partial read — ' + label)
@@ -105,7 +132,7 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
     header = str(root / f'get_next_line{suffix}.h')
     passed = total = 0
     builds_ok = True
-    prechecks_done = False
+    default_built = False
 
     def report(description, success, diagnostic='', presentation=None):
         nonlocal passed, total
@@ -126,6 +153,23 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
         # count; the note below turns the entry UNKNOWN.
         print_test_unknown(total + 1, description, presentation=presentation)
         inconclusive_note = note
+
+    def build_failed(kind, buffer_size):
+        # A build that fails for one BUFFER_SIZE only (a static array too large to
+        # link) is a failed case of its own block, with the compiler's error lines.
+        label = f'BUFFER_SIZE={buffer_size}'
+        _announce_block(f'{name}_{kind} ({label})')
+        print_test_section('Build — ' + label)
+        error = _compiler_errors(LAST_BUILD_ERROR[0], root)
+        expected = 'compiles and links'
+        report(f'{label}, build', False, error,
+               CasePresentation(f'Build with {label}', expected,
+                                call=f'cc -Wall -Wextra -Werror -D BUFFER_SIZE={buffer_size} '
+                                     f'{Path(sources[0]).name}',
+                                expected=expected, actual=error,
+                                details=(('Buffer', label),
+                                         ('Scenario', 'the program must compile with any '
+                                                      'BUFFER_SIZE the subject allows'))))
 
     def execute(binary, mode, inputs, description, extra=()):
         buffer = label
@@ -174,30 +218,40 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
         probe = temp / 'header.c'
         probe.write_text(f'#include "{Path(header).name}"\n'
                          'char *(*gnl_prototype)(int) = get_next_line;\n')
+        # The sources are checked before any build, so a submission that does not
+        # compile (an empty get_next_line_bonus.c) still shows its prechecks first.
+        if norm_check is not None:
+            if not bonus:  # the bonus unit opens right after the mandatory delimiter
+                print_test_stage(reset_index=False)
+            with grouped_norm_report(root):
+                for source in [header, *sources]:
+                    norm_check(source)
+        if function_check is not None:
+            print_test_stage(blank_before=True, reset_index=False)
+            with grouped_symbols_report(name):
+                function_check()
         for buffer_size in BUFFER_SIZES:
             label = 'default BUFFER_SIZE' if buffer_size is None else f'BUFFER_SIZE={buffer_size}'
             flags = ['-Wall', '-Wextra', '-Werror', '-I', str(root)]
             if buffer_size is not None:
                 flags.append(f'-D BUFFER_SIZE={buffer_size}')
             binary = temp / 'get_next_line_test'
+            if buffer_size is None:
+                # Opened before the build, so a compiler diagnostic gets its own stage
+                # instead of running on from the nm block; the first test block reuses it.
+                print_test_stage(blank_before=True, reset_index=False)
             if not compile_source(sources + [str(HERE / 'harness.c')], str(binary),
-                                  flags + ['-Dread=gnl_read'], announce=not concise_cases()):
-                builds_ok = False
+                                  flags + ['-Dread=gnl_read'], announce=not concise_cases(),
+                                  quiet_failure=buffer_size is not None):
+                if buffer_size is None:
+                    # The default build failing fails every other one the same way:
+                    # one compiler diagnostic, not one per BUFFER_SIZE.
+                    builds_ok = False
+                    break
+                build_failed('test', buffer_size)
                 continue
-            if not prechecks_done:
-                # Same moment as before: the sources are checked once something compiles.
-                if norm_check is not None:
-                    if not bonus:  # the bonus unit opens right after the mandatory delimiter
-                        print_test_stage(reset_index=False)
-                    with grouped_norm_report(root):
-                        for source in [header, *sources]:
-                            norm_check(source)
-                if function_check is not None:
-                    print_test_stage(blank_before=True, reset_index=False)
-                    with grouped_symbols_report(name):
-                        function_check()
-                prechecks_done = True
-            _announce_block(f'{name}_test ({label})')
+            default_built = True
+            _announce_block(f'{name}_test ({label})', stage_open=buffer_size is None)
             print_test_section('Header validation — ' + label)
             header_result = subprocess.run(
                 ['cc', *flags, '-c', str(probe), '-o', str(temp / 'header.o')],
@@ -271,7 +325,7 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
                         f'{label}, a read error leaves other descriptors readable')
         # The tracker has a finite arena. Short inputs keep injection within its
         # capacity; the 10 MB build gets a larger one (MEMORY_BUFFER_SIZES).
-        for buffer_size in MEMORY_BUFFER_SIZES:
+        for buffer_size in MEMORY_BUFFER_SIZES if default_built else ():
             label = f'BUFFER_SIZE={buffer_size}'
             flags = ['-Wall', '-Wextra', '-Werror', '-I', str(root),
                      '-Dread=gnl_read', '-DGNL_TRACK_MEMORY', f'-D BUFFER_SIZE={buffer_size}']
@@ -280,8 +334,8 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
             binary = temp / 'get_next_line_memory'
             if not compile_source(sources + [str(HERE / 'harness.c'),
                                              str(HERE.parent / 'free_tracker.c')], str(binary), flags,
-                                  announce=not concise_cases()):
-                builds_ok = False
+                                  announce=not concise_cases(), quiet_failure=True):
+                build_failed('memory', buffer_size)
                 continue
             data = b'alpha\n\nbeta\nlast'
             path = temp / 'memory-input'
@@ -319,11 +373,8 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
                         f'BUFFER_SIZE={buffer_size}, interleaved descriptors release all memory at EOF')
                 execute(binary, 'multi_error', [b'abcdefghijklmnop\n', b'b\nbbb\nlast-B', b'c\ncccc\nlast-C'],
                         f'BUFFER_SIZE={buffer_size}, descriptor error frees only its own pending memory')
-        if prechecks_done:
-            _run_partial(temp, root, name, sources, bonus, report, inconclusive)
-    if not prechecks_done and norm_check is not None:
-        # Nothing compiled: the header was still checked first before this layout.
-        norm_check(header)
+        if default_built:
+            _run_partial(temp, root, name, sources, bonus, report, inconclusive, build_failed)
     print_exercise_result(name, passed, total, failed=not builds_ok)
     success = passed == total and total > 0 and builds_ok
     if success and inconclusive_note:

@@ -2,6 +2,8 @@ import os
 import subprocess
 import resource
 
+from utils.build_dir import built_path
+
 # Expected crash probes must not leave `core` files in the graded directory.
 # Lower only this process's soft limit; children (including cc) inherit it.
 _, core_hard_limit = resource.getrlimit(resource.RLIMIT_CORE)
@@ -60,8 +62,15 @@ def run_test_case(executable_path, input_data=None, timeout=2, args=None, cwd=No
         # to them. Its exit wait()s rather than communicate()s: a grandchild
         # the program started could still hold stdout open, and reading to
         # EOF would block on it.
+        # The file run is the harness built in the run's private directory; argv[0]
+        # stays the name the test gave. Run from that directory (C06 ex00), the
+        # relative name is executed as it is.
+        executable = built_path(executable_path)
+        if cwd is not None and os.path.dirname(executable) == os.path.abspath(cwd):
+            executable = None
         with subprocess.Popen(
             [executable_path] + (args or []),
+            executable=executable,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

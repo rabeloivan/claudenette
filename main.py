@@ -958,7 +958,8 @@ if __name__ == "__main__":
         status = "PASSED" if results[0][1] == "OK" else "FAILED"
     else:
         visible_results = [(display_names.get(name, name), result) for name, result in results]
-        status = print_final_summary(visible_results, bonus_names=bonus_names, compact=compact)
+        status = print_final_summary(visible_results, bonus_names=bonus_names, compact=compact,
+                                     score_unit='%' if dir_name.lower() == 'rush00' else '/100')
         if ui.INCONCLUSIVE_NOTES:
             print()
         for note in ui.INCONCLUSIVE_NOTES:

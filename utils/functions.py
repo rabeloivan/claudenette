@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -81,6 +82,13 @@ SYMBOL_ALIASES = {
 }
 
 
+# An undeclared call is an error, as clang already makes it (C99): gcc 11 only
+# warns, so on Linux a misspelt helper (read_stash for read_to_stash) compiled
+# here, stayed undefined and was reported as a forbidden function, where macOS
+# reported the build error. The real build (-Werror) fails on both.
+IMPLICIT_DECLARATION = "-Werror=implicit-function-declaration"
+
+
 # get_defined_functions() compiles the file it is given, and the sibling scan
 # below calls it once per sibling per graded key. That is quadratic in the
 # number of .c files sharing a directory: fine for a Piscine exercise
@@ -121,14 +129,17 @@ def _defined_functions_uncached(file_path, extra_flags=None):
 
     try:
         compile_result = subprocess.run(
-            ["cc", "-x", "c"] + (extra_flags or []) + ["-c", file_path, "-o", obj_path],
+            ["cc", "-x", "c", IMPLICIT_DECLARATION] + (extra_flags or []) + ["-c", file_path, "-o", obj_path],
             capture_output=True,
             text=True,
             timeout=CHECK_TIMEOUT,
         )
 
         if compile_result.returncode != 0:
-            return set()
+            # The build reports the error. Without the definitions read here, a
+            # call into this file from a sibling (extract_line in
+            # get_next_line_utils.c) was reported as a forbidden function.
+            return _written_definitions(file_path)
 
         nm_result = subprocess.run(
             ["nm", obj_path], capture_output=True, text=True, timeout=CHECK_TIMEOUT
@@ -147,6 +158,25 @@ def _defined_functions_uncached(file_path, extra_flags=None):
     finally:
         if os.path.exists(obj_path):
             os.remove(obj_path)
+
+
+# A function definition as the Norm lays it out: return type and name from the
+# first column, the parameters, and the opening brace alone on the next line.
+_DEFINITION = re.compile(r'^(?!static\b)[A-Za-z_][\w \t*]*?[\t *](\w+)\([^;{]*\)\s*\n\{', re.M)
+
+
+def _written_definitions(file_path):
+    """Non-static functions a file that does not compile writes out, read from its text."""
+    try:
+        with open(file_path, errors="replace") as source:
+            return set(_DEFINITION.findall(source.read()))
+    except OSError:
+        return set()
+
+
+# The forbidden names already shown for a file: a BUFFER_SIZE variant that
+# finds the same ones does not print them again (get_next_line has six).
+_FORBIDDEN_SHOWN: dict[str, frozenset] = {}
 
 
 _ALLOWED_CHECKED: dict[tuple, bool] = {}
@@ -210,7 +240,7 @@ def _check_allowed_functions(file_path, allowed, extra_flags=None, strict_symbol
         # and the shell modules skip this check altogether.)
         try:
             compile_result = subprocess.run(
-                ["cc", "-x", "c"] + (extra_flags or []) + ["-c", file_path, "-o", obj_path],
+                ["cc", "-x", "c", IMPLICIT_DECLARATION] + (extra_flags or []) + ["-c", file_path, "-o", obj_path],
                 capture_output=True,
                 text=True,
                 timeout=CHECK_TIMEOUT,
@@ -262,6 +292,10 @@ def _check_allowed_functions(file_path, allowed, extra_flags=None, strict_symbol
         forbidden = sorted(used - allowed_set)
 
         if forbidden:
+            shown = _FORBIDDEN_SHOWN.get(os.path.abspath(file_path))
+            if shown == frozenset(forbidden):
+                return False
+            _FORBIDDEN_SHOWN[os.path.abspath(file_path)] = frozenset(forbidden)
             console.print(f"[deep_pink2]{filename}: Error![/deep_pink2]")
             if extra_flags:
                 console.print("Compiler flags: " + " ".join(extra_flags), highlight=False)

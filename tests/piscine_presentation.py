@@ -72,6 +72,8 @@ def _title(scenario):
         if scalar:
             return ('Character ' if arguments.startswith('c=') else 'Integer ') + scalar[1]
         return re.sub(r"'(?:\\.|[^'\\])*'", _short_string, arguments) or 'No arguments'
+    if scenario.startswith(('ft_', 'btree_')):
+        return scenario
     return scenario[:1].upper() + scenario[1:]
 
 

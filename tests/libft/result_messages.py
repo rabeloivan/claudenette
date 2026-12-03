@@ -225,5 +225,6 @@ def case_presentation(function, args, description, expected, actual,
             result = 'new nodes, source preserved, no leaks'
         elif function == 'ft_split':
             result = 'output ' + actual.rsplit('|', 1)[-1] + ' words'
-    title = title[:1].upper() + title[1:]
+    if not title.startswith('ft_'):
+        title = title[:1].upper() + title[1:]
     return CasePresentation(title, result, call, str(wanted), str(got), (('Scenario', message),))

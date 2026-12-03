@@ -3,6 +3,7 @@ import subprocess
 
 from rich.console import Console
 
+from utils.build_dir import build_path
 from utils.ui import begin_stage, print_command_execution
 from utils.reporting import current_group, defer_stage_blank, record_problem, staged_report
 
@@ -57,12 +58,21 @@ def set_linked_sources(paths):
     _LINKED_SOURCES[:] = [str(path) for path in paths]
 
 
-def compile_source(source_files, output_name, flags=None, announce=True):
+# The compiler's diagnostic of the last build compile_source ran with
+# quiet_failure=True, for a caller that reports a failed build as a case.
+LAST_BUILD_ERROR = ['']
+
+
+def compile_source(source_files, output_name, flags=None, announce=True, quiet_failure=False):
     if flags is None:
         flags = ["-Wall", "-Wextra", "-Werror"]
     source_files = list(source_files) + [path for path in _LINKED_SOURCES if path not in source_files]
 
-    command = ["cc"] + flags + _harness_flags() + source_files + ["-o", output_name]
+    target = build_path(output_name)
+    # A failed build must not leave an earlier binary of the same name to run.
+    if target != output_name and os.path.exists(target):
+        os.remove(target)
+    command = ["cc"] + flags + _harness_flags() + source_files + ["-o", target]
     student_file = os.path.basename(source_files[0])
     # Include directories configure the harness, not the readable command
     # summary. Keep them in the actual compiler invocation.
@@ -72,8 +82,8 @@ def compile_source(source_files, output_name, flags=None, announce=True):
     # The displayed command is a readable summary, not a reproduction - it
     # already names only the first source, omitting the harness and any
     # reference objects. An output path is shortened to its basename only when
-    # it is absolute: the Piscine modules build into the cwd and "-o ./strlen"
-    # says something useful about where the artefact lands, while libft builds
+    # it is absolute: the Piscine modules name their binaries "./strlen" (built
+    # in the run's private directory, see utils/build_dir.py), while libft builds
     # into a temp directory whose /var/folders/... path is pure noise.
     display_output = (
         os.path.basename(output_name) if os.path.isabs(output_name) else output_name
@@ -92,6 +102,9 @@ def compile_source(source_files, output_name, flags=None, announce=True):
         result = subprocess.run(command, capture_output=True, text=True)
 
         if result.returncode != 0:
+            if quiet_failure:
+                LAST_BUILD_ERROR[0] = result.stderr
+                return False
             if staged_report() is not None:
                 begin_stage('build', after_silent_stage=True)
                 if announce:

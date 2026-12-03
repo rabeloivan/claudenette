@@ -183,7 +183,8 @@ def print_test_stage(blank_before=False, reset_index=True):
     group = current_group()
     if group is not None and reset_index:
         group.index = 0
-    if blank_before:
+    # A failed case already ends with its blank line: reuse it (never two).
+    if blank_before and not _take_fail_gap():
         console.print()
     console.print(Text('-' * BANNER_WIDTH, style='bright_black'))
     console.print()
@@ -294,7 +295,9 @@ def print_rush00_summary(variant_results, score):
 def display_str(s, limit=80):
     truncated = len(s) > limit
     shown = s[:limit] if truncated else s
-    escaped = shown.encode("unicode_escape").decode("utf-8")
+    # unicode_escape leaves quotes alone; an unescaped ' ended the quoted value
+    # early and the case title swallowed its result (C04 base "'~").
+    escaped = shown.encode("unicode_escape").decode("utf-8").replace("'", "\\'")
     if truncated:
         return f"'{escaped}...' ({len(s)} chars total)"
     return f"'{escaped}'"
@@ -327,6 +330,33 @@ def _case_printed():
         staged.case_open = True
 
 
+def _wrap_title(title, width):
+    """Wrap a case title at spaces; split a word too long for the column after its
+    last '.' (else '(', else '_') that fits - TransformCreatureFactory. /
+    create_evolved(): - rather than at whatever character reaches the edge. A word
+    with no such point past half the column folds."""
+    pieces = []
+    for word in title.split(' '):
+        first = True
+        while len(word) > width:
+            # A point that would leave a stub (FT_ / NBR2=...) is worse than the fold.
+            cut = next((at for at in (word.rfind(mark, 0, width) for mark in '.(_')
+                        if at + 1 >= width // 2), width - 1)
+            cut += 1
+            pieces.append((word[:cut], first))
+            word, first = word[cut:], False
+        pieces.append((word, first))
+    lines, line = [], ''
+    for piece, spaced in pieces:
+        joined = line + (' ' if spaced and line else '') + piece
+        if len(joined) <= width or not line:
+            line = joined
+        else:
+            lines.append(line)
+            line = piece
+    return lines + [line]
+
+
 def print_test_pass(index, description, presentation=None):
     description = _case_description(description, True)
     index = record_case(index, True, description)
@@ -339,7 +369,7 @@ def print_test_pass(index, description, presentation=None):
         view = presentation or CasePresentation(description.removesuffix(' as expected'))
         if view.result:
             title_width = 44 - len(prefix)
-            titles = Text(view.title).wrap(console, title_width, overflow='fold')
+            titles = _wrap_title(view.title, title_width)
             values = Text(view.result).wrap(console, BANNER_WIDTH - 46, overflow='fold')
             for line, (title, value) in enumerate(zip_longest(titles, values, fillvalue='')):
                 lead = prefix if line == 0 else ' ' * len(prefix)
@@ -460,8 +490,11 @@ def _status_color(status):
     return "deep_pink2"
 
 
-def print_final_summary(results, bonus_names=None, compact=False):
-    """Print the Result/score/Status block; returns the Status word."""
+def print_final_summary(results, bonus_names=None, compact=False, score_unit="/100"):
+    """Print the Result/score/Status block; returns the Status word.
+
+    score_unit: rush00 scores in percent (print_rush00_summary); its NORM ERR,
+    FORBIDDEN FN or EXTRA FILES verdict comes through here and keeps that unit."""
     console.print(Text("-" * BANNER_WIDTH, style="bright_black"))
 
     # bonus_names: entries the subject evaluates separately from the mandatory
@@ -547,15 +580,15 @@ def print_final_summary(results, bonus_names=None, compact=False):
         console.print("Status:      [yellow]UNKNOWN (required tests unavailable)[/yellow]")
     elif any_inconclusive:
         status_str = "UNKNOWN"
-        console.print(f"Final score: [yellow]{score}/100[/yellow]", highlight=False)
+        console.print(f"Final score: [yellow]{score}{score_unit}[/yellow]", highlight=False)
         console.print("Status:      [yellow]UNKNOWN (inconclusive check)[/yellow]")
     elif any_skipped:
         status_str = "UNKNOWN"
-        console.print(f"Final score: [yellow]{score}/100[/yellow]", highlight=False)
+        console.print(f"Final score: [yellow]{score}{score_unit}[/yellow]", highlight=False)
         console.print("Status:      [yellow]UNKNOWN (checks skipped)[/yellow]")
     else:
         color = "sea_green2" if score >= 50 else "deep_pink2"
-        console.print(f"Final score: [{color}]{final_score}/100[/{color}]", highlight=False)
+        console.print(f"Final score: [{color}]{final_score}{score_unit}[/{color}]", highlight=False)
         status_str = "PASSED" if score >= 50 else "FAILED"
         console.print(f"Status:      [{color}]{status_str}[/{color}]")
 

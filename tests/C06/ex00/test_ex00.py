@@ -1,5 +1,6 @@
 import os
 
+from utils.build_dir import build_directory
 from utils.compiler import compile_source
 from utils.runner import run_test_case
 from utils.ui import (
@@ -19,7 +20,8 @@ def run_C06_ex00(student_file):
     print_command_execution(exe_path)
 
     expected = exe_path + "\n"
-    actual, err, code = run_test_case(exe_path, input_data="")
+    # From the build directory, so argv[0] is exactly this relative name.
+    actual, err, code = run_test_case(exe_path, input_data="", cwd=build_directory())
     desc = f"ft_print_program_name() invoked as {exe_path}"
 
     passed = actual == expected
