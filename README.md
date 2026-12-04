@@ -152,7 +152,7 @@ and what your code returned.
 
 | Project | Run from | Good to know |
 | --- | --- | --- |
-| libft (19.3) | your repository root | 43 mandatory functions, list functions included; no bonus |
+| libft (19.3) | `libft` (the subject names no folder: clone your repository as `libft`) | 43 mandatory functions, list functions included; no bonus |
 
 </details>
 
