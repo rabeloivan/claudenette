@@ -7,6 +7,7 @@ import ast
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 
 from tests.python_tools import read_tree
@@ -21,6 +22,28 @@ RULES = ('install', 'run', 'debug', 'clean', 'lint')
 
 def ignored_part(part):
     return part in IGNORED or part == '.git' or part.endswith('.egg-info')
+
+
+# Signals that end a program by crashing. A direct child killed by one has a negative exit
+# code; behind a shell or launcher (uv run, xvfb-run) the same death arrives as 128 + N.
+CRASH_SIGNALS = (signal.SIGSEGV, signal.SIGABRT, signal.SIGBUS, signal.SIGILL,
+                 signal.SIGFPE, signal.SIGKILL)
+
+
+def crash_signal(code):
+    """The signal's name when an exit code means the program was killed, else ''."""
+    if code is None:
+        return ''
+    if code < 0:
+        number = -code
+    elif code - 128 in [int(s) for s in CRASH_SIGNALS]:
+        number = code - 128
+    else:
+        return ''
+    try:
+        return signal.Signals(number).name
+    except ValueError:
+        return f'signal {number}'
 
 
 def python_files(root):

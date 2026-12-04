@@ -18,3 +18,5 @@ flake8==7.3.0
 mypy==1.19.1
 # Python Module 05-bis ex1: the subject requires python-dotenv for .env loading.
 python-dotenv==1.0.1
+# Inception: docker-compose.yml is read with a real YAML parser, not by pattern.
+PyYAML==6.0.3

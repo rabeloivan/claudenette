@@ -110,17 +110,70 @@ and what your code returned.
 
 ## Supported Projects
 
+<details>
+<summary>Piscine</summary>
+
 | Project | Run from | Good to know |
 | --- | --- | --- |
-| C00–C13 (versions below) | `C00` … `C13` | |
-| rush00 (8.0), rush01 (8.0), rush02 (11.0) | `rush00` … | rush00 grades all five variants and scores 0 or 100–125. rush01's bonus is the 5×5, 7×7 and 9×9 maps; rush02's is another-language dictionary and `-` reading standard input |
+| C00 (8) | `C00` | |
+| C01 (6) | `C01` | |
+| C02 (6) | `C02` | |
+| C03 (5) | `C03` | |
+| C04 (5) | `C04` | |
+| C05 (7) | `C05` | |
+| C06 (8) | `C06` | |
+| C07 (6) | `C07` | |
+| C08 (14) | `C08` | |
+| C09 (5.0) | `C09` | |
+| C10 (7.1) | `C10` | |
+| C11 (8.0) | `C11` | |
+| C12 (9.1) | `C12` | |
+| C13 (6.0) | `C13` | |
+| rush00 (8.0) | `rush00` | Grades all five variants and scores 0 or 100–125 |
+| rush01 (8.0) | `rush01` | The bonus is the 5×5, 7×7 and 9×9 maps |
+| rush02 (11.0) | `rush02` | The bonus is another-language dictionary and `-` reading standard input |
 | bsq (9.2) | `bsq` | |
-| shell00 (5.1), shell01 (8.1) | `shell00`, `shell01` | |
+| shell00 (5.1) | `shell00` | |
+| shell01 (8.1) | `shell01` | |
+
+</details>
+
+<details>
+<summary>Piscine Reloaded</summary>
+
+| Project | Run from | Good to know |
+| --- | --- | --- |
 | Piscine Reloaded (2.2) | `piscine_reloaded` or `piscine-reloaded` | Do not turn in `ft_putchar`: Claudenette supplies its own, like the Moulinette |
+
+</details>
+
+<details>
+<summary>Milestone 0</summary>
+
+| Project | Run from | Good to know |
+| --- | --- | --- |
 | libft (19.3) | your repository root | 43 mandatory functions, list functions included; no bonus |
+
+</details>
+
+<details>
+<summary>Milestone 1</summary>
+
+| Project | Run from | Good to know |
+| --- | --- | --- |
 | ft_printf (12.1) | `ft_printf` | A `bonus` rule enables two bonus groups. Output is compared against Linux/glibc, even on macOS |
 | get_next_line (14.3) | `get_next_line` | `BUFFER_SIZE` from 1 to 10000000; the bonus covers several file descriptors. Last, one line is read and the file closed: memory still allocated then (valgrind's "still reachable") makes the result `UNKNOWN`, never `KO` |
 | push_swap (1.2) *(preview)* | `push_swap` | Every strategy flag and `--bench` are checked; 3 values in at most 5 operations and 5 values in at most 15; adaptive under 2000 operations for 100 values and 12000 for 500. A `bonus` rule enables the checker |
+
+</details>
+
+<details>
+<summary>Milestone 2</summary>
+
+| Project | Run from | Good to know |
+| --- | --- | --- |
+| Born2beroot (5.2) *(preview)* | `born2beroot` | Two modes. In your repository, `signature.txt` is compared with your VM's disk (VirtualBox or UTM). Inside the VM, run with `sudo` from a folder named `born2beroot`: the whole setup is checked, from SSH and the firewall to the password policy, sudo and `monitoring.sh`. Starting the VM changes its signature, so test on a copy |
+| A-Maze-ing (2.3) *(preview)* | `a-maze-ing`, `a_maze_ing` or `amazeing` | The output file is checked cell by cell: walls, border, "42", perfect maze or playable board, shortest path. Reproducibility uses the seed key of your default configuration file (any key with "seed" in its name), else `SEED`; the display runs headless |
 | Python Module 00: Growing Code (3.0) *(preview)* | `python-module-00`, `python_module_00` or `Python00` | flake8 replaces norminette; ex7 also runs mypy |
 | Python Module 01: Code Cultivation (3.2) *(preview)* | `python-module-01`, `python_module_01` or `Python01` | |
 | Python Module 02: Garden Guardian (3.0) *(preview)* | `python-module-02`, `python_module_02` or `Python02` | |
@@ -134,25 +187,45 @@ and what your code returned.
 | Python Module 08: The Matrix (3.2) *(preview)* | `python-module-08`, `python_module_08` or `Python08` | |
 | Python Module 09: Cosmic Data (3.0) *(preview)* | `python-module-09`, `python_module_09` or `Python09` | Pydantic models; the libraries the subject uses come with the installer |
 | Python Module 10: Functional Programming (3.2) *(preview)* | `python-module-10`, `python_module_10` or `Python10` | |
-| Born2beroot (5.2) *(preview)* | `born2beroot` | Two modes. In your repository, `signature.txt` is compared with your VM's disk (VirtualBox or UTM). Inside the VM, run with `sudo` from a folder named `born2beroot`: the whole setup is checked, from SSH and the firewall to the password policy, sudo and `monitoring.sh`. Starting the VM changes its signature, so test on a copy |
-| A-Maze-ing (2.3) *(preview)* | `a-maze-ing`, `a_maze_ing` or `amazeing` | The output file is checked cell by cell: walls, border, "42", perfect maze or playable board, shortest path. Reproducibility uses the seed key of your default configuration file (any key with "seed" in its name), else `SEED`; the display runs headless |
+
+</details>
+
+<details>
+<summary>Milestone 3</summary>
+
+| Project | Run from | Good to know |
+| --- | --- | --- |
 | codexion (1.5) *(preview)* | `codexion` | The log is replayed against the rules: neighbours never share a dongle, cooldown, burnout logged within 10 ms, edf liveness. Also leaks and data races (ThreadSanitizer) |
 | fly-in (3.1) *(preview)* | `fly-in` or `fly_in` | Every turn is replayed: zone and link capacities, restricted and blocked zones. At most 1.25 × the optimum on the 9 maps; the bonus is the optimum. Needs the subject's map files, anywhere in your repository or in `~/claudenette/tests/fly_in/maps` |
 | call-me-maybe (1.7) *(preview)* | `call-me-maybe` or `call_me_maybe` | The static checks (structure, forbidden packages, lint) always run. The program run needs `uv`, and your project run once with internet (`uv sync`, then your program) so its packages and Qwen/Qwen3-0.6B are cached; otherwise it is UNKNOWN. The 5-minute limit is measured on your machine |
+
+</details>
+
+<details>
+<summary>Milestone 4</summary>
+
+| Project | Run from | Good to know |
+| --- | --- | --- |
 | NetPractice (6.3) *(preview)* | `netpractice`, `net_practice` or `net-practice` | Each `levelN.json` is checked on the board the interface builds for your login (README first line, else `$USER`) with the interface's own goals. Needs the subject's `net_practice.1.10.tgz` in `~/claudenette/tests/netpractice/levels` |
+| RAG against the machine (2.0) *(preview)* | `rag-against-the-machine`, `rag_against_the_machine` or `rag` | flake8, mypy, the subject's pydantic models, Fire and tqdm; then your pipeline runs in a scratch copy: index within 5 minutes, both public datasets searched (recall@5 at least 0.80 docs and 0.50 code, computed as the moulinette does), evaluate, single search, degenerate inputs, and answers. Needs `uv`, your project run once with internet so its packages (and Qwen/Qwen3-0.6B, for the answers) are cached, and the subject's `vllm-0.10.1.zip` and `datasets_public.zip` in `~/claudenette/tests/rag/data` |
+| Pac-Man (1.5) *(preview)* | `pac-man`, `pac_man` or `pacman` | flake8, mypy, docstrings, Makefile, the assigned maze package (not your own generator), a packaging script or spec and a project-management directory; then `pac-man.py` is started (never played) with your `.venv` or `venv`, else `python3`: command-line errors end with a clear message, faulty configurations keep the game running and print a message. An MLX game runs only on Linux; on Linux without a display, any library other than pygame needs `xvfb-run` |
+
+</details>
+
+<details>
+<summary>Milestone 5</summary>
+
+| Project | Run from | Good to know |
+| --- | --- | --- |
+| Inception *(preview)* | `inception` | Read from its files, never started: the Makefile, `docker-compose.yml` (services, own images, restart, network, nginx alone on 443, named volumes in `/home/<login>/data`, `.env`), every Dockerfile (penultimate stable Debian or Alpine, no password, no `tail -f` or endless loop, TLSv1.2/1.3), `USER_DOC.md` and `DEV_DOC.md`, and no credentials tracked by git |
+| treenity *(preview)* | `treenity`, `tree_nity` or `tree-nity` | Your git history against the subject's gitinette rules; then `make`, `make test`, `re` and `clean` in a scratch copy (C++17 or Go); then `./server` and `./client` driven through the exact commands, stdout and exit codes (the subject's example, errors and their precedence, offsets, raw mode, ordering, two servers, SIGTERM with no IPC resource left); then the subject's fish and aquarium. Not checked: the hand-written client hashmap, the thread or goroutine per topic and the prefix structure. The last part needs Linux and the subject's `tree-nity-attachments.tar.gz` in `~/claudenette/tests/treenity/data` |
+
+</details>
 
 Directory names are case-insensitive.
 
 Where a subject asks for a README.md (libft and every project after it), Claudenette
 only adds a note about it; the README never changes the result.
-
-<details>
-<summary>Subject versions of C00–C13</summary>
-
-C00 8 · C01 6 · C02 6 · C03 5 · C04 5 · C05 7 · C06 8 · C07 6 · C08 14 · C09 5.0 ·
-C10 7.1 · C11 8.0 · C12 9.1 · C13 6.0
-
-</details>
 
 **Preview modules** are marked *(preview)*. They have not been validated at all: they
 were written from our own reading of the subject, by someone who has not reached that

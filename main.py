@@ -132,6 +132,10 @@ PROJECTS = {
     'a_maze_ing': (('a-maze-ing', 'a_maze_ing', 'amazeing'), None),
     'netpractice': (('netpractice', 'net_practice', 'net-practice'), None),
     'born2beroot': (('born2beroot', 'born2be_root', 'born2be-root'), None),
+    'rag': (('rag-against-the-machine', 'rag_against_the_machine', 'rag'), None),
+    'pac_man': (('pac-man', 'pac_man', 'pacman'), None),
+    'inception': (('inception',), None),
+    'treenity': (('treenity', 'tree_nity', 'tree-nity'), None),
 }
 PISCINE_DIRECTORY = re.compile(r'^C(0[0-9]|1[0-3])$')
 PROJECT_OF_DIRECTORY = {name: package for package, (names, _) in PROJECTS.items() for name in names}
@@ -389,7 +393,19 @@ def get_current_exercise_mapping():
         mapping = module.get_mapping()
         return mapping, current_dir, module
 
-    except ImportError:
+    except ImportError as exc:
+        missing_module = (exc.name or "").split(".")[0]
+        if missing_module and missing_module not in ("tests", "utils"):
+            # A package installed by install.py (PyYAML arrived with Inception): an
+            # update with git pull alone leaves it out. The checkout itself is fine.
+            setup, _, run = install_lines()
+            for line in (f"Error: '{current_dir}' needs the '{missing_module}' package.",
+                         "Install Claudenette's dependencies again:", setup,
+                         "then run claudenette:", run):
+                style = "deep_pink2" if line.startswith("Error") else "white"
+                console.print(f"[{style}]{line:^{BANNER_WIDTH}s}[/{style}]", highlight=False,
+                              soft_wrap=True)
+            sys.exit(EXIT_NO_VERDICT)
         error_msg = f"Error: Could not load configuration for '{current_dir}'."
         # Resolved from this file rather than hardcoded: the repo is named
         # lowercase 'claudenette', which a capital-C literal got away with
