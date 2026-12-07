@@ -63,7 +63,8 @@ def set_linked_sources(paths):
 LAST_BUILD_ERROR = ['']
 
 
-def compile_source(source_files, output_name, flags=None, announce=True, quiet_failure=False):
+def compile_source(source_files, output_name, flags=None, announce=True, quiet_failure=False,
+                   display_root=None):
     if flags is None:
         flags = ["-Wall", "-Wextra", "-Werror"]
     source_files = list(source_files) + [path for path in _LINKED_SOURCES if path not in source_files]
@@ -113,6 +114,8 @@ def compile_source(source_files, output_name, flags=None, announce=True, quiet_f
                 console.print("[deep_pink2]Compilation failed for additional checks:[/deep_pink2]")
             console.print("[deep_pink2]cc: ERROR[/deep_pink2]")
             clean_err = result.stderr.replace(source_files[0], student_file)
+            if display_root:  # a private build copy: name its files, not the copy's path
+                clean_err = clean_err.replace(display_root.rstrip('/') + '/', '')
             record_problem('compile', clean_err.strip() or 'Compiler exited without a diagnostic.')
             console.print(clean_err.strip(), style='deep_pink2', markup=False, highlight=False)
             if not defer_stage_blank():

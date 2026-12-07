@@ -630,12 +630,20 @@ if __name__ == "__main__":
 
             required_paths = list(dict.fromkeys([student_file_path] + options.get("source_files", [])))
             missing_paths = [path for path in required_paths if not os.path.exists(path)]
-            if missing_paths:
+            # A directory key holding nothing but .git (an empty repository root,
+            # say) turned nothing in: ABSENT, not the linter's verdict on no files.
+            empty = (not missing_paths and os.path.isdir(student_file_path)
+                     and not [entry for entry in os.listdir(student_file_path) if entry != ".git"])
+            if missing_paths or empty:
                 if not last_was_grouped:
                     console.print("-" * BANNER_WIDTH, style="bright_black")
                     print()
 
-                console.print(f"[deep_pink2]Missing file: {', '.join(missing_paths)}[/deep_pink2]")
+                if empty:
+                    shown = os.path.basename(os.getcwd()) if student_file_path == "." else student_file_path
+                    console.print(f"[deep_pink2]Nothing turned in: {shown} is empty[/deep_pink2]")
+                else:
+                    console.print(f"[deep_pink2]Missing file: {', '.join(missing_paths)}[/deep_pink2]")
                 results.append((ex_name, "ABSENT"))
                 print()
                 last_was_grouped = True

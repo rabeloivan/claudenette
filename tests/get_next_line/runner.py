@@ -1,5 +1,6 @@
 """Build the student's sources directly, without reference implementations."""
 import re
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -160,7 +161,7 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
         label = f'BUFFER_SIZE={buffer_size}'
         _announce_block(f'{name}_{kind} ({label})')
         print_test_section('Build — ' + label)
-        error = _compiler_errors(LAST_BUILD_ERROR[0], root)
+        error = _compiler_errors(LAST_BUILD_ERROR[0], build_root)
         expected = 'compiles and links'
         report(f'{label}, build', False, error,
                CasePresentation(f'Build with {label}', expected,
@@ -215,6 +216,16 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
 
     with tempfile.TemporaryDirectory(prefix='claudenette-gnl-') as directory:
         temp = Path(directory)
+        # Each part builds from a copy holding only its own three files, as the
+        # subject turns them in: a bonus source that includes the mandatory header
+        # must fail here, not find it in the submission root through -I.
+        build_root = temp / 'src'
+        build_root.mkdir()
+        for path in [header, *sources]:
+            if Path(path).is_file():
+                shutil.copy2(path, build_root / Path(path).name)
+        build_sources = [str(build_root / Path(path).name) for path in sources]
+        build_header = str(build_root / Path(header).name)
         probe = temp / 'header.c'
         probe.write_text(f'#include "{Path(header).name}"\n'
                          'char *(*gnl_prototype)(int) = get_next_line;\n')
@@ -232,7 +243,7 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
                 function_check()
         for buffer_size in BUFFER_SIZES:
             label = 'default BUFFER_SIZE' if buffer_size is None else f'BUFFER_SIZE={buffer_size}'
-            flags = ['-Wall', '-Wextra', '-Werror', '-I', str(root)]
+            flags = ['-Wall', '-Wextra', '-Werror', '-I', str(build_root)]
             if buffer_size is not None:
                 flags.append(f'-D BUFFER_SIZE={buffer_size}')
             binary = temp / 'get_next_line_test'
@@ -240,9 +251,10 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
                 # Opened before the build, so a compiler diagnostic gets its own stage
                 # instead of running on from the nm block; the first test block reuses it.
                 print_test_stage(blank_before=True, reset_index=False)
-            if not compile_source(sources + [str(HERE / 'harness.c')], str(binary),
+            if not compile_source(build_sources + [str(HERE / 'harness.c')], str(binary),
                                   flags + ['-Dread=gnl_read'], announce=not concise_cases(),
-                                  quiet_failure=buffer_size is not None):
+                                  quiet_failure=buffer_size is not None,
+                                  display_root=str(build_root)):
                 if buffer_size is None:
                     # The default build failing fails every other one the same way:
                     # one compiler diagnostic, not one per BUFFER_SIZE.
@@ -264,7 +276,7 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
                                     actual=header_result.stderr, details=(('Buffer', label),)))
             print_test_section('Source requirements — ' + label)
             try:
-                globals_count, static_count = variable_counts(sources + [header], flags)
+                globals_count, static_count = variable_counts(build_sources + [build_header], flags)
                 report(f'{label} uses no global variables', globals_count == 0,
                        f'{globals_count} global variable declarations',
                        CasePresentation('File-scope variables', 'none', expected='no global variables',
@@ -282,7 +294,7 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
             # defines get_next_line alone; Norminette caps the utils file at five.
             main_file = Path(sources[0]).name
             try:
-                defined = defined_functions(sources[0], [header], flags)
+                defined = defined_functions(build_sources[0], [build_header], flags)
                 found = ', '.join(defined) or 'no function'
                 report(f'{label}, {main_file} defines only get_next_line, helpers in the utils file',
                        defined == ['get_next_line'], f'{main_file} defines {found}',
@@ -327,12 +339,12 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
         # capacity; the 10 MB build gets a larger one (MEMORY_BUFFER_SIZES).
         for buffer_size in MEMORY_BUFFER_SIZES if default_built else ():
             label = f'BUFFER_SIZE={buffer_size}'
-            flags = ['-Wall', '-Wextra', '-Werror', '-I', str(root),
+            flags = ['-Wall', '-Wextra', '-Werror', '-I', str(build_root),
                      '-Dread=gnl_read', '-DGNL_TRACK_MEMORY', f'-D BUFFER_SIZE={buffer_size}']
             if buffer_size > 1024 * 1024:
                 flags += LARGE_ARENA
             binary = temp / 'get_next_line_memory'
-            if not compile_source(sources + [str(HERE / 'harness.c'),
+            if not compile_source(build_sources + [str(HERE / 'harness.c'),
                                              str(HERE.parent / 'free_tracker.c')], str(binary), flags,
                                   announce=not concise_cases(), quiet_failure=True):
                 build_failed('memory', buffer_size)
@@ -374,7 +386,7 @@ def _run(root, bonus, name, norm_check=None, function_check=None):
                 execute(binary, 'multi_error', [b'abcdefghijklmnop\n', b'b\nbbb\nlast-B', b'c\ncccc\nlast-C'],
                         f'BUFFER_SIZE={buffer_size}, descriptor error frees only its own pending memory')
         if default_built:
-            _run_partial(temp, root, name, sources, bonus, report, inconclusive, build_failed)
+            _run_partial(temp, build_root, name, build_sources, bonus, report, inconclusive, build_failed)
     print_exercise_result(name, passed, total, failed=not builds_ok)
     success = passed == total and total > 0 and builds_ok
     if success and inconclusive_note:
