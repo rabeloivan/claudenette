@@ -14,7 +14,8 @@ from utils.ui import (
 DUMP_LEN = 512
 
 
-def expected_dump_and_len(src, size):
+def expected_dump_and_len(src: str, size: int) -> tuple[int, str]:
+    """Return ft_strlcpy's expected result and destination buffer."""
     true_len = len(src)
     if size == 0:
         copied = ""
@@ -25,7 +26,8 @@ def expected_dump_and_len(src, size):
     return true_len, dump
 
 
-def run_C02_ex10(student_file):
+def run_C02_ex10(student_file: str) -> bool:
+    """Grade ex10, ft_strlcpy.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex10_harness.c")
     exe_path = "./strlcpy"
@@ -69,20 +71,23 @@ def run_C02_ex10(student_file):
         dump_ok = dump == expected_dump
 
         if ret_ok and dump_ok:
-            print_test_pass(i, f"{desc}: return value and bounded copy as expected")
+            print_test_pass(
+                i, f"{desc}: return value and bounded copy as expected"
+            )
             passed_count += 1
         elif not ret_ok:
             print_test_fail(
                 i,
-                f"{desc}: return value not as expected (should always be strlen(src), "
-                "regardless of truncation)",
+                f"{desc}: return value not as expected (should always be"
+                " strlen(src), regardless of truncation)",
                 expected=expected_len,
                 actual=ret_val,
             )
         else:
             print_test_fail(
                 i,
-                f"{desc}: first {size} bytes of dest not as expected (or wrote outside them)",
+                f"{desc}: first {size} bytes of dest not as expected (or wrote"
+                " outside them)",
                 expected=expected_dump[:size],
                 actual=dump[:size],
             )

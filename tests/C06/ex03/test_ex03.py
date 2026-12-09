@@ -11,13 +11,15 @@ from utils.ui import (
 )
 
 
-def args_desc(params):
+def args_desc(params: list[str]) -> str:
+    """Describe the arguments of a case."""
     if not params:
         return "(no args)"
     return "[" + ", ".join(display_str(p) for p in params) + "]"
 
 
-def run_C06_ex03(student_file):
+def run_C06_ex03(student_file: str) -> bool:
+    """Grade ex03, ft_sort_params.c."""
     exe_path = "./sort_params"
 
     if not compile_source([student_file], exe_path):
@@ -47,7 +49,10 @@ def run_C06_ex03(student_file):
             passed_count += 1
         else:
             print_test_fail(
-                i, f"{desc}: output not as expected", expected=expected, actual=actual
+                i,
+                f"{desc}: output not as expected",
+                expected=expected,
+                actual=actual,
             )
 
     print_exercise_result("ex03/ft_sort_params.c", passed_count, total_count)

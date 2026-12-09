@@ -1,13 +1,13 @@
 import os
 import tempfile
 
+from tests.case_kit import expected_check_factory
 from utils.runner import run_test_case
 from utils.ui import (
     display_str,
     print_command_execution,
     print_exercise_result,
     print_test_fail,
-    print_test_pass,
 )
 
 from ..build_utils import (
@@ -21,13 +21,15 @@ from ...make_utils import scratch_exercise
 BINARY = "ft_cat"
 
 
-def run_C10_ex01(student_file):
+def run_C10_ex01(student_file: str) -> bool:
+    """Grade ex01, Makefile."""
     # Build in a copy of the exercise, as Libft and ft_printf do.
     with scratch_exercise(student_file) as copied:
         return _run_C10_ex01(copied)
 
 
-def _run_C10_ex01(student_file):
+def _run_C10_ex01(student_file: str) -> bool:
+    """Grade ex01 from the scratch copy of the student's directory."""
     student_dir = os.path.dirname(student_file)
 
     checks_ok = check_all_c_files(
@@ -47,22 +49,8 @@ def _run_C10_ex01(student_file):
 
     print_command_execution(binary_path)
 
-    passed_count = 0
-    total_count = 0
-
-    def check(condition, description, expected=None, actual=None, show_value=None):
-        nonlocal passed_count, total_count
-        total_count += 1
-        if condition:
-            if show_value is not None:
-                print_test_pass(total_count, f"{description} {display_str(show_value)} as expected")
-            else:
-                print_test_pass(total_count, f"{description} as expected")
-            passed_count += 1
-        else:
-            print_test_fail(
-                total_count, f"{description} not as expected", expected=expected, actual=actual
-            )
+    counter = [0, 0]
+    check = expected_check_factory(counter, quote=True)
 
     with tempfile.TemporaryDirectory() as tmpdir:
         a_path = os.path.join(tmpdir, "a.txt")
@@ -79,7 +67,9 @@ def _run_C10_ex01(student_file):
         with open(big_path, "wb") as f:
             f.write(big_content)
 
-        actual, err, code = run_test_case(binary_path, input_data="", args=[a_path])
+        actual, err, code = run_test_case(
+            binary_path, input_data="", args=[a_path]
+        )
         check(
             actual == a_content.decode("latin-1"),
             "single file: stdout content",
@@ -88,7 +78,9 @@ def _run_C10_ex01(student_file):
             show_value=actual,
         )
 
-        actual, err, code = run_test_case(binary_path, input_data="", args=[a_path, b_path])
+        actual, err, code = run_test_case(
+            binary_path, input_data="", args=[a_path, b_path]
+        )
         expected_concat = (a_content + b_content).decode("latin-1")
         check(
             actual == expected_concat,
@@ -97,7 +89,9 @@ def _run_C10_ex01(student_file):
             actual=actual,
         )
 
-        actual, err, code = run_test_case(binary_path, input_data="", args=[big_path])
+        actual, err, code = run_test_case(
+            binary_path, input_data="", args=[big_path]
+        )
         check(
             actual == big_content.decode("latin-1"),
             f"a {len(big_content)}-byte file (well past the ~30KB buffer cap)",
@@ -118,7 +112,8 @@ def _run_C10_ex01(student_file):
         expected_concat = (a_content + b_content).decode("latin-1")
         check(
             actual == expected_concat,
-            "a missing file in the middle: the files around it printed, nothing else",
+            "a missing file in the middle: the files around it printed,"
+            " nothing else",
             expected=expected_concat,
             actual=actual,
         )
@@ -128,13 +123,21 @@ def _run_C10_ex01(student_file):
             expected="...does_not_exist.txt: No such file or directory\n",
             actual=err,
         )
-        check(code > 0, "a missing file: non-zero exit status", expected="> 0", actual=code)
+        check(
+            code > 0,
+            "a missing file: non-zero exit status",
+            expected="> 0",
+            actual=code,
+        )
 
-        actual, err, code = run_test_case(binary_path, input_data="", args=[tmpdir])
+        actual, err, code = run_test_case(
+            binary_path, input_data="", args=[tmpdir]
+        )
         dir_line = f"{os.path.basename(tmpdir)}: Is a directory\n"
         check(
             dir_line in err and code > 0,
-            "a directory argument: named on stderr with 'Is a directory', non-zero exit",
+            "a directory argument: named on stderr with 'Is a directory',"
+            " non-zero exit",
             expected=f"exit > 0, stderr containing '{dir_line}'",
             actual=f"exit {code}, stderr '{err}'",
         )
@@ -144,7 +147,9 @@ def _run_C10_ex01(student_file):
         actual, err, code = run_test_case(
             binary_path, input_data="from stdin\n", args=[a_path, "-", b_path]
         )
-        expected_dash = (a_content + b"from stdin\n" + b_content).decode("latin-1")
+        expected_dash = (a_content + b"from stdin\n" + b_content).decode(
+            "latin-1"
+        )
         check(
             actual == expected_dash,
             "`-` among the files reads stdin at that position",
@@ -159,7 +164,9 @@ def _run_C10_ex01(student_file):
         )
 
         stdin_text = "piped through stdin\n"
-        actual, err, code = run_test_case(binary_path, input_data=stdin_text, args=[])
+        actual, err, code = run_test_case(
+            binary_path, input_data=stdin_text, args=[]
+        )
         check(
             actual == stdin_text,
             "no file arguments: stdin echoed back, matching real cat",
@@ -171,8 +178,12 @@ def _run_C10_ex01(student_file):
     # The subject requires a Makefile with all/clean/fclean, but everything
     # above only ever invoked the default target - see check_makefile_rules.
     # Run last: it ends on fclean, which removes the binary the cases needed.
-    for rule_ok, rule_desc, rule_exp, rule_act in check_makefile_rules(student_dir, BINARY):
+    for rule_ok, rule_desc, rule_exp, rule_act in check_makefile_rules(
+        student_dir, BINARY
+    ):
         check(rule_ok, rule_desc, expected=rule_exp, actual=rule_act)
+
+    passed_count, total_count = counter
 
     print_exercise_result("ex01/cat", passed_count, total_count)
 

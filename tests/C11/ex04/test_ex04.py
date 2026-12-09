@@ -10,7 +10,8 @@ from utils.ui import (
 )
 
 
-def run_C11_ex04(student_file):
+def run_C11_ex04(student_file: str) -> bool:
+    """Grade ex04, ft_is_sort.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex04_harness.c")
     exe_path = "./is_sort"
@@ -51,7 +52,12 @@ def run_C11_ex04(student_file):
             print_test_pass(i, f"{desc}: returned {actual_val} as expected")
             passed_count += 1
         else:
-            print_test_fail(i, f"{desc}: return value not as expected", expected=expected, actual=actual)
+            print_test_fail(
+                i,
+                f"{desc}: return value not as expected",
+                expected=expected,
+                actual=actual,
+            )
 
     print_exercise_result("ex04/ft_is_sort.c", passed_count, total_count)
 

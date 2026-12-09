@@ -3,7 +3,8 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-void	btree_insert_data(t_btree **root, void *item, int (*cmpf)(void *, void *));
+void	btree_insert_data(t_btree **root, void *item, int (*cmpf)(void *,
+				void *));
 
 static void	print_prefix(t_btree *root, int *first)
 {

@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
@@ -13,7 +14,8 @@ C12_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")
 
 
-def run_C12_ex10(student_file):
+def run_C12_ex10(student_file: str) -> bool:
+    """Grade ex10, ft_list_foreach_if.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex10_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -44,7 +46,7 @@ def run_C12_ex10(student_file):
         actual, err, code = run_test_case(exe_path, input_data=input_str)
         desc = f"ft_list_foreach_if(list of {tab}, data_ref={ref}, cmp=int_eq)"
 
-        actual_vals = None
+        actual_vals: Optional[list[int]] = None
         if actual == "" and not expected:
             actual_vals = []
         else:
@@ -67,7 +69,10 @@ def run_C12_ex10(student_file):
     total_count += 1
     actual, err, code = run_test_case(exe_path, args=["nullcb"], timeout=2)
     if err == "TIMEOUT":
-        print_test_fail(total_count, "f=NULL and cmp=NULL on a non-empty list: hung (timed out)")
+        print_test_fail(
+            total_count,
+            "f=NULL and cmp=NULL on a non-empty list: hung (timed out)",
+        )
     elif code < 0:
         print_test_fail(
             total_count,
@@ -76,11 +81,14 @@ def run_C12_ex10(student_file):
         )
     else:
         print_test_pass(
-            total_count, "f=NULL and cmp=NULL on a non-empty list: did not crash or hang"
+            total_count,
+            "f=NULL and cmp=NULL on a non-empty list: did not crash or hang",
         )
         passed_count += 1
 
-    print_exercise_result("ex10/ft_list_foreach_if.c", passed_count, total_count)
+    print_exercise_result(
+        "ex10/ft_list_foreach_if.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

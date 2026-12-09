@@ -7,6 +7,14 @@ from .checks import ENTRIES, mypy_verdict, run_tree_tool, structure_errors
 PROBE = Path(__file__).with_name('probe.py')
 
 
-def run_entry(index, label):
-    return run_tree_entry(index, label, ENTRIES[index][2], structure_errors, run_tree_tool,
-                          mypy_verdict, PROBE)
+def run_entry(index: int, label: str) -> bool:
+    """Grade an entry's file tree: prechecks, then the probe."""
+    return run_tree_entry(
+        index,
+        label,
+        ENTRIES[index][2],
+        structure_errors,
+        run_tree_tool,
+        mypy_verdict,
+        PROBE,
+    )

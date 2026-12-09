@@ -14,7 +14,10 @@ from utils.ui import (
 WHITESPACE = (" ", "\t", "\n", "\v", "\f", "\r")
 
 
-def is_valid_base(base):
+def is_valid_base(base: str) -> bool:
+    """Whether a base is valid: two characters or more, distinct, no sign
+    or space.
+    """
     if len(base) < 2:
         return False
     if len(set(base)) != len(base):
@@ -26,7 +29,8 @@ def is_valid_base(base):
     return True
 
 
-def expected_atoi_base(s, base):
+def expected_atoi_base(s: str, base: str) -> int:
+    """Return ft_atoi_base's expected value, 0 for an invalid base."""
     if not is_valid_base(base):
         return 0
     i = 0
@@ -45,7 +49,8 @@ def expected_atoi_base(s, base):
     return -value if neg else value
 
 
-def run_C04_ex05(student_file):
+def run_C04_ex05(student_file: str) -> bool:
+    """Grade ex05, ft_atoi_base.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex05_harness.c")
     exe_path = "./atoi_base"

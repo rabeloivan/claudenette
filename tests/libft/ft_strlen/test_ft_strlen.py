@@ -14,7 +14,8 @@ CASES = [
 ]
 
 
-def run_libft_ft_strlen(student_file):
+def run_libft_ft_strlen(student_file: str) -> bool:
+    """Grade ft_strlen through its harness cases."""
     # Length is measured in BYTES, not Python characters: argv reaches the
     # process UTF-8 encoded, so "café" is 5 bytes and ft_strlen must say 5.
     # Counting len(text) here instead would fail a correct implementation on

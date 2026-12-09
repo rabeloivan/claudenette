@@ -15,7 +15,8 @@ C13_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C13_DIR, "harness_utils.c")
 
 
-def run_C13_ex05(student_file):
+def run_C13_ex05(student_file: str) -> bool:
+    """Grade ex05, btree_search_item.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex05_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -61,7 +62,9 @@ def run_C13_ex05(student_file):
                 print_test_pass(i, f"{desc}: returned NULL as expected")
                 passed_count += 1
             else:
-                print_test_fail(i, f"{desc}: expected NULL", expected="NULL", actual=actual)
+                print_test_fail(
+                    i, f"{desc}: expected NULL", expected="NULL", actual=actual
+                )
             continue
 
         if actual == f"A{expected}":
@@ -69,7 +72,10 @@ def run_C13_ex05(student_file):
             passed_count += 1
         else:
             print_test_fail(
-                i, f"{desc}: returned item not as expected", expected=f"item={expected}", actual=actual
+                i,
+                f"{desc}: returned item not as expected",
+                expected=f"item={expected}",
+                actual=actual,
             )
 
     # "returns the first element related to the reference data", browsing
@@ -78,17 +84,26 @@ def run_C13_ex05(student_file):
     # all match 5, so the value returned names the node. The first case sets
     # infix apart from prefix order (it answers 25, prefix 15), the second
     # from suffix order (35, suffix 45).
-    for ref, values in [(5, [15, 2, 6, 1, 25, 7, 8]), (5, [4, 35, 6, 1, 45, 7, 8])]:
+    for ref, values in [
+        (5, [15, 2, 6, 1, 25, 7, 8]),
+        (5, [4, 35, 6, 1, 45, 7, 8]),
+    ]:
         total_count += 1
         seq = infix(build_tree(values))
         expected = [x for x in seq if x % 10 == ref % 10][0]
         input_str = f"{ref}\n" + wire(values)
-        actual, err, code = run_test_case(exe_path, input_data=input_str, args=["lastdigit"])
+        actual, err, code = run_test_case(
+            exe_path, input_data=input_str, args=["lastdigit"]
+        )
         desc = (
-            f"btree_search_item(tree={values}, data_ref={ref}, cmpf=equal last digits)"
+            f"btree_search_item(tree={values}, data_ref={ref}, cmpf=equal last"
+            " digits)"
         )
         if actual == f"A{expected}":
-            print_test_pass(total_count, f"{desc}: the first match in infix order as expected")
+            print_test_pass(
+                total_count,
+                f"{desc}: the first match in infix order as expected",
+            )
             passed_count += 1
         else:
             print_test_fail(
@@ -101,16 +116,24 @@ def run_C13_ex05(student_file):
     total_count += 1
     actual, err, code = run_test_case(exe_path, args=["nullcb"], timeout=2)
     if err == "TIMEOUT":
-        print_test_fail(total_count, "cmpf=NULL on a non-empty tree: hung (timed out)")
+        print_test_fail(
+            total_count, "cmpf=NULL on a non-empty tree: hung (timed out)"
+        )
     elif code < 0:
         print_test_fail(
-            total_count, "cmpf=NULL on a non-empty tree: crashed", actual=f"signal {-code}"
+            total_count,
+            "cmpf=NULL on a non-empty tree: crashed",
+            actual=f"signal {-code}",
         )
     else:
-        print_test_pass(total_count, "cmpf=NULL on a non-empty tree: did not crash or hang")
+        print_test_pass(
+            total_count, "cmpf=NULL on a non-empty tree: did not crash or hang"
+        )
         passed_count += 1
 
-    print_exercise_result("ex05/btree_search_item.c", passed_count, total_count)
+    print_exercise_result(
+        "ex05/btree_search_item.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

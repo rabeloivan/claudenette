@@ -1,9 +1,12 @@
+from typing import Any
+
 from ..harness_runner import run_harness_cases
 
 FUNCTION = "ft_strlcpy"
 
 
-def _expected(dst_init, src, dstsize):
+def _expected(dst_init: Any, src: Any, dstsize: Any) -> str:
+    """Return the expected strlcpy result and buffer dump."""
     # Model of strlcpy(3): copy at most dstsize-1 bytes and always NUL
     # terminate (unless dstsize is 0, when dst is untouched); return the
     # length of src regardless of how much fitted. That return value is the
@@ -23,7 +26,8 @@ def _expected(dst_init, src, dstsize):
     return f"{len(src)}|{dump}"
 
 
-def run_libft_ft_strlcpy(student_file):
+def run_libft_ft_strlcpy(student_file: str) -> bool:
+    """Grade ft_strlcpy through its harness cases."""
     cases = [
         (["", "hello", "16"], None, _expected("", "hello", 16),
          "a copy that fits"),

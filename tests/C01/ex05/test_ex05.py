@@ -12,7 +12,8 @@ from utils.ui import (
 )
 
 
-def run_C01_ex05(student_file):
+def run_C01_ex05(student_file: str) -> bool:
+    """Grade ex05, ft_putstr.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex05_harness.c")
     exe_path = "./putstr"
@@ -45,7 +46,10 @@ def run_C01_ex05(student_file):
             passed_count += 1
         else:
             print_test_fail(
-                i, f"{desc}: output not as expected", expected=expected, actual=actual
+                i,
+                f"{desc}: output not as expected",
+                expected=expected,
+                actual=actual,
             )
 
     total_count += 1
@@ -53,7 +57,9 @@ def run_C01_ex05(student_file):
     if err == "TIMEOUT":
         print_test_fail(total_count, "str=NULL: hung (timed out)")
     elif code < 0:
-        print_test_fail(total_count, "str=NULL: crashed", actual=f"signal {-code}")
+        print_test_fail(
+            total_count, "str=NULL: crashed", actual=f"signal {-code}"
+        )
     else:
         print_test_pass(total_count, "str=NULL: did not crash or hang")
         passed_count += 1

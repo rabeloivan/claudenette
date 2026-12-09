@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def run_C01_ex03(student_file):
+def run_C01_ex03(student_file: str) -> bool:
+    """Grade ex03, ft_div_mod.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex03_harness.c")
     exe_path = "./div_mod"
@@ -44,7 +45,9 @@ def run_C01_ex03(student_file):
         desc = f"ft_div_mod(a={a}, b={b}, div, mod)"
 
         if actual == expected:
-            print_test_pass(i, f"{desc}: div and mod set to {actual} as expected")
+            print_test_pass(
+                i, f"{desc}: div and mod set to {actual} as expected"
+            )
             passed_count += 1
         else:
             print_test_fail(
@@ -60,7 +63,9 @@ def run_C01_ex03(student_file):
         if err == "TIMEOUT":
             print_test_fail(total_count, f"{label}: hung (timed out)")
         elif code < 0:
-            print_test_fail(total_count, f"{label}: crashed", actual=f"signal {-code}")
+            print_test_fail(
+                total_count, f"{label}: crashed", actual=f"signal {-code}"
+            )
         else:
             print_test_pass(total_count, f"{label}: did not crash or hang")
             passed_count += 1

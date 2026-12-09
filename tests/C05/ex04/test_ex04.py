@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def expected_fibonacci(index):
+def expected_fibonacci(index: int) -> int:
+    """Return the Fibonacci number at index, -1 for a negative index."""
     if index < 0:
         return -1
     a, b = 0, 1
@@ -20,7 +21,8 @@ def expected_fibonacci(index):
     return a
 
 
-def run_C05_ex04(student_file):
+def run_C05_ex04(student_file: str) -> bool:
+    """Grade ex04, ft_fibonacci.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex04_harness.c")
     exe_path = "./fibonacci"

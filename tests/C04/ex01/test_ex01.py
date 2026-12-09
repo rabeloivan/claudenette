@@ -12,7 +12,8 @@ from utils.ui import (
 )
 
 
-def run_C04_ex01(student_file):
+def run_C04_ex01(student_file: str) -> bool:
+    """Grade ex01, ft_putstr.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex01_harness.c")
     exe_path = "./putstr"
@@ -44,7 +45,10 @@ def run_C04_ex01(student_file):
             passed_count += 1
         else:
             print_test_fail(
-                i, f"{desc}: output not as expected", expected=expected, actual=actual
+                i,
+                f"{desc}: output not as expected",
+                expected=expected,
+                actual=actual,
             )
 
     print_exercise_result("ex01/ft_putstr.c", passed_count, total_count)

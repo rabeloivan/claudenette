@@ -1,18 +1,22 @@
 """The Codex / Python Module 06, local subject version 2.0."""
 from functools import partial
 
+from utils.spec import TestMap
+
 from .checks import ENTRIES, TREE, check_prechecks
 from .runner import run_entry
 
 __all__ = ['get_mapping', 'check_prechecks']
 PRESERVE_ORDER = True
 # The four parts grow one tree at the repository root: only its files and .git.
-ROOT_ALLOWED = ['.git'] + sorted(set(TREE) | {'alchemy', 'alchemy/transmutation',
-                                              'alchemy/grimoire'})
+ROOT_ALLOWED = ['.git'] + sorted(
+    set(TREE) | {'alchemy', 'alchemy/transmutation', 'alchemy/grimoire'}
+)
 
 
-def get_mapping():
-    mapping = {}
+def get_mapping() -> TestMap:
+    """Return the Module 06 mapping, one entry per exercise."""
+    mapping: TestMap = {}
     for index, (label, key, files) in enumerate(ENTRIES):
         mapping[key] = (
             label, partial(_run, index=index, label=label), [], {
@@ -27,7 +31,8 @@ def get_mapping():
     return mapping
 
 
-def _run(path, *, index, label):
+def _run(path: str, *, index: int, label: str) -> bool:
+    """Grade the entry at index under its label."""
     return run_entry(index, label)
 
 

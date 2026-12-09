@@ -13,7 +13,8 @@ C12_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")
 
 
-def run_C12_ex03(student_file):
+def run_C12_ex03(student_file: str) -> bool:
+    """Grade ex03, ft_list_last.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex03_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -43,11 +44,15 @@ def run_C12_ex03(student_file):
                 print_test_pass(i, f"{desc}: returned NULL as expected")
                 passed_count += 1
             else:
-                print_test_fail(i, f"{desc}: expected NULL", expected="NULL", actual=actual)
+                print_test_fail(
+                    i, f"{desc}: expected NULL", expected="NULL", actual=actual
+                )
             continue
 
         if actual.startswith("A") and actual[1:] == str(expected):
-            print_test_pass(i, f"{desc}: returned element data={expected} as expected")
+            print_test_pass(
+                i, f"{desc}: returned element data={expected} as expected"
+            )
             passed_count += 1
         else:
             print_test_fail(

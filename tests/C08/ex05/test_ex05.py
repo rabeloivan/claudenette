@@ -10,7 +10,8 @@ from utils.ui import (
 )
 
 
-def run_C08_ex05(student_file):
+def run_C08_ex05(student_file: str) -> bool:
+    """Grade ex05, ft_show_tab.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex05_harness.c")
     exe_path = "./show_tab"
@@ -30,7 +31,10 @@ def run_C08_ex05(student_file):
         print_test_pass(1, f"{desc}: output as expected")
     else:
         print_test_fail(
-            1, f"{desc}: output not as expected", expected=expected, actual=actual
+            1,
+            f"{desc}: output not as expected",
+            expected=expected,
+            actual=actual,
         )
 
     print_exercise_result("ex05/ft_show_tab.c", 1 if passed else 0, 1)

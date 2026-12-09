@@ -1,16 +1,13 @@
 import os
 
-from utils.ui import (
-    display_str,
-    print_exercise_result,
-    print_test_fail,
-    print_test_pass,
-)
+from tests.case_kit import expected_check_factory
+from utils.ui import print_exercise_result
 
 from ...shell_utils import run_sh
 
 
-def _expected_r_dwssap(passwd_text, line1, line2):
+def _expected_r_dwssap(passwd_text: str, line1: int, line2: int) -> str:
+    """Return r_dwssap.sh's expected output for lines line1 to line2."""
     # Verified character-by-character against the subject's own worked
     # example ("for lines 7 to 15"): reversed login names like
     # "sorebrek_brk_" decode back to real account names ("_krb_kerberos"),
@@ -27,23 +24,10 @@ def _expected_r_dwssap(passwd_text, line1, line2):
     return ", ".join(selected) + "."
 
 
-def run_shell01_ex07(student_file):
-    i = 0
-    passed = 0
-
-    def check(condition, description, expected=None, actual=None, show_value=None):
-        nonlocal i, passed
-        i += 1
-        if condition:
-            if show_value is not None:
-                print_test_pass(i, f"{description} {display_str(show_value)} as expected")
-            else:
-                print_test_pass(i, f"{description} as expected")
-            passed += 1
-        else:
-            print_test_fail(
-                i, f"{description} not as expected", expected=expected, actual=actual
-            )
+def run_shell01_ex07(student_file: str) -> bool:
+    """Grade ex07, r_dwssap.sh."""
+    counter = [0, 0]
+    check = expected_check_factory(counter, quote=True)
 
     with open("/etc/passwd", "r") as f:
         passwd_text = f.read()
@@ -63,6 +47,8 @@ def run_shell01_ex07(student_file):
             actual=actual_stripped,
             show_value=actual_stripped,
         )
+
+    passed, i = counter
 
     print_exercise_result(student_file, passed, i)
     return passed == i

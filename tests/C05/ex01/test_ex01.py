@@ -16,7 +16,10 @@ from utils.ui import (
 RELOADED_OVERFLOW_CASES = [13, 14, 20, 2147483647]
 
 
-def expected_factorial(nb, overflow_is_error=False):
+def expected_factorial(nb: int, overflow_is_error: bool = False) -> int:
+    """Return nb!, or 0 for a negative nb (or past 12 when overflow is an
+    error).
+    """
     if nb < 0 or (overflow_is_error and nb > 12):
         return 0
     result = 1
@@ -25,7 +28,9 @@ def expected_factorial(nb, overflow_is_error=False):
     return result
 
 
-def run_C05_ex01(student_file, overflow_is_error=False):
+def run_C05_ex01(student_file: str,
+                 overflow_is_error: bool = False) -> bool:
+    """Grade ex01, ft_recursive_factorial.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex01_harness.c")
     exe_path = "./recursive_factorial"
@@ -64,7 +69,9 @@ def run_C05_ex01(student_file, overflow_is_error=False):
                 actual=actual_val,
             )
 
-    print_exercise_result("ex01/ft_recursive_factorial.c", passed_count, total_count)
+    print_exercise_result(
+        "ex01/ft_recursive_factorial.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

@@ -10,7 +10,8 @@ from utils.ui import (
 )
 
 
-def run_C11_ex07(student_file):
+def run_C11_ex07(student_file: str) -> bool:
+    """Grade ex07, ft_advanced_sort_string_tab.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex07_harness.c")
     exe_path = "./advanced_sort_string_tab"
@@ -47,9 +48,16 @@ def run_C11_ex07(student_file):
             print_test_pass(i, f"{desc}: sorted to {actual_tab} as expected")
             passed_count += 1
         else:
-            print_test_fail(i, f"{desc}: sorted result not as expected", expected=expected, actual=actual_tab)
+            print_test_fail(
+                i,
+                f"{desc}: sorted result not as expected",
+                expected=expected,
+                actual=actual_tab,
+            )
 
-    print_exercise_result("ex07/ft_advanced_sort_string_tab.c", passed_count, total_count)
+    print_exercise_result(
+        "ex07/ft_advanced_sort_string_tab.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

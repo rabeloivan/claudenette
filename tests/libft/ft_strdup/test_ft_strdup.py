@@ -10,7 +10,8 @@ CASES = [
 ]
 
 
-def run_libft_ft_strdup(student_file):
+def run_libft_ft_strdup(student_file: str) -> bool:
+    """Grade ft_strdup: its harness cases, then its allocation failures."""
     cases = [
         ([text], None, text, f"ft_strdup of {description}")
         for text, description in CASES

@@ -1,3 +1,4 @@
+from typing import Optional
 # Standard English number-to-words, dictionary-driven - matches the subject's
 # own worked examples exactly (42 -> "forty two", 0 -> "zero",
 # 100000 -> "one hundred thousand"), confirming plain space-joined output
@@ -8,9 +9,26 @@
 # everybody !" example overrides exactly the tens-building-block used when
 # the ones digit is 0, not a special-cased whole-number lookup.
 ONES = [
-    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
-    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
-    "seventeen", "eighteen", "nineteen",
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
 ]
 TENS = {20: "twenty", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty",
         70: "seventy", 80: "eighty", 90: "ninety"}
@@ -20,7 +38,8 @@ SCALE_WORDS = {100: "hundred", 1000: "thousand", 1000000: "million",
 SCALES = [1000000000000, 1000000000, 1000000, 1000, 1]
 
 
-def default_dictionary():
+def default_dictionary() -> dict[int, str]:
+    """Return the subject's English dictionary."""
     d = {i: ONES[i] for i in range(20)}
     d.update(TENS)
     d.update(SCALE_WORDS)
@@ -51,23 +70,28 @@ PLACEHOLDER_ONES = [
     "jen", "kra", "lom", "miv", "nix", "opa", "pyx", "quo", "rez", "syn",
 ]
 PLACEHOLDER_TENS = {20: "tigo", 30: "trigo", 40: "quadrigo", 50: "pentigo",
-                     60: "hexigo", 70: "septigo", 80: "octigo", 90: "nonigo"}
+                    60: "hexigo", 70: "septigo", 80: "octigo", 90: "nonigo"}
 PLACEHOLDER_SCALE_WORDS = {100: "kem", 1000: "mil", 1000000: "meg",
-                            1000000000: "gig", 1000000000000: "ter"}
+                           1000000000: "gig", 1000000000000: "ter"}
 
 
-def placeholder_dictionary():
+def placeholder_dictionary() -> dict[int, str]:
+    """Return a dictionary of placeholder words."""
     d = {i: PLACEHOLDER_ONES[i] for i in range(20)}
     d.update(PLACEHOLDER_TENS)
     d.update(PLACEHOLDER_SCALE_WORDS)
     return d
 
 
-def dictionary_to_file_content(dictionary):
-    return "".join(f"{key} : {dictionary[key]}\n" for key in sorted(dictionary))
+def dictionary_to_file_content(dictionary: dict[int, str]) -> str:
+    """Return a dictionary as file content, one key per line."""
+    return "".join(
+        f"{key} : {dictionary[key]}\n" for key in sorted(dictionary)
+    )
 
 
-def _group_to_words(g, d):
+def _group_to_words(g: int, d: dict[int, str]) -> list[str]:
+    """Return the words of a three-digit group."""
     # g is 0-999 (one 3-digit group). Raises KeyError for a missing
     # building block - number_to_words below turns that into None (the
     # "Dict Error" signal), never lets it propagate as a crash.
@@ -87,7 +111,10 @@ def _group_to_words(g, d):
     return parts
 
 
-def number_to_words(n, dictionary=None):
+def number_to_words(
+    n: int, dictionary: Optional[dict[int, str]] = None
+) -> Optional[str]:
+    """Return n in words, or None for a dictionary error."""
     # Returns None for "Dict Error" (a building block the conversion
     # actually needs is missing from the dictionary) rather than raising,
     # so callers can test the Dict-Error path the same way as any other
@@ -109,3 +136,12 @@ def number_to_words(n, dictionary=None):
         return " ".join(words)
     except KeyError:
         return None
+
+
+def expected_line(n: int, dictionary: dict[int, str]) -> str:
+    """The line the program prints for n, with a dictionary holding every
+    word n needs (the cases that expect "Dict Error" do not come here)."""
+    words = number_to_words(n, dictionary)
+    if words is None:
+        raise ValueError(f'{n} needs a word the dictionary lacks')
+    return words + "\n"

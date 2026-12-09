@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
@@ -13,7 +14,8 @@ C12_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")
 
 
-def run_C12_ex13(student_file):
+def run_C12_ex13(student_file: str) -> bool:
+    """Grade ex13, ft_list_merge.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex13_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -48,7 +50,7 @@ def run_C12_ex13(student_file):
         actual, err, code = run_test_case(exe_path, input_data=input_str)
         desc = f"ft_list_merge(list1={tab1}, list2={tab2})"
 
-        actual_vals = None
+        actual_vals: Optional[list[int]] = None
         if actual == "" and not expected:
             actual_vals = []
         else:

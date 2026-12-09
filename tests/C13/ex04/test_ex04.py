@@ -1,4 +1,5 @@
 import os
+from typing import Callable, Optional
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
@@ -16,7 +17,9 @@ HARNESS_UTILS = os.path.join(C13_DIR, "harness_utils.c")
 BTREE_CREATE_NODE_REF = os.path.join(C13_DIR, "btree_create_node_ref.c")
 
 
-def insert(root, val, cmp):
+def insert(root: Optional[Node], val: int,
+           cmp: Callable[[int, int], int]) -> Node:
+    """Insert val into a binary search tree ordered by cmp."""
     if root is None:
         return Node(val)
     if cmp(val, root.val) < 0:
@@ -26,15 +29,18 @@ def insert(root, val, cmp):
     return root
 
 
-def cmp_asc(a, b):
+def cmp_asc(a: int, b: int) -> int:
+    """Compare two ints in ascending order."""
     return a - b
 
 
-def cmp_mod10(a, b):
+def cmp_mod10(a: int, b: int) -> int:
+    """Compare two ints by their last digit."""
     return (a % 10) - (b % 10)
 
 
-def run_C13_ex04(student_file):
+def run_C13_ex04(student_file: str) -> bool:
+    """Grade ex04, btree_insert_data.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex04_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -72,12 +78,14 @@ def run_C13_ex04(student_file):
         for v in values:
             root = insert(root, v, cmp)
         expected = prefix(root)
-        input_str = f"{sel}\n{len(values)}\n" + ",".join(str(x) for x in values)
+        input_str = f"{sel}\n{len(values)}\n" + ",".join(
+            str(x) for x in values
+        )
         actual, err, code = run_test_case(exe_path, input_data=input_str)
         cmp_name = "mod10" if sel == "M" else "asc"
         desc = f"btree_insert_data(insert {values} in order, cmp={cmp_name})"
 
-        actual_vals = None
+        actual_vals: Optional[list[int]] = None
         if actual == "" and not expected:
             actual_vals = []
         else:
@@ -88,7 +96,9 @@ def run_C13_ex04(student_file):
 
         if actual_vals == expected:
             print_test_pass(
-                i, f"{desc}: resulting tree's prefix order {actual_vals} as expected"
+                i,
+                f"{desc}: resulting tree's prefix order {actual_vals} as"
+                " expected",
             )
             passed_count += 1
         else:
@@ -102,16 +112,24 @@ def run_C13_ex04(student_file):
     total_count += 1
     actual, err, code = run_test_case(exe_path, args=["nullcb"], timeout=2)
     if err == "TIMEOUT":
-        print_test_fail(total_count, "cmpf=NULL on a non-empty tree: hung (timed out)")
+        print_test_fail(
+            total_count, "cmpf=NULL on a non-empty tree: hung (timed out)"
+        )
     elif code < 0:
         print_test_fail(
-            total_count, "cmpf=NULL on a non-empty tree: crashed", actual=f"signal {-code}"
+            total_count,
+            "cmpf=NULL on a non-empty tree: crashed",
+            actual=f"signal {-code}",
         )
     else:
-        print_test_pass(total_count, "cmpf=NULL on a non-empty tree: did not crash or hang")
+        print_test_pass(
+            total_count, "cmpf=NULL on a non-empty tree: did not crash or hang"
+        )
         passed_count += 1
 
-    print_exercise_result("ex04/btree_insert_data.c", passed_count, total_count)
+    print_exercise_result(
+        "ex04/btree_insert_data.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

@@ -2,47 +2,70 @@ import os
 import shutil
 import tarfile
 import tempfile
+from typing import Any
 
-from utils.ui import (
-    display_str,
-    print_exercise_result,
-    print_test_fail,
-    print_test_pass,
-)
+from tests.case_kit import expected_check_factory
+from utils.ui import print_exercise_result
 
 from ...shell_utils import ls_date_matches
 
 # Everything the subject's `ls -l` output fixes: type, permissions, link
 # count, size (except a directory's) and date - "A year will be accepted
 # instead of the time in the file's timestamp".
-EXPECTED = {
-    "test0": {"type": "dir", "mode": 0o715, "links": 2, "date": "Jun  1 20:47"},
-    "test1": {"type": "file", "mode": 0o714, "size": 4, "links": 1, "date": "Jun  1 21:46"},
-    "test2": {"type": "dir", "mode": 0o504, "links": 2, "date": "Jun  1 22:45"},
-    "test3": {"type": "file", "mode": 0o404, "size": 1, "links": 2, "date": "Jun  1 23:44"},
-    "test4": {"type": "file", "mode": 0o641, "size": 2, "links": 1, "date": "Jun  1 23:43"},
-    "test5": {"type": "file", "mode": 0o404, "size": 1, "links": 2, "date": "Jun  1 23:44"},
-    "test6": {"type": "symlink", "target": "test0", "links": 1, "date": "Jun  1 22:20"},
+EXPECTED: dict[str, dict[str, Any]] = {
+    "test0": {
+        "type": "dir",
+        "mode": 0o715,
+        "links": 2,
+        "date": "Jun  1 20:47",
+    },
+    "test1": {
+        "type": "file",
+        "mode": 0o714,
+        "size": 4,
+        "links": 1,
+        "date": "Jun  1 21:46",
+    },
+    "test2": {
+        "type": "dir",
+        "mode": 0o504,
+        "links": 2,
+        "date": "Jun  1 22:45",
+    },
+    "test3": {
+        "type": "file",
+        "mode": 0o404,
+        "size": 1,
+        "links": 2,
+        "date": "Jun  1 23:44",
+    },
+    "test4": {
+        "type": "file",
+        "mode": 0o641,
+        "size": 2,
+        "links": 1,
+        "date": "Jun  1 23:43",
+    },
+    "test5": {
+        "type": "file",
+        "mode": 0o404,
+        "size": 1,
+        "links": 2,
+        "date": "Jun  1 23:44",
+    },
+    "test6": {
+        "type": "symlink",
+        "target": "test0",
+        "links": 1,
+        "date": "Jun  1 22:20",
+    },
 }
 
 
-def run_shell00_ex02(student_file):
-    i = 0
-    passed = 0
-
-    def check(condition, description, expected=None, actual=None):
-        nonlocal i, passed
-        i += 1
-        if condition:
-            if expected is not None:
-                print_test_pass(i, f"{description} {display_str(str(expected))} as expected")
-            else:
-                print_test_pass(i, f"{description} as expected")
-            passed += 1
-        else:
-            print_test_fail(
-                i, f"{description} not as expected", expected=expected, actual=actual
-            )
+def run_shell00_ex02(student_file: str) -> bool:
+    """Grade ex02, exo2.tar."""
+    counter = [0, 0]
+    check = expected_check_factory(counter, quote=True, echo_expected=True)
 
     scratch = tempfile.mkdtemp(prefix="claudenette_shell00_ex02_")
     try:
@@ -54,11 +77,17 @@ def run_shell00_ex02(student_file):
                 # Dates come from the archive: tarfile never restores a
                 # symlink's own mtime on extraction, while tar -xf (run
                 # before ls -l) does.
-                mtimes = {os.path.normpath(m.name): m.mtime for m in tf.getmembers()}
+                mtimes = {
+                    os.path.normpath(m.name): m.mtime for m in tf.getmembers()
+                }
             extracted_ok = True
         except Exception as e:
             # Piscine Reloaded turns the same archive in as exo.tar.
-            check(False, f"{os.path.basename(student_file)} extracting cleanly", actual=str(e))
+            check(
+                False,
+                f"{os.path.basename(student_file)} extracting cleanly",
+                actual=str(e),
+            )
             extracted_ok = False
 
         if extracted_ok:
@@ -72,7 +101,10 @@ def run_shell00_ex02(student_file):
                 st = os.lstat(path)
 
                 if spec["type"] == "dir":
-                    check(os.path.isdir(path) and not os.path.islink(path), f"'{name}' is a directory")
+                    check(
+                        os.path.isdir(path) and not os.path.islink(path),
+                        f"'{name}' is a directory",
+                    )
                     mode = st.st_mode & 0o777
                     check(
                         mode == spec["mode"],
@@ -118,7 +150,9 @@ def run_shell00_ex02(student_file):
                     expected=spec["links"],
                     actual=st.st_nlink,
                 )
-                date_ok, shown = ls_date_matches(mtimes.get(name, 0), spec["date"])
+                date_ok, shown = ls_date_matches(
+                    mtimes.get(name, 0), spec["date"]
+                )
                 check(
                     date_ok,
                     f"'{name}' date, as ls -l shows it",
@@ -136,6 +170,8 @@ def run_shell00_ex02(student_file):
                 )
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
+
+    passed, i = counter
 
     print_exercise_result(student_file, passed, i)
     return passed == i

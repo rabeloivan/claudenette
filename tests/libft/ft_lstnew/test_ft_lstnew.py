@@ -3,7 +3,8 @@ from ..harness_runner import run_harness_cases, run_allocation_cases
 FUNCTION = "ft_lstnew"
 
 
-def run_libft_ft_lstnew(student_file):
+def run_libft_ft_lstnew(student_file: str) -> bool:
+    """Grade ft_lstnew: its harness cases, then its allocation failures."""
     cases = [
         # The subject: "The 'content' member variable is initialized with the
         # given parameter 'content'." It is stored, not duplicated - so the

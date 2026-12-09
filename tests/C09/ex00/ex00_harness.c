@@ -31,12 +31,18 @@ int	main(int argc, char **argv)
 	b = 9;
 	if (argc > 1)
 	{
-		if (atoi(argv[1]) == 1) ft_swap(NULL, &b);
-		if (atoi(argv[1]) == 2) ft_swap(&a, NULL);
-		if (atoi(argv[1]) == 3) ft_putstr(NULL);
-		if (atoi(argv[1]) == 4) ft_strlen(NULL);
-		if (atoi(argv[1]) == 5) ft_strcmp(NULL, "a");
-		if (atoi(argv[1]) == 6) ft_strcmp("a", NULL);
+		if (atoi(argv[1]) == 1)
+			ft_swap(NULL, &b);
+		if (atoi(argv[1]) == 2)
+			ft_swap(&a, NULL);
+		if (atoi(argv[1]) == 3)
+			ft_putstr(NULL);
+		if (atoi(argv[1]) == 4)
+			ft_strlen(NULL);
+		if (atoi(argv[1]) == 5)
+			ft_strcmp(NULL, "a");
+		if (atoi(argv[1]) == 6)
+			ft_strcmp("a", NULL);
 		return (0);
 	}
 	ft_putchar('A');

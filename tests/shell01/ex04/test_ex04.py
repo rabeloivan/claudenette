@@ -1,34 +1,18 @@
 import re
 import subprocess
 
-from utils.ui import (
-    print_exercise_result,
-    print_test_fail,
-    print_test_pass,
-)
+from tests.case_kit import expected_check_factory
+from utils.ui import print_exercise_result
 
 from ...shell_utils import run_sh
 
 MAC_RE = re.compile(r"^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}$")
 
 
-def run_shell01_ex04(student_file):
-    i = 0
-    passed = 0
-
-    def check(condition, description, expected=None, actual=None, show_value=None):
-        nonlocal i, passed
-        i += 1
-        if condition:
-            if show_value is not None:
-                print_test_pass(i, f"{description} {show_value} as expected")
-            else:
-                print_test_pass(i, f"{description} as expected")
-            passed += 1
-        else:
-            print_test_fail(
-                i, f"{description} not as expected", expected=expected, actual=actual
-            )
+def run_shell01_ex04(student_file: str) -> bool:
+    """Grade ex04, MAC.sh."""
+    counter = [0, 0]
+    check = expected_check_factory(counter)
 
     # The real machine's own MAC addresses as ground truth (same
     # real-tool-as-oracle approach as C10's hexdump) - not a fixture, since
@@ -67,8 +51,11 @@ def run_shell01_ex04(student_file):
     )
     check(
         all(MAC_RE.match(line) for line in actual_lines),
-        "every line is a well-formed MAC address (xx:xx:xx:xx:xx:xx), nothing extra",
+        "every line is a well-formed MAC address (xx:xx:xx:xx:xx:xx), nothing"
+        " extra",
     )
+
+    passed, i = counter
 
     print_exercise_result(student_file, passed, i)
     return passed == i

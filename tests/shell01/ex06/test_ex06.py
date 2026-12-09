@@ -3,26 +3,17 @@ import shutil
 import subprocess
 import tempfile
 
-from utils.ui import print_exercise_result, print_test_fail, print_test_pass
+from tests.case_kit import expected_check_factory
+from utils.ui import print_exercise_result
 
 from ...shell_utils import run_sh
 
 
-def run_shell01_ex06(student_file):
+def run_shell01_ex06(student_file: str) -> bool:
+    """Grade ex06, skip.sh."""
     abs_file = os.path.abspath(student_file)
-    i = 0
-    passed = 0
-
-    def check(condition, description, expected=None, actual=None):
-        nonlocal i, passed
-        i += 1
-        if condition:
-            print_test_pass(i, f"{description} as expected")
-            passed += 1
-        else:
-            print_test_fail(
-                i, f"{description} not as expected", expected=expected, actual=actual
-            )
+    counter = [0, 0]
+    check = expected_check_factory(counter)
 
     scratch = tempfile.mkdtemp(prefix="claudenette_shell01_ex06_")
     try:
@@ -31,7 +22,11 @@ def run_shell01_ex06(student_file):
                 f.write("x\n")
 
         real_ls = subprocess.run(
-            ["ls", "-l"], cwd=scratch, capture_output=True, text=True, timeout=5
+            ["ls", "-l"],
+            cwd=scratch,
+            capture_output=True,
+            text=True,
+            timeout=5,
         ).stdout.splitlines()
         # "Every second line, starting from the first" - 1st, 3rd, 5th...,
         # i.e. even 0-indexed positions.
@@ -47,6 +42,8 @@ def run_shell01_ex06(student_file):
         )
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
+
+    passed, i = counter
 
     print_exercise_result(student_file, passed, i)
     return passed == i

@@ -1,5 +1,7 @@
 import os
 
+from utils.spec import TestMap
+
 from .ex00.test_ex00 import run_C12_ex00
 from .ex01.test_ex01 import run_C12_ex01
 from .ex02.test_ex02 import run_C12_ex02
@@ -22,7 +24,8 @@ from .ex17.test_ex17 import run_C12_ex17
 _DIR = os.path.dirname(os.path.abspath(__file__))
 
 
-def get_mapping():
+def get_mapping() -> TestMap:
+    """Return the C12 mapping, one entry per exercise."""
     # Every harness here #includes "ft_list.h" and compiles with
     # -I <student_dir> (verified directly, not assumed) - meaning every
     # exercise except ex08 can only resolve that header from the student's
@@ -35,11 +38,26 @@ def get_mapping():
     HEADER = {"allowed_files": ["ft_list.h"]}
     return {
         "ex00/ft_create_elem.c": ("ex00", run_C12_ex00, ["malloc"], HEADER),
-        "ex01/ft_list_push_front.c": ("ex01", run_C12_ex01, ["ft_create_elem"], HEADER),
+        "ex01/ft_list_push_front.c": (
+            "ex01",
+            run_C12_ex01,
+            ["ft_create_elem"],
+            HEADER,
+        ),
         "ex02/ft_list_size.c": ("ex02", run_C12_ex02, [], HEADER),
         "ex03/ft_list_last.c": ("ex03", run_C12_ex03, [], HEADER),
-        "ex04/ft_list_push_back.c": ("ex04", run_C12_ex04, ["ft_create_elem"], HEADER),
-        "ex05/ft_list_push_strs.c": ("ex05", run_C12_ex05, ["ft_create_elem"], HEADER),
+        "ex04/ft_list_push_back.c": (
+            "ex04",
+            run_C12_ex04,
+            ["ft_create_elem"],
+            HEADER,
+        ),
+        "ex05/ft_list_push_strs.c": (
+            "ex05",
+            run_C12_ex05,
+            ["ft_create_elem"],
+            HEADER,
+        ),
         "ex06/ft_list_clear.c": ("ex06", run_C12_ex06, ["free"], HEADER),
         "ex07/ft_list_at.c": ("ex07", run_C12_ex07, [], HEADER),
         "ex08/ft_list_reverse.c": (
@@ -55,6 +73,11 @@ def get_mapping():
         "ex13/ft_list_merge.c": ("ex13", run_C12_ex13, [], HEADER),
         "ex14/ft_list_sort.c": ("ex14", run_C12_ex14, [], HEADER),
         "ex15/ft_list_reverse_fun.c": ("ex15", run_C12_ex15, [], HEADER),
-        "ex16/ft_sorted_list_insert.c": ("ex16", run_C12_ex16, ["ft_create_elem"], HEADER),
+        "ex16/ft_sorted_list_insert.c": (
+            "ex16",
+            run_C12_ex16,
+            ["ft_create_elem"],
+            HEADER,
+        ),
         "ex17/ft_sorted_list_merge.c": ("ex17", run_C12_ex17, [], HEADER),
     }

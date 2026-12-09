@@ -10,7 +10,8 @@ from utils.ui import (
 )
 
 
-def generate_comb2_output():
+def generate_comb2_output() -> str:
+    """Return the expected output of ft_print_comb2."""
     results = []
     for i in range(0, 99):
         for j in range(i + 1, 100):
@@ -18,7 +19,8 @@ def generate_comb2_output():
     return ", ".join(results)
 
 
-def run_C00_ex06(student_file):
+def run_C00_ex06(student_file: str) -> bool:
+    """Grade ex06, ft_print_comb2.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex06_harness.c")
     exe_path = "./print_comb2"

@@ -8,6 +8,15 @@ PROBE = Path(__file__).with_name('probe.py')
 DEPS = Path(__file__).resolve().parents[2] / '.deps'
 
 
-def run_entry(index, label):
-    return run_tree_entry(index, label, ENTRIES[index][2], structure_errors, run_tree_tool,
-                          mypy_verdict, PROBE, probe_args=(DEPS,))
+def run_entry(index: int, label: str) -> bool:
+    """Grade an entry's file tree: prechecks, then the probe."""
+    return run_tree_entry(
+        index,
+        label,
+        ENTRIES[index][2],
+        structure_errors,
+        run_tree_tool,
+        mypy_verdict,
+        PROBE,
+        probe_args=(DEPS,),
+    )

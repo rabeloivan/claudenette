@@ -1,3 +1,5 @@
+from typing import Any
+
 from ..harness_runner import run_harness_cases
 
 FUNCTION = "ft_memset"
@@ -5,18 +7,21 @@ FUNCTION = "ft_memset"
 AA = "aa"
 
 
-def _dump(byte_values):
+def _dump(byte_values: Any) -> Any:
+    """Return bytes as a lowercase hexadecimal string."""
     return "".join(f"{b:02x}" for b in byte_values)
 
 
-def _case(prefix, fill_byte, start, length):
+def _case(prefix: str, fill_byte: Any, start: int, length: Any) -> Any:
+    """Return the expected buffer and return value after a memset."""
     buf = [0xAA] * 16
     for i in range(start, start + length):
         buf[i] = fill_byte
     return _dump(buf) + "|R1"
 
 
-def run_libft_ft_memset(student_file):
+def run_libft_ft_memset(student_file: str) -> bool:
+    """Grade ft_memset through its harness cases."""
     cases = [
         (["0"], None, _case(AA, 0x5A, 2, 10),
          "fills exactly len bytes from b, leaving the rest untouched"),

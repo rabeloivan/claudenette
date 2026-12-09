@@ -12,7 +12,8 @@ from utils.ui import (
 )
 
 
-def is_valid_base(base):
+def is_valid_base(base: str) -> bool:
+    """Whether a base is valid: two characters or more, distinct, no sign."""
     if len(base) < 2:
         return False
     if len(set(base)) != len(base):
@@ -22,7 +23,8 @@ def is_valid_base(base):
     return True
 
 
-def expected_putnbr_base(nbr, base):
+def expected_putnbr_base(nbr: int, base: str) -> str:
+    """Return what ft_putnbr_base prints, nothing for an invalid base."""
     if not is_valid_base(base):
         return ""
     base_len = len(base)
@@ -39,7 +41,8 @@ def expected_putnbr_base(nbr, base):
     return ("-" if neg else "") + digits
 
 
-def run_C04_ex04(student_file):
+def run_C04_ex04(student_file: str) -> bool:
+    """Grade ex04, ft_putnbr_base.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex04_harness.c")
     exe_path = "./putnbr_base"
@@ -76,7 +79,9 @@ def run_C04_ex04(student_file):
         desc = f"ft_putnbr_base(nbr={nbr}, base={display_str(base)})"
 
         if actual == expected:
-            print_test_pass(i, f"{desc}: output {display_str(actual)} as expected")
+            print_test_pass(
+                i, f"{desc}: output {display_str(actual)} as expected"
+            )
             passed_count += 1
         else:
             print_test_fail(

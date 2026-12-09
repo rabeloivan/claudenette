@@ -1,4 +1,5 @@
 import time
+from typing import Optional
 
 from utils.runner import run_test_case
 
@@ -8,7 +9,15 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
-def run_sh(file_path, interpreter="sh", cwd=None, env=None, args=None, timeout=5):
+def run_sh(
+    file_path: str,
+    interpreter: str = "sh",
+    cwd: Optional[str] = None,
+    env: Optional[dict[str, str]] = None,
+    args: Optional[list[str]] = None,
+    timeout: float = 5,
+) -> tuple[str, str, int]:
+    """Run a shell exercise through an explicit interpreter."""
     # Every shell00/01 exercise turns in a single command line or short
     # script - not necessarily +x or shebang'd, since several are described
     # as "write a command line", not "write a script". Invoked via an
@@ -17,11 +26,15 @@ def run_sh(file_path, interpreter="sh", cwd=None, env=None, args=None, timeout=5
     # examples do exactly this for git_commit.sh/git_ignore.sh ("bash
     # git_commit.sh"), so this isn't a guessed convention.
     return run_test_case(
-        interpreter, args=[file_path] + (args or []), cwd=cwd, env=env, timeout=timeout
+        interpreter,
+        args=[file_path] + (args or []),
+        cwd=cwd,
+        env=env,
+        timeout=timeout,
     )
 
 
-def ls_date(mtime, now=None):
+def ls_date(mtime: float, now: Optional[float] = None) -> str:
     """The date column `ls -l` prints for mtime, in local time.
 
     ls prints HH:MM for a timestamp from the last six months, and the year
@@ -35,7 +48,7 @@ def ls_date(mtime, now=None):
     return f"{MONTHS[t.tm_mon - 1]} {t.tm_mday:2d} {tail}"
 
 
-def ls_date_matches(mtime, wanted):
+def ls_date_matches(mtime: float, wanted: str) -> tuple[bool, str]:
     """Whether ls -l shows mtime as the subject's date, e.g. "Jun  1 23:42".
 
     The subjects give dates as ls -l prints them and add: "A year will be

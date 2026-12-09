@@ -12,7 +12,8 @@ from utils.ui import (
 )
 
 
-def expected_is_uppercase(s):
+def expected_is_uppercase(s: str) -> int:
+    """Return 1 when s holds only uppercase letters (or is empty), else 0."""
     if len(s) == 0:
         return 1
     for c in s:
@@ -21,7 +22,8 @@ def expected_is_uppercase(s):
     return 1
 
 
-def run_C02_ex05(student_file):
+def run_C02_ex05(student_file: str) -> bool:
+    """Grade ex05, ft_str_is_uppercase.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex05_harness.c")
     exe_path = "./str_is_uppercase"
@@ -69,7 +71,9 @@ def run_C02_ex05(student_file):
                 actual=actual,
             )
 
-    print_exercise_result("ex05/ft_str_is_uppercase.c", passed_count, total_count)
+    print_exercise_result(
+        "ex05/ft_str_is_uppercase.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

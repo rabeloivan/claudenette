@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def is_prime(nb):
+def is_prime(nb: int) -> bool:
+    """Whether nb is prime."""
     if nb < 2:
         return False
     i = 2
@@ -22,7 +23,8 @@ def is_prime(nb):
     return True
 
 
-def expected_find_next_prime(nb):
+def expected_find_next_prime(nb: int) -> int:
+    """Return the smallest prime greater than or equal to nb."""
     if nb < 2:
         return 2
     n = nb
@@ -31,7 +33,8 @@ def expected_find_next_prime(nb):
     return n
 
 
-def run_C05_ex07(student_file):
+def run_C05_ex07(student_file: str) -> bool:
+    """Grade ex07, ft_find_next_prime.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex07_harness.c")
     exe_path = "./find_next_prime"
@@ -72,7 +75,9 @@ def run_C05_ex07(student_file):
                 actual=actual_val,
             )
 
-    print_exercise_result("ex07/ft_find_next_prime.c", passed_count, total_count)
+    print_exercise_result(
+        "ex07/ft_find_next_prime.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

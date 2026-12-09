@@ -60,7 +60,8 @@ int	main(int argc, char **argv)
 	found = ft_list_find(list, (void *)(long)ref, &h_cmp_int_asc);
 	if (found != expected)
 	{
-		h_put_str("BAD POINTER: expected the first matching original node (or NULL)");
+		h_put_str(
+			"BAD POINTER: expected the first matching original node (or NULL)");
 		return (0);
 	}
 	if (found == NULL)

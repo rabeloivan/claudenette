@@ -10,7 +10,8 @@ from utils.ui import (
 )
 
 
-def run_C08_ex02(student_file):
+def run_C08_ex02(student_file: str) -> bool:
+    """Grade ex02, ft_abs.h."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex02_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -50,7 +51,9 @@ def run_C08_ex02(student_file):
             actual_val = None
 
         if actual_val == expected:
-            print_test_pass(i, f"{desc}: evaluated to {actual_val} as expected")
+            print_test_pass(
+                i, f"{desc}: evaluated to {actual_val} as expected"
+            )
             passed_count += 1
         else:
             print_test_fail(

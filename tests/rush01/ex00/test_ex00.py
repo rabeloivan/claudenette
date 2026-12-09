@@ -56,12 +56,78 @@ UNSOLVABLE_CASE = [1, 3, 2, 1, 1, 2, 2, 2, 4, 3, 2, 1, 1, 2, 2, 2]
 # requires "the first solution you encounter").
 BONUS_CASES = [
     (5, [5, 4, 3, 2, 1, 1, 2, 2, 2, 2, 5, 4, 3, 2, 1, 1, 2, 2, 2, 2]),
-    (7, [7, 6, 5, 4, 3, 2, 1, 1, 2, 2, 2, 2, 2, 2, 7, 6, 5, 4, 3, 2, 1, 1, 2, 2, 2, 2, 2, 2]),
+    (
+        7,
+        [
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+        ],
+    ),
     (
         9,
         [
-            9, 8, 7, 6, 5, 4, 3, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
-            9, 8, 7, 6, 5, 4, 3, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
         ],
     ),
 ]
@@ -69,7 +135,10 @@ BONUS_CASES = [
 # (description, argv list) - each must produce exactly "Error\n".
 ERROR_CASES = [
     ("no arguments", []),
-    ("two separate argv words instead of one", ["4 3 2 1 1 2 2 2", "4 3 2 1 1 2 2 2"]),
+    (
+        "two separate argv words instead of one",
+        ["4 3 2 1 1 2 2 2", "4 3 2 1 1 2 2 2"],
+    ),
     ("15 numbers instead of 16", "4 3 2 1 1 2 2 2 4 3 2 1 1 2 2"),
     ("17 numbers instead of 16", "4 3 2 1 1 2 2 2 4 3 2 1 1 2 2 2 1"),
     ("digit 0 (out of 1-4 range)", "0 3 2 1 1 2 2 2 4 3 2 1 1 2 2 2"),
@@ -78,7 +147,8 @@ ERROR_CASES = [
 ]
 
 
-def run_C_rush01(student_dir):
+def run_C_rush01(student_dir: str) -> bool:
+    """Grade ex00: the skyscraper solver on valid and invalid clues."""
     # student_dir is "ex00" itself (the directory), not a file inside it -
     # "Files to turn in: All the necessary files (*.c)" gives no fixed
     # filename to key the mapping off. main.py's automatic norminette
@@ -95,7 +165,9 @@ def run_C_rush01(student_dir):
 
     fn_ok = True
     for f in c_files:
-        fn_ok = check_allowed_functions(f, ["write", "malloc", "free"]) and fn_ok
+        fn_ok = (
+            check_allowed_functions(f, ["write", "malloc", "free"]) and fn_ok
+        )
 
     exe_path = "./rush01"
     # Matches the subject's own exact compile invocation:
@@ -123,7 +195,10 @@ def run_C_rush01(student_dir):
             passed_count += 1
         else:
             print_test_fail(
-                i, f"{desc}: not a valid solution", expected="a grid satisfying every clue", actual=actual
+                i,
+                f"{desc}: not a valid solution",
+                expected="a grid satisfying every clue",
+                actual=actual,
             )
 
     i += 1
@@ -133,7 +208,12 @@ def run_C_rush01(student_dir):
         print_test_pass(i, f"{desc}: reports Error as expected")
         passed_count += 1
     else:
-        print_test_fail(i, f"{desc}: output not as expected", expected="Error\n", actual=actual)
+        print_test_fail(
+            i,
+            f"{desc}: output not as expected",
+            expected="Error\n",
+            actual=actual,
+        )
 
     for label, args in ERROR_CASES:
         i += 1
@@ -144,7 +224,12 @@ def run_C_rush01(student_dir):
             print_test_pass(i, f"{desc}: reports Error as expected")
             passed_count += 1
         else:
-            print_test_fail(i, f"{desc}: output not as expected", expected="Error\n", actual=actual)
+            print_test_fail(
+                i,
+                f"{desc}: output not as expected",
+                expected="Error\n",
+                actual=actual,
+            )
 
     print_exercise_result("ex00/*.c", passed_count, total_count)
 
@@ -154,11 +239,13 @@ def run_C_rush01(student_dir):
     return passed_count == total_count and fn_ok
 
 
-def run_C_rush01_bonus(student_dir):
+def run_C_rush01_bonus(student_dir: str) -> bool:
     """Bonus entry: other map sizes, +25 after a complete mandatory part."""
     c_files = sorted(glob.glob(os.path.join(student_dir, "*.c")))
     exe_path = "./rush01"
-    if not c_files or not compile_source(c_files, exe_path, flags=["-Wall", "-Wextra", "-Werror"]):
+    if not c_files or not compile_source(
+        c_files, exe_path, flags=["-Wall", "-Wextra", "-Werror"]
+    ):
         print_exercise_result("ex00/*.c [bonus: other map sizes]", 0, 1)
         return False
     print_command_execution(f'{exe_path} "<4N clues, N from 5 to 9>"')
@@ -170,7 +257,9 @@ def run_C_rush01_bonus(student_dir):
     j = 0
     for n, clues in BONUS_CASES:
         j += 1
-        actual, err, code = run_test_case(exe_path, args=[wire(clues)], timeout=10)
+        actual, err, code = run_test_case(
+            exe_path, args=[wire(clues)], timeout=10
+        )
         desc = f"[BONUS {n}x{n}] rush01({wire(clues)})"
         grid = parse_grid(actual)
         if grid is not None and is_valid_solution(grid, clues, n=n):
@@ -183,8 +272,9 @@ def run_C_rush01_bonus(student_dir):
                 expected=f"a {n}x{n} grid satisfying every clue",
                 actual=actual,
             )
-    print_exercise_result("ex00/*.c [bonus: other map sizes]", bonus_passed, bonus_total)
+    print_exercise_result(
+        "ex00/*.c [bonus: other map sizes]", bonus_passed, bonus_total
+    )
     if os.path.exists(exe_path):
         os.remove(exe_path)
     return bonus_passed == bonus_total
-

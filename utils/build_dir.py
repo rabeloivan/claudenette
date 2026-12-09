@@ -11,16 +11,22 @@ import atexit
 import os
 import shutil
 import tempfile
+from typing import Optional
 
 _DIRECTORY: list[str] = []
 
 
-def _bare(path):
-    return not os.path.isabs(path) and os.path.dirname(os.path.normpath(path)) == ''
+def _bare(path: str) -> bool:
+    """Whether a path is a bare file name, with no directory part."""
+    return (
+        not os.path.isabs(path)
+        and os.path.dirname(os.path.normpath(path)) == ''
+    )
 
 
-def build_path(path):
-    """The path compile_source writes for an output name: bare names go to the run's directory."""
+def build_path(path: str) -> str:
+    """The path compile_source writes for an output name: bare names go to the
+    run's directory."""
     if not _bare(path):
         return path
     if not _DIRECTORY:
@@ -30,8 +36,9 @@ def build_path(path):
     return os.path.join(_DIRECTORY[0], os.path.basename(path))
 
 
-def built_path(path):
-    """The file to execute for a test's path: the built harness when one exists."""
+def built_path(path: str) -> str:
+    """The file to execute for a test's path: the built harness when one
+    exists."""
     if _bare(path) and _DIRECTORY:
         candidate = os.path.join(_DIRECTORY[0], os.path.basename(path))
         if os.path.exists(candidate):
@@ -39,8 +46,8 @@ def built_path(path):
     return path
 
 
-def build_directory():
-    """The run's private build directory, for a test that must run its harness from
-    there by its relative name (C06 ex00 prints argv[0]: an emulator such as Rosetta
-    replaces argv[0] with the path given to execve)."""
+def build_directory() -> Optional[str]:
+    """The run's private build directory, for a test that must run its harness
+    from there by its relative name (C06 ex00 prints argv[0]: an emulator such
+    as Rosetta replaces argv[0] with the path given to execve)."""
     return _DIRECTORY[0] if _DIRECTORY else None

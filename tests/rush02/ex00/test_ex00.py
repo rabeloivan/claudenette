@@ -2,6 +2,7 @@ import glob
 import os
 import shutil
 import tempfile
+from typing import Any
 
 from utils.functions import check_allowed_functions
 from utils.norminette import check_norminette
@@ -14,18 +15,18 @@ from utils.ui import (
     print_test_pass,
 )
 
-# "Error\n"/"Dict Error\n" are fixed sentinels a check's own description
-# already names ("reports Error"/"reports Dict Error") - showing the
-# literal string back would just repeat the description, not add data.
-_BOILERPLATE_VALUES = ("Error\n", "Dict Error\n")
-
 from ...make_utils import check_makefile_rules, run_make, scratch_exercise
 from ..numbers import (
     default_dictionary,
     dictionary_to_file_content,
-    number_to_words,
+    expected_line,
     placeholder_dictionary,
 )
+
+# "Error\n"/"Dict Error\n" are fixed sentinels a check's own description
+# already names ("reports Error"/"reports Dict Error") - showing the
+# literal string back would just repeat the description, not add data.
+_BOILERPLATE_VALUES = ("Error\n", "Dict Error\n")
 
 BINARY = "rush-02"
 ALLOWED_FNS = ["write", "malloc", "free", "open", "read", "close"]
@@ -51,18 +52,23 @@ ERROR_CASES = [
 ]
 
 
-def _write_dict(path, dictionary):
+def _write_dict(path: str, dictionary: dict[int, str]) -> None:
+    """Write a dictionary file."""
     with open(path, "w") as f:
         f.write(dictionary_to_file_content(dictionary))
 
 
-def run_rush02_ex00(student_file):
+def run_rush02_ex00(student_file: str) -> bool:
+    """Grade ex00: the rush-02 program its Makefile builds."""
     # Build in a copy of the exercise, as Libft and ft_printf do.
     with scratch_exercise(student_file) as copied:
         return _run_rush02_ex00(copied)
 
 
-def _run_rush02_ex00(student_file):
+def _run_rush02_ex00(student_file: str) -> bool:
+    """Grade ex00 from the student's directory: build, numbers,
+    dictionaries.
+    """
     # student_file is "ex00/Makefile" - "Files to turn in: Makefile and all
     # the necessary files" gives no fixed name for the .c/.h sources, only
     # the Makefile and the resulting binary name (rush-02) are pinned down
@@ -76,7 +82,9 @@ def _run_rush02_ex00(student_file):
     # command is shown once with all its files (as bsq and C10 do), and no
     # failing file hides the ones after it.
     norm_ok = all([check_norminette(path) for path in c_files])
-    fns_ok = all([check_allowed_functions(path, ALLOWED_FNS) for path in c_files])
+    fns_ok = all(
+        [check_allowed_functions(path, ALLOWED_FNS) for path in c_files]
+    )
     checks_ok = bool(c_files) and norm_ok and fns_ok
 
     print_command_execution("make fclean && make")
@@ -86,7 +94,10 @@ def _run_rush02_ex00(student_file):
     binary_path = os.path.abspath(os.path.join(student_dir, BINARY))
     if not os.path.exists(binary_path):
         stderr = build_result.stderr
-        print_test_fail(1, f"`make` did not produce {BINARY} (stderr: {display_str(stderr)})")
+        print_test_fail(
+            1,
+            f"`make` did not produce {BINARY} (stderr: {display_str(stderr)})",
+        )
         print_exercise_result("ex00/Makefile", 0, 1)
         return False
 
@@ -95,18 +106,26 @@ def _run_rush02_ex00(student_file):
     passed_count = 0
     total_count = 0
 
-    def check(condition, description, expected=None, actual=None):
+    def check(condition: bool, description: str, expected: Any = None,
+              actual: Any = None) -> None:
+        """Count and print one case."""
         nonlocal passed_count, total_count
         total_count += 1
         if condition:
             if expected is not None and expected not in _BOILERPLATE_VALUES:
-                print_test_pass(total_count, f"{description} {display_str(expected)} as expected")
+                print_test_pass(
+                    total_count,
+                    f"{description} {display_str(expected)} as expected",
+                )
             else:
                 print_test_pass(total_count, f"{description} as expected")
             passed_count += 1
         else:
             print_test_fail(
-                total_count, f"{description} not as expected", expected=expected, actual=actual
+                total_count,
+                f"{description} not as expected",
+                expected=expected,
+                actual=actual,
             )
 
     fixture_dir = tempfile.mkdtemp(prefix="claudenette_rush02_")
@@ -122,7 +141,9 @@ def _run_rush02_ex00(student_file):
 
         missing_million_dict = dict(base_dict)
         del missing_million_dict[1000000]
-        missing_million_path = os.path.join(fixture_dir, "missing_million.dict")
+        missing_million_path = os.path.join(
+            fixture_dir, "missing_million.dict"
+        )
         _write_dict(missing_million_path, missing_million_dict)
 
         malformed_path = os.path.join(fixture_dir, "malformed.dict")
@@ -164,9 +185,16 @@ def _run_rush02_ex00(student_file):
         # first argument is the new reference dictionary"). The 1-argument
         # form is covered further down, from a numbers.dict written here.
         for n in NUMBER_CASES:
-            expected = number_to_words(n, base_dict) + "\n"
-            actual, err, code = run_test_case(binary_path, args=[default_dict_path, str(n)])
-            check(actual == expected, f"rush-02 <dict> {n}: output", expected=expected, actual=actual)
+            expected = expected_line(n, base_dict)
+            actual, err, code = run_test_case(
+                binary_path, args=[default_dict_path, str(n)]
+            )
+            check(
+                actual == expected,
+                f"rush-02 <dict> {n}: output",
+                expected=expected,
+                actual=actual,
+            )
 
         for label, num_str in ERROR_CASES:
             # Always the full 2-argument form, even for the empty-string
@@ -176,23 +204,41 @@ def _run_rush02_ex00(student_file):
             # as if it were the number, an unrelated invalid string that
             # happens to also produce "Error"), not the actual empty-string
             # case this is supposed to cover.
-            actual, err, code = run_test_case(binary_path, args=[default_dict_path, num_str])
-            check(actual == "Error\n", f"rush-02 with {label}: reports Error", expected="Error\n", actual=actual)
+            actual, err, code = run_test_case(
+                binary_path, args=[default_dict_path, num_str]
+            )
+            check(
+                actual == "Error\n",
+                f"rush-02 with {label}: reports Error",
+                expected="Error\n",
+                actual=actual,
+            )
 
         actual, err, code = run_test_case(binary_path, args=[])
-        check(actual == "Error\n", "rush-02 with no arguments: reports Error", expected="Error\n", actual=actual)
+        check(
+            actual == "Error\n",
+            "rush-02 with no arguments: reports Error",
+            expected="Error\n",
+            actual=actual,
+        )
 
         # --- dictionary override (subject's own "20 -> hey everybody !") ---
-        actual, err, code = run_test_case(binary_path, args=[override_dict_path, "20"])
+        actual, err, code = run_test_case(
+            binary_path, args=[override_dict_path, "20"]
+        )
         check(
             actual == "hey everybody !\n",
-            "rush-02 <dict with 20 overridden> 20: uses the dictionary's value",
+            "rush-02 <dict with 20 overridden> 20: uses the dictionary's"
+            " value",
             expected="hey everybody !\n",
             actual=actual,
         )
 
-        # --- dictionary whitespace trimming (subject's exact worked example) ---
-        actual, err, code = run_test_case(binary_path, args=[whitespace_dict_path, "20"])
+        # --- dictionary whitespace trimming (subject's exact worked example)
+        # ---
+        actual, err, code = run_test_case(
+            binary_path, args=[whitespace_dict_path, "20"]
+        )
         check(
             actual == "hey everybody !\n",
             "rush-02 <dict value padded with extra spaces> 20: value trimmed",
@@ -201,7 +247,9 @@ def _run_rush02_ex00(student_file):
         )
 
         # --- Dict Error: malformed dictionary line ---
-        actual, err, code = run_test_case(binary_path, args=[malformed_path, "1"])
+        actual, err, code = run_test_case(
+            binary_path, args=[malformed_path, "1"]
+        )
         check(
             actual == "Dict Error\n",
             "rush-02 <malformed dict> 1: reports Dict Error",
@@ -215,10 +263,13 @@ def _run_rush02_ex00(student_file):
         # reference: printing words incrementally as each group is
         # composed, only discovering the missing "million" key partway
         # through, left "two" already on stdout ahead of "Dict Error".
-        actual, err, code = run_test_case(binary_path, args=[missing_million_path, "2500000"])
+        actual, err, code = run_test_case(
+            binary_path, args=[missing_million_path, "2500000"]
+        )
         check(
             actual == "Dict Error\n",
-            "rush-02 <dict missing 'million'> 2500000 (needs it): reports Dict Error",
+            "rush-02 <dict missing 'million'> 2500000 (needs it): reports Dict"
+            " Error",
             expected="Dict Error\n",
             actual=actual,
         )
@@ -226,18 +277,23 @@ def _run_rush02_ex00(student_file):
         # that never needs that particular key - confirms the check is
         # "can this specific conversion be done", not "is the dictionary
         # smaller than the reference one".
-        expected = number_to_words(42, missing_million_dict) + "\n"
-        actual, err, code = run_test_case(binary_path, args=[missing_million_path, "42"])
+        expected = expected_line(42, missing_million_dict)
+        actual, err, code = run_test_case(
+            binary_path, args=[missing_million_path, "42"]
+        )
         check(
             actual == expected,
-            "rush-02 <dict missing 'million'> 42 (does not need it): still converts",
+            "rush-02 <dict missing 'million'> 42 (does not need it): still"
+            " converts",
             expected=expected,
             actual=actual,
         )
 
         # --- dictionary parsing robustness: order and blank lines ---
-        expected = number_to_words(142, base_dict) + "\n"
-        actual, err, code = run_test_case(binary_path, args=[shuffled_path, "142"])
+        expected = expected_line(142, base_dict)
+        actual, err, code = run_test_case(
+            binary_path, args=[shuffled_path, "142"]
+        )
         check(
             actual == expected,
             "rush-02 <reordered dict with blank lines> 142: still converts",
@@ -263,7 +319,7 @@ def _run_rush02_ex00(student_file):
         os.mkdir(run_dir)
         _write_dict(os.path.join(run_dir, "numbers.dict"), override_dict)
         for n in (20, 42):
-            expected = number_to_words(n, override_dict) + "\n"
+            expected = expected_line(n, override_dict)
             actual, err, code = run_test_case(
                 binary_path, args=[str(n)], cwd=run_dir, timeout=5
             )
@@ -298,13 +354,14 @@ def _run_rush02_ex00(student_file):
     return passed_count == total_count and checks_ok
 
 
-def run_rush02_bonus(student_file):
+def run_rush02_bonus(student_file: str) -> bool:
     """Bonus entry, graded only after a complete mandatory part (+25)."""
     with scratch_exercise(student_file) as copied:
         return _run_rush02_bonus(copied)
 
 
-def _run_rush02_bonus(student_file):
+def _run_rush02_bonus(student_file: str) -> bool:
+    """Grade the bonus."""
     student_dir = os.path.dirname(student_file)
     run_make(student_dir, "fclean")
     run_make(student_dir)
@@ -339,19 +396,31 @@ def _run_rush02_bonus(student_file):
         bonus_total = 0
         bj = 0
 
-        def bonus_check(condition, description, expected=None, actual=None):
+        def bonus_check(condition: bool, description: str,
+                        expected: Any = None, actual: Any = None) -> None:
+            """Count and print one bonus case."""
             nonlocal bonus_passed, bonus_total, bj
             bonus_total += 1
             bj += 1
             if condition:
-                if expected is not None and expected not in _BOILERPLATE_VALUES:
-                    print_test_pass(bj, f"[BONUS] {description} {display_str(expected)} as expected")
+                if (
+                    expected is not None
+                    and expected not in _BOILERPLATE_VALUES
+                ):
+                    print_test_pass(
+                        bj,
+                        f"[BONUS] {description} {display_str(expected)} as"
+                        " expected",
+                    )
                 else:
                     print_test_pass(bj, f"[BONUS] {description} as expected")
                 bonus_passed += 1
             else:
                 print_test_fail(
-                    bj, f"[BONUS] {description} not as expected", expected=expected, actual=actual
+                    bj,
+                    f"[BONUS] {description} not as expected",
+                    expected=expected,
+                    actual=actual,
                 )
 
         # Bonus: "doing the same exercise in a different language, using
@@ -367,8 +436,10 @@ def _run_rush02_bonus(student_file):
         placeholder_path = os.path.join(fixture_dir, "placeholder.dict")
         _write_dict(placeholder_path, placeholder_dict)
         for n in (0, 42, 142, 100000):
-            expected = number_to_words(n, placeholder_dict) + "\n"
-            actual, err, code = run_test_case(binary_path, args=[placeholder_path, str(n)])
+            expected = expected_line(n, placeholder_dict)
+            actual, err, code = run_test_case(
+                binary_path, args=[placeholder_path, str(n)]
+            )
             bonus_check(
                 actual == expected,
                 f"rush-02 <placeholder-language dict> {n}: translated output",
@@ -387,13 +458,16 @@ def _run_rush02_bonus(student_file):
         # all-or-nothing contract the subject never actually states.
         stdin_cases = [42, 0, 100000]
         stdin_input = "".join(f"{n}\n" for n in stdin_cases)
-        stdin_expected = "".join(number_to_words(n, base_dict) + "\n" for n in stdin_cases)
+        stdin_expected = "".join(
+            expected_line(n, base_dict) for n in stdin_cases
+        )
         actual, err, code = run_test_case(
             binary_path, args=[default_dict_path, "-"], input_data=stdin_input
         )
         bonus_check(
             actual == stdin_expected,
-            "rush-02 <dict> - (stdin, all valid lines): converts each in order",
+            "rush-02 <dict> - (stdin, all valid lines): converts each in"
+            " order",
             expected=stdin_expected,
             actual=actual,
         )
@@ -411,7 +485,11 @@ def _run_rush02_bonus(student_file):
             actual=actual,
         )
 
-        print_exercise_result("ex00/Makefile [bonus: translation, stdin]", bonus_passed, bonus_total)
+        print_exercise_result(
+            "ex00/Makefile [bonus: translation, stdin]",
+            bonus_passed,
+            bonus_total,
+        )
         return bonus_total > 0 and bonus_passed == bonus_total
     finally:
         shutil.rmtree(fixture_dir, ignore_errors=True)

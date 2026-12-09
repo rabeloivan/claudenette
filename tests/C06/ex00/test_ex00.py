@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def run_C06_ex00(student_file):
+def run_C06_ex00(student_file: str) -> bool:
+    """Grade ex00, ft_print_program_name.c."""
     exe_path = "./print_program_name"
 
     if not compile_source([student_file], exe_path):
@@ -21,7 +22,9 @@ def run_C06_ex00(student_file):
 
     expected = exe_path + "\n"
     # From the build directory, so argv[0] is exactly this relative name.
-    actual, err, code = run_test_case(exe_path, input_data="", cwd=build_directory())
+    actual, err, code = run_test_case(
+        exe_path, input_data="", cwd=build_directory()
+    )
     desc = f"ft_print_program_name() invoked as {exe_path}"
 
     passed = actual == expected
@@ -29,10 +32,15 @@ def run_C06_ex00(student_file):
         print_test_pass(1, f"{desc}: output as expected")
     else:
         print_test_fail(
-            1, f"{desc}: output not as expected", expected=expected, actual=actual
+            1,
+            f"{desc}: output not as expected",
+            expected=expected,
+            actual=actual,
         )
 
-    print_exercise_result("ex00/ft_print_program_name.c", 1 if passed else 0, 1)
+    print_exercise_result(
+        "ex00/ft_print_program_name.c", 1 if passed else 0, 1
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

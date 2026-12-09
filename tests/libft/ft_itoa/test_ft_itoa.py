@@ -18,7 +18,8 @@ VALUES = [
 ]
 
 
-def run_libft_ft_itoa(student_file):
+def run_libft_ft_itoa(student_file: str) -> bool:
+    """Grade ft_itoa: its harness cases, then its allocation failures."""
     cases = [
         ([str(value)], None, str(value), f"ft_itoa of {description}")
         for value, description in VALUES

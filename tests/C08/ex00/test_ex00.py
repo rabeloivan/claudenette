@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def run_C08_ex00(student_file):
+def run_C08_ex00(student_file: str) -> bool:
+    """Grade ex00, ft.h."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex00_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -34,10 +35,17 @@ def run_C08_ex00(student_file):
 
     passed = actual == expected
     if passed:
-        print_test_pass(1, f"{desc}: wired correctly, output {display_str(actual)} as expected")
+        print_test_pass(
+            1,
+            f"{desc}: wired correctly, output {display_str(actual)} as"
+            " expected",
+        )
     else:
         print_test_fail(
-            1, f"{desc}: output not as expected", expected=expected, actual=actual
+            1,
+            f"{desc}: output not as expected",
+            expected=expected,
+            actual=actual,
         )
 
     print_exercise_result("ex00/ft.h", 1 if passed else 0, 1)

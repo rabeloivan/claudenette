@@ -1,14 +1,15 @@
 /* Subject 19.3: constructors return NULL on allocation failure; allocated
- * partial results must be freed. Each run first measures a successful call,
- * then fails every allocation position without assuming an implementation's
- * allocation count. Callback allocation is outside ft_lstmap's own contract. */
+* partial results must be freed. Each run first measures a successful call,
+* then fails every allocation position without assuming an implementation's
+* allocation count. Callback allocation is outside ft_lstmap's own contract. */
 #include <stdlib.h>
 #include <unistd.h>
 #include "../free_tracker.h"
 #include "refs/libft_ref.h"
 
 #if defined(TEST_FT_STRMAPI)
-static char identity(unsigned int i, char c)
+
+static char	identity(unsigned int i, char c)
 {
 	(void)i;
 	return (c);
@@ -16,9 +17,10 @@ static char identity(unsigned int i, char c)
 #endif
 
 #if defined(TEST_FT_LSTMAP)
-static void *copy_content(void *content)
+
+static void	*copy_content(void *content)
 {
-	int *copy;
+	int	*copy;
 
 	h_alloc_pause(1);
 	copy = malloc(sizeof(int));
@@ -29,7 +31,7 @@ static void *copy_content(void *content)
 }
 #endif
 
-static void *construct(void)
+static void	*construct(void)
 {
 #if defined(TEST_FT_CALLOC)
 	return (ft_calloc(8, 4));
@@ -50,18 +52,20 @@ static void *construct(void)
 #elif defined(TEST_FT_LSTNEW)
 	return (ft_lstnew(NULL));
 #elif defined(TEST_FT_LSTMAP)
-	int values[3] = {1, 2, 3};
-	t_list nodes[3] = {{&values[0], &nodes[1]},
-		{&values[1], &nodes[2]}, {&values[2], NULL}};
+	int		values[3] = {1, 2, 3};
+	t_list	nodes[3] = {
+	{&values[0], &nodes[1]}, {&values[1], &nodes[2]}, {&values[2], NULL}};
+
 	return (ft_lstmap(nodes, copy_content, free));
 #endif
 }
 
-static int release(void *result)
+static int	release(void *result)
 {
 #if defined(TEST_FT_SPLIT)
-	char **parts = result;
-	int i = 0;
+	char	**parts = result;
+	int		i = 0;
+
 	while (parts[i] && i < 16)
 	{
 		if (!h_alloc_owned(parts[i]))
@@ -71,9 +75,9 @@ static int release(void *result)
 	if (i == 16)
 		return (0);
 #elif defined(TEST_FT_LSTMAP)
-	t_list *node = result;
-	t_list *next;
-	int count = 0;
+	t_list	*node = result;
+	t_list	*next;
+	int		count = 0;
 	while (node && count++ < 16)
 	{
 		if (!h_alloc_owned(node) || !h_alloc_owned(node->content))
@@ -89,11 +93,11 @@ static int release(void *result)
 	return (1);
 }
 
-int main(void)
+int	main(void)
 {
-	void *result;
-	long attempts;
-	long fail_at;
+	void	*result;
+	long	attempts;
+	long	fail_at;
 
 	h_alloc_begin(-1);
 	result = construct();

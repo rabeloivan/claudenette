@@ -1,38 +1,24 @@
 import os
 import subprocess
 
-from utils.ui import (
-    display_str,
-    print_exercise_result,
-    print_test_fail,
-    print_test_pass,
-)
+from tests.case_kit import expected_check_factory
+from utils.ui import print_exercise_result
 
 from ...shell_utils import run_sh
 
 # Real macOS accounts guaranteed to exist locally, rather than the
 # subject's own Debian/Ubuntu-flavored example groups (adm, cdrom, sudo,
 # dip, plugdev, lxd, lpadmin, libvirt) which don't exist on this machine.
-TEST_USERS = ["daemon", os.environ.get("USER") or os.environ.get("LOGNAME") or "nobody"]
+TEST_USERS = [
+    "daemon",
+    os.environ.get("USER") or os.environ.get("LOGNAME") or "nobody",
+]
 
 
-def run_shell01_ex01(student_file):
-    i = 0
-    passed = 0
-
-    def check(condition, description, expected=None, actual=None, show_value=None):
-        nonlocal i, passed
-        i += 1
-        if condition:
-            if show_value is not None:
-                print_test_pass(i, f"{description} {display_str(show_value)} as expected")
-            else:
-                print_test_pass(i, f"{description} as expected")
-            passed += 1
-        else:
-            print_test_fail(
-                i, f"{description} not as expected", expected=expected, actual=actual
-            )
+def run_shell01_ex01(student_file: str) -> bool:
+    """Grade ex01, print_groups.sh."""
+    counter = [0, 0]
+    check = expected_check_factory(counter, quote=True)
 
     for user in TEST_USERS:
         expected_groups = subprocess.run(
@@ -55,6 +41,8 @@ def run_shell01_ex01(student_file):
             " " not in actual_stripped,
             f"FT_USER={user}: no spaces in the output",
         )
+
+    passed, i = counter
 
     print_exercise_result(student_file, passed, i)
     return passed == i

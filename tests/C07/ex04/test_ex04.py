@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
@@ -11,14 +12,19 @@ from utils.ui import (
 )
 
 FREE_TRACKER = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ),
     "free_tracker.c",
 )
 
 WHITESPACE = (" ", "\t", "\n", "\v", "\f", "\r")
 
 
-def is_valid_base(base):
+def is_valid_base(base: str) -> bool:
+    """Whether a base is valid: two characters or more, distinct, no sign
+    or space.
+    """
     if len(base) < 2:
         return False
     if len(set(base)) != len(base):
@@ -30,7 +36,8 @@ def is_valid_base(base):
     return True
 
 
-def parse_atoi_base(s, base):
+def parse_atoi_base(s: str, base: str) -> int:
+    """Return the value of s read in base, as ft_atoi_base reads it."""
     i = 0
     n = len(s)
     while i < n and s[i] in WHITESPACE:
@@ -47,7 +54,8 @@ def parse_atoi_base(s, base):
     return -value if neg else value
 
 
-def format_putnbr_base(nbr, base):
+def format_putnbr_base(nbr: int, base: str) -> str:
+    """Return nbr written in base."""
     base_len = len(base)
     neg = nbr < 0
     mag = -nbr if neg else nbr
@@ -62,31 +70,38 @@ def format_putnbr_base(nbr, base):
     return ("-" if neg else "") + digits
 
 
-def expected_convert_base(nbr, base_from, base_to):
+def expected_convert_base(nbr: str, base_from: str,
+                          base_to: str) -> Optional[str]:
+    """Return ft_convert_base's expected result, None for an invalid base."""
     if not is_valid_base(base_from) or not is_valid_base(base_to):
         return None
     value = parse_atoi_base(nbr, base_from)
     return format_putnbr_base(value, base_to)
 
 
-def run_C07_ex04(student_file):
+def run_C07_ex04(student_file: str) -> bool:
+    """Grade ex04, ft_convert_base.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex04_harness.c")
     exe_path = "./convert_base"
 
-    second_file = os.path.join(os.path.dirname(student_file), "ft_convert_base2.c")
+    second_file = os.path.join(
+        os.path.dirname(student_file), "ft_convert_base2.c"
+    )
     if not os.path.exists(second_file):
         print()
         print_test_fail(
             1,
-            "ft_convert_base2.c not found next to "
-            f"{os.path.basename(student_file)} (this exercise must be turned in as "
-            "two files)",
+            "ft_convert_base2.c not found next to"
+            f" {os.path.basename(student_file)} (this exercise must be turned"
+            " in as two files)",
         )
         print_exercise_result("ex04/ft_convert_base.c", 0, 1)
         return False
 
-    if not compile_source([student_file, second_file, harness_path, FREE_TRACKER], exe_path):
+    if not compile_source(
+        [student_file, second_file, harness_path, FREE_TRACKER], exe_path
+    ):
         return False
 
     print_command_execution(exe_path)
@@ -122,8 +137,9 @@ def run_C07_ex04(student_file):
         input_str = f"{len(nbr)}\n{len(base_from)}\n{nbr}{base_from}{base_to}"
         actual, err, code = run_test_case(exe_path, input_data=input_str)
         desc = (
-            f"ft_convert_base(nbr={display_str(nbr)}, base_from={display_str(base_from)}, "
-            f"base_to={display_str(base_to)})"
+            f"ft_convert_base(nbr={display_str(nbr)},"
+            f" base_from={display_str(base_from)},"
+            f" base_to={display_str(base_to)})"
         )
 
         if expected is None:
@@ -132,12 +148,17 @@ def run_C07_ex04(student_file):
                 passed_count += 1
             else:
                 print_test_fail(
-                    i, f"{desc}: did not return NULL", expected="NULL", actual=actual
+                    i,
+                    f"{desc}: did not return NULL",
+                    expected="NULL",
+                    actual=actual,
                 )
             continue
 
         if actual.startswith("A") and actual[1:] == expected:
-            print_test_pass(i, f"{desc}: returned {display_str(expected)} as expected")
+            print_test_pass(
+                i, f"{desc}: returned {display_str(expected)} as expected"
+            )
             passed_count += 1
         else:
             got = actual[1:] if actual.startswith("A") else "NULL"

@@ -10,7 +10,9 @@ from utils.ui import (
 )
 
 FREE_TRACKER = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ),
     "free_tracker.c",
 )
 
@@ -19,7 +21,8 @@ FT_CREATE_ELEM_REF = os.path.join(C12_DIR, "ft_create_elem_ref.c")
 HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")
 
 
-def run_C12_ex05(student_file):
+def run_C12_ex05(student_file: str) -> bool:
+    """Grade ex05, ft_list_push_strs.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex05_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -27,7 +30,13 @@ def run_C12_ex05(student_file):
 
     flags = ["-Wall", "-Wextra", "-Werror", "-I", student_dir]
     if not compile_source(
-        [student_file, harness_path, FT_CREATE_ELEM_REF, HARNESS_UTILS, FREE_TRACKER],
+        [
+            student_file,
+            harness_path,
+            FT_CREATE_ELEM_REF,
+            HARNESS_UTILS,
+            FREE_TRACKER,
+        ],
         exe_path,
         flags=flags,
     ):
@@ -55,12 +64,23 @@ def run_C12_ex05(student_file):
         actual_tab = actual.split("\x01") if actual else []
 
         if actual_tab == expected:
-            print_test_pass(i, f"{desc}: resulting list {actual_tab} as expected (first string at the tail)")
+            print_test_pass(
+                i,
+                f"{desc}: resulting list {actual_tab} as expected (first"
+                " string at the tail)",
+            )
             passed_count += 1
         else:
-            print_test_fail(i, f"{desc}: resulting list not as expected", expected=expected, actual=actual_tab)
+            print_test_fail(
+                i,
+                f"{desc}: resulting list not as expected",
+                expected=expected,
+                actual=actual_tab,
+            )
 
-    print_exercise_result("ex05/ft_list_push_strs.c", passed_count, total_count)
+    print_exercise_result(
+        "ex05/ft_list_push_strs.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

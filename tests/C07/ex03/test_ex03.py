@@ -11,17 +11,22 @@ from utils.ui import (
 )
 
 FREE_TRACKER = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ),
     "free_tracker.c",
 )
 
 
-def run_C07_ex03(student_file):
+def run_C07_ex03(student_file: str) -> bool:
+    """Grade ex03, ft_strjoin.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex03_harness.c")
     exe_path = "./strjoin"
 
-    if not compile_source([student_file, harness_path, FREE_TRACKER], exe_path):
+    if not compile_source(
+        [student_file, harness_path, FREE_TRACKER], exe_path
+    ):
         return False
 
     print_command_execution(exe_path)
@@ -48,7 +53,9 @@ def run_C07_ex03(student_file):
         if actual.startswith("A"):
             content = actual[1:]
             if content == expected:
-                print_test_pass(i, f"{desc}: returned {display_str(content)} as expected")
+                print_test_pass(
+                    i, f"{desc}: returned {display_str(content)} as expected"
+                )
                 passed_count += 1
             else:
                 print_test_fail(

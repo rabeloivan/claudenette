@@ -10,17 +10,22 @@ from utils.ui import (
 )
 
 FREE_TRACKER = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ),
     "free_tracker.c",
 )
 
 
-def run_C07_ex01(student_file):
+def run_C07_ex01(student_file: str) -> bool:
+    """Grade ex01, ft_range.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex01_harness.c")
     exe_path = "./range"
 
-    if not compile_source([student_file, harness_path, FREE_TRACKER], exe_path):
+    if not compile_source(
+        [student_file, harness_path, FREE_TRACKER], exe_path
+    ):
         return False
 
     print_command_execution(exe_path)
@@ -50,7 +55,10 @@ def run_C07_ex01(student_file):
                 passed_count += 1
             else:
                 print_test_fail(
-                    i, f"{desc}: did not return NULL", expected="NULL", actual=actual
+                    i,
+                    f"{desc}: did not return NULL",
+                    expected="NULL",
+                    actual=actual,
                 )
             continue
 
@@ -67,7 +75,9 @@ def run_C07_ex01(student_file):
             actual_vals = None
 
         if actual_vals == expected:
-            print_test_pass(i, f"{desc}: returned array {actual_vals} as expected")
+            print_test_pass(
+                i, f"{desc}: returned array {actual_vals} as expected"
+            )
             passed_count += 1
         else:
             print_test_fail(

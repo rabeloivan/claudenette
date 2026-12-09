@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
@@ -10,7 +11,8 @@ from utils.ui import (
 )
 
 
-def run_C11_ex00(student_file):
+def run_C11_ex00(student_file: str) -> bool:
+    """Grade ex00, ft_foreach.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex00_harness.c")
     exe_path = "./foreach"
@@ -38,7 +40,7 @@ def run_C11_ex00(student_file):
         actual, err, code = run_test_case(exe_path, input_data=input_str)
         desc = f"ft_foreach(tab={tab}, length={len(tab)}, f=record)"
 
-        actual_vals = None
+        actual_vals: Optional[list[int]] = None
         if actual == "" and not expected:
             actual_vals = []
         else:

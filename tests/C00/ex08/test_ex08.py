@@ -12,16 +12,28 @@ from utils.ui import (
 )
 
 
-DIGIT_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+DIGIT_WORDS = [
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+]
 
 
-def generate_combn_output(n):
+def generate_combn_output(n: int) -> str:
+    """Return the expected output of ft_print_combn(n)."""
     combos = combinations(range(10), n)
     formatted_list = ["".join(map(str, c)) for c in combos]
     return ", ".join(formatted_list)
 
 
-def run_C00_ex08(student_file):
+def run_C00_ex08(student_file: str) -> bool:
+    """Grade ex08, ft_print_combn.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex08_harness.c")
     exe_path = "./print_combn"
@@ -57,7 +69,10 @@ def run_C00_ex08(student_file):
             passed_count += 1
         else:
             print_test_fail(
-                i, f"{desc}: output not as expected", expected=expected, actual=actual
+                i,
+                f"{desc}: output not as expected",
+                expected=expected,
+                actual=actual,
             )
 
     print_exercise_result("ex08/ft_print_combn.c", passed_count, total_count)

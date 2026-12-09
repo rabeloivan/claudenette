@@ -1,6 +1,11 @@
+import locale
 import os
+import selectors
+import signal
 import subprocess
 import resource
+import time
+from typing import IO, Any, Optional, Sequence, Union, cast
 
 from utils.build_dir import built_path
 
@@ -12,14 +17,18 @@ RUNTIME_ISSUES = []
 
 
 class TestUnavailable(RuntimeError):
-    """A required test cannot establish a verdict in the current environment."""
+    """A required test cannot establish a verdict in the current
+    environment."""
 
 
 class TestInconclusive(TestUnavailable):
-    """A check ran, but its finding has no established verdict: never a failure.
+    """A check ran, but its finding has no established verdict: never a
+    failure.
 
-    The entry becomes UNKNOWN and the message is printed after the status, so the
-    student sees why. Raised after every other case of the entry has passed."""
+    The entry becomes UNKNOWN and the message is printed after the status, so
+    the student sees why. Raised after every other case of the entry has
+    passed."""
+
 
 # Make the allocator hand back DIRTY memory to whatever we run.
 #
@@ -46,8 +55,212 @@ DIRTY_ALLOC_ENV = {
     "MallocScribble": "1",
 }
 
+# What a graded program may write before it is stopped. communicate() kept
+# every byte: a loop missing its i++ pushed the grader past 250 MB, and a
+# program writing 64 KiB blocks forever to 4.9 GB inside its 2 s timeout. No
+# expected output comes near this; a program that reaches it has failed the
+# case whatever it printed.
+OUTPUT_LIMIT = 16 * 1024 * 1024
+OUTPUT_LIMIT_MARKER = f"[output exceeded {OUTPUT_LIMIT // (1024 * 1024)} MiB]"
+# what a pipe reported writable accepts without blocking (POSIX PIPE_BUF)
+_PIPE_CHUNK = 512
 
-def run_test_case(executable_path, input_data=None, timeout=2, args=None, cwd=None, env=None):
+
+class OutputLimitExceeded(subprocess.TimeoutExpired):
+    """The program wrote more than OUTPUT_LIMIT bytes and was stopped.
+
+    A TimeoutExpired, so every caller that already turns a hang into a failed
+    case (rather than a grader CRASH) handles a runaway writer the same way."""
+
+    def __str__(self) -> str:
+        """Describe the command and the output cap it exceeded."""
+        return (
+            f"Command '{self.cmd}' wrote more than"
+            f" {OUTPUT_LIMIT // (1024 * 1024)} MiB of output"
+        )
+
+
+def kill_group(process: subprocess.Popen) -> None:
+    """SIGKILL the program's whole process group, which it leads
+    (start_new_session).
+
+    A program that forks and exits used to leave its child running after the
+    run, holding the output pipe open until the timeout blamed the program for
+    a hang."""
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def _exchange(
+    process: subprocess.Popen,
+    input_bytes: Optional[bytes],
+    timeout: Optional[float],
+    limit: Optional[int],
+) -> tuple[tuple[Optional[bytes], Optional[bytes]], Optional[str]]:
+    """Feed stdin and read stdout/stderr together, as communicate() does, but
+    stop at the deadline or at `limit` bytes. Once the program itself exits,
+    its group is killed, so a descendant holding a pipe open cannot keep the
+    read waiting.
+
+    Returns (stdout, stderr, why) where why is None, 'timeout' or 'limit'."""
+    chunks: dict[IO[bytes], list[bytes]] = {}
+    total = 0
+    deadline = None if timeout is None else time.monotonic() + timeout
+    group_killed = False
+    with selectors.DefaultSelector() as selector:
+        for stream in (process.stdout, process.stderr):
+            if stream is not None:
+                chunks[stream] = []
+                selector.register(stream, selectors.EVENT_READ)
+        if process.stdin is not None:
+            if input_bytes:
+                selector.register(process.stdin, selectors.EVENT_WRITE)
+            else:
+                process.stdin.close()
+        view, offset = memoryview(input_bytes or b""), 0
+        while selector.get_map():
+            if not group_killed and process.poll() is not None:
+                kill_group(process)
+                group_killed = True
+            wait = 0.05
+            if deadline is not None:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return _joined(chunks, process), "timeout"
+                wait = min(wait, remaining)
+            for key, _ in selector.select(wait):
+                stream = cast(IO[bytes], key.fileobj)
+                if stream is process.stdin:
+                    try:
+                        offset += os.write(
+                            stream.fileno(),
+                            view[offset:offset + _PIPE_CHUNK],
+                        )
+                    except BrokenPipeError:
+                        offset = len(view)
+                    if offset >= len(view):
+                        selector.unregister(stream)
+                        stream.close()
+                    continue
+                data = os.read(stream.fileno(), 65536)
+                if not data:
+                    selector.unregister(stream)
+                    stream.close()
+                    continue
+                chunks[stream].append(data)
+                total += len(data)
+                if limit is not None and total > limit:
+                    return _joined(chunks, process), "limit"
+    return _joined(chunks, process), None
+
+
+def _joined(
+    chunks: dict[IO[bytes], list[bytes]], process: subprocess.Popen
+) -> tuple[Optional[bytes], Optional[bytes]]:
+    """Join the captured chunks of a process's stdout and stderr."""
+    out, err = (b"".join(chunks[s]) if s in chunks else None
+                for s in (process.stdout, process.stderr))
+    return out, err
+
+
+def run_capped(
+    args: Sequence[str],
+    *,
+    input: Union[str, bytes, None] = None,
+    timeout: Optional[float] = None,
+    check: bool = False,
+    limit: Optional[int] = OUTPUT_LIMIT,
+    capture_output: bool = False,
+    stdin: Any = None,
+    stdout: Any = None,
+    stderr: Any = None,
+    text: Optional[bool] = None,
+    encoding: Optional[str] = None,
+    errors: Optional[str] = None,
+    **popen_kwargs: Any,
+) -> subprocess.CompletedProcess:
+    """subprocess.run for a command that runs submitted code: the same
+    arguments and CompletedProcess, plus an output cap and the whole process
+    group killed.
+
+    The program leads a new session, so its descendants die with it, on a
+    timeout, at the cap, when it exits, and when the grader itself is
+    interrupted. Raises TimeoutExpired on the timeout and OutputLimitExceeded
+    (a TimeoutExpired) at the cap, after killing the group."""
+    if capture_output:
+        stdout = stderr = subprocess.PIPE
+    if input is not None:
+        stdin = subprocess.PIPE
+    decode = text or encoding is not None or errors is not None
+    popen_kwargs.pop("start_new_session", None)  # always a new session here
+    if decode and isinstance(input, str):
+        input = input.encode(
+            encoding or locale.getpreferredencoding(False), errors or "strict"
+        )
+    process = subprocess.Popen(args, stdin=stdin, stdout=stdout, stderr=stderr,
+                               start_new_session=True, **popen_kwargs)
+    out: Any  # bytes, or str once decoded
+    err: Any
+    try:
+        (out, err), why = _exchange(
+            process, cast(Optional[bytes], input), timeout, limit
+        )
+    except BaseException:
+        kill_group(process)
+        process.kill()
+        process.wait()
+        raise
+    if why is not None:
+        kill_group(process)
+        process.kill()
+    process.wait()
+    for stream in (process.stdin, process.stdout, process.stderr):
+        if stream is not None and not stream.closed:
+            stream.close()
+    if decode:
+        # As text mode decodes: the locale's encoding and universal newlines.
+        # Output cut short by a kill may end inside a character, so it is never
+        # strict.
+        lenient = errors or ("replace" if why else "strict")
+        out, err = (
+            (
+                None
+                if data is None
+                else data.decode(
+                    encoding or locale.getpreferredencoding(False), lenient
+                )
+                .replace("\r\n", "\n")
+                .replace("\r", "\n")
+            )
+            for data in (out, err)
+        )
+    if why == "timeout":
+        raise subprocess.TimeoutExpired(
+            args, cast(float, timeout), output=out, stderr=err
+        )
+    if why == "limit":
+        raise OutputLimitExceeded(
+            args, cast(float, timeout), output=out, stderr=err
+        )
+    result = subprocess.CompletedProcess(args, process.returncode, out, err)
+    if check:
+        result.check_returncode()
+    return result
+
+
+def run_test_case(
+    executable_path: str,
+    input_data: Optional[str] = None,
+    timeout: float = 2,
+    args: Optional[list[str]] = None,
+    cwd: Optional[Union[str, os.PathLike[str]]] = None,
+    env: Optional[dict[str, str]] = None,
+) -> tuple[str, str, int]:
+    """Run a graded executable with dirtied allocator memory and capped
+    output.
+    """
     # A caller passing env= means "exactly this environment", so layer the
     # allocator settings on top of whatever they asked for rather than
     # replacing it; passing nothing keeps the inherited environment.
@@ -59,14 +272,13 @@ def run_test_case(executable_path, input_data=None, timeout=2, args=None, cwd=No
         # The with-block closes the pipes and reaps the child on every way
         # out of it - a timed-out child used to stay a <defunct> zombie, its
         # pipes open, until some later Popen and the garbage collector got
-        # to them. Its exit wait()s rather than communicate()s: a grandchild
-        # the program started could still hold stdout open, and reading to
-        # EOF would block on it.
-        # The file run is the harness built in the run's private directory; argv[0]
-        # stays the name the test gave. Run from that directory (C06 ex00), the
-        # relative name is executed as it is.
-        executable = built_path(executable_path)
-        if cwd is not None and os.path.dirname(executable) == os.path.abspath(cwd):
+        # to them.
+        # The file run is the harness built in the run's private directory;
+        # argv[0] stays the name the test gave. Run from that directory (C06
+        # ex00), the relative name is executed as it is.
+        built = built_path(executable_path)
+        executable: Optional[str] = built
+        if cwd is not None and os.path.dirname(built) == os.path.abspath(cwd):
             executable = None
         with subprocess.Popen(
             [executable_path] + (args or []),
@@ -76,6 +288,10 @@ def run_test_case(executable_path, input_data=None, timeout=2, args=None, cwd=No
             stderr=subprocess.PIPE,
             cwd=cwd,
             env=env,
+            # Its own process group: whatever it forks is killed with it - on
+            # the timeout, at the output cap and as soon as it exits - instead
+            # of holding stdout open (a false TIMEOUT) and outliving the run.
+            start_new_session=True,
         ) as process:
             # Binary mode, decoded manually below - Popen's text=True mode
             # always applies universal-newline translation (e.g. a raw 0x0D
@@ -83,15 +299,33 @@ def run_test_case(executable_path, input_data=None, timeout=2, args=None, cwd=No
             # no way to turn it off, unlike open()'s newline="" - so text mode
             # can't guarantee byte-for-byte round-tripping the way
             # encoding="latin-1" alone implies it does.
-            input_bytes = input_data.encode("latin-1") if input_data is not None else None
+            input_bytes = (
+                input_data.encode("latin-1")
+                if input_data is not None
+                else None
+            )
             try:
-                stdout_data, stderr_data = process.communicate(
-                    input=input_bytes, timeout=timeout
+                (stdout_data, stderr_data), why = _exchange(
+                    process, input_bytes, timeout, OUTPUT_LIMIT
                 )
-            except subprocess.TimeoutExpired:
-                RUNTIME_ISSUES.append(f"Program timed out after {timeout:g}s")
+            except BaseException:
+                kill_group(process)
                 process.kill()
+                raise
+            if why is not None:
+                kill_group(process)
+                process.kill()
+            if why == "timeout":
+                RUNTIME_ISSUES.append(f"Program timed out after {timeout:g}s")
                 return "", "TIMEOUT", -1
+            if why == "limit":
+                # Fails every comparison, and the "got:" line names the cause
+                # instead of printing 16 MiB of it.
+                RUNTIME_ISSUES.append(f"Program output exceeded "
+                                      f"{OUTPUT_LIMIT // (1024 * 1024)} MiB")
+                return OUTPUT_LIMIT_MARKER, "OUTPUT LIMIT", -1
+        # Both streams are pipes, so _exchange returns bytes for each.
+        assert stdout_data is not None and stderr_data is not None
         stdout_text = stdout_data.decode("latin-1")
         # A process killed by a signal must never compare equal to the output
         # it managed to write first. Most tests compare stdout alone, and a
@@ -103,7 +337,9 @@ def run_test_case(executable_path, input_data=None, timeout=2, args=None, cwd=No
         # stdout only: a marker in stderr would satisfy the checks that only
         # ask whether an error was reported at all.
         if process.returncode < 0:
-            RUNTIME_ISSUES.append(f"Program crashed (signal {-process.returncode})")
+            RUNTIME_ISSUES.append(
+                f"Program crashed (signal {-process.returncode})"
+            )
             stdout_text += f"\n[killed by signal {-process.returncode}]"
         return stdout_text, stderr_data.decode("latin-1"), process.returncode
 

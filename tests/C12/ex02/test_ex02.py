@@ -14,7 +14,8 @@ C12_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")
 
 
-def run_C12_ex02(student_file):
+def run_C12_ex02(student_file: str) -> bool:
+    """Grade ex02, ft_list_size.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex02_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -48,7 +49,12 @@ def run_C12_ex02(student_file):
             print_test_pass(i, f"{desc}: returned {actual_val} as expected")
             passed_count += 1
         else:
-            print_test_fail(i, f"{desc}: return value not as expected", expected=expected, actual=actual)
+            print_test_fail(
+                i,
+                f"{desc}: return value not as expected",
+                expected=expected,
+                actual=actual,
+            )
 
     print_exercise_result("ex02/ft_list_size.c", passed_count, total_count)
 

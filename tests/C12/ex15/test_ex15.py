@@ -13,17 +13,19 @@ C12_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")
 
 
-def parse_pairs(s):
+def parse_pairs(s: str) -> list[tuple[str, int]]:
+    """Parse the harness's address:data pairs."""
     if s == "":
         return []
-    pairs = []
+    pairs: list[tuple[str, int]] = []
     for item in s.split(","):
         addr, data = item.split(":")
         pairs.append((addr, int(data)))
     return pairs
 
 
-def run_C12_ex15(student_file):
+def run_C12_ex15(student_file: str) -> bool:
+    """Grade ex15, ft_list_reverse_fun.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex15_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -74,19 +76,30 @@ def run_C12_ex15(student_file):
         expected_data = list(reversed(before_data))
 
         if after_addrs == before_addrs and after_data == expected_data:
-            print_test_pass(i, f"{desc}: values reversed in place, node addresses unchanged")
+            print_test_pass(
+                i,
+                f"{desc}: values reversed in place, node addresses unchanged",
+            )
             passed_count += 1
         elif after_addrs != before_addrs:
             print_test_fail(
                 i,
-                f"{desc}: node addresses/links changed (expected data swapped in place, not relinked)",
+                f"{desc}: node addresses/links changed (expected data swapped"
+                " in place, not relinked)",
                 expected=before_addrs,
                 actual=after_addrs,
             )
         else:
-            print_test_fail(i, f"{desc}: data not reversed", expected=expected_data, actual=after_data)
+            print_test_fail(
+                i,
+                f"{desc}: data not reversed",
+                expected=expected_data,
+                actual=after_data,
+            )
 
-    print_exercise_result("ex15/ft_list_reverse_fun.c", passed_count, total_count)
+    print_exercise_result(
+        "ex15/ft_list_reverse_fun.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

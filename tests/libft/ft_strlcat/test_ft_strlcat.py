@@ -1,9 +1,12 @@
+from typing import Any
+
 from ..harness_runner import run_harness_cases
 
 FUNCTION = "ft_strlcat"
 
 
-def _expected(dst_init, src, dstsize):
+def _expected(dst_init: Any, src: Any, dstsize: Any) -> str:
+    """Return the expected strlcat result and buffer dump."""
     # Model of strlcat(3): append src to dst, writing at most dstsize-1 bytes
     # total and always terminating. The return value is the length it TRIED to
     # create - initial dst length plus src length - except that when dstsize is
@@ -28,7 +31,8 @@ def _expected(dst_init, src, dstsize):
     return f"{ret}|{dump}"
 
 
-def run_libft_ft_strlcat(student_file):
+def run_libft_ft_strlcat(student_file: str) -> bool:
+    """Grade ft_strlcat through its harness cases."""
     cases = [
         (["ab", "cd", "16"], None, _expected("ab", "cd", 16),
          "an append that fits"),

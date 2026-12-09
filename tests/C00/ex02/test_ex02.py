@@ -10,7 +10,8 @@ from utils.ui import (
 )
 
 
-def run_C00_ex02(student_file):
+def run_C00_ex02(student_file: str) -> bool:
+    """Grade ex02, ft_print_reverse_alphabet.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex02_harness.c")
     exe_path = "./print_reverse_alphabet"
@@ -26,7 +27,9 @@ def run_C00_ex02(student_file):
 
     if actual == expected:
         print_test_pass(
-            1, f"ft_print_reverse_alphabet() called twice: output {actual} as expected"
+            1,
+            f"ft_print_reverse_alphabet() called twice: output {actual} as"
+            " expected",
         )
         passed = True
     else:
@@ -37,7 +40,9 @@ def run_C00_ex02(student_file):
             actual=actual,
         )
 
-    print_exercise_result("ex02/ft_print_reverse_alphabet.c", 1 if passed else 0, 1)
+    print_exercise_result(
+        "ex02/ft_print_reverse_alphabet.c", 1 if passed else 0, 1
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

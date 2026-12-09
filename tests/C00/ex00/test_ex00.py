@@ -12,7 +12,8 @@ from utils.ui import (
 )
 
 
-def run_C00_ex00(student_file):
+def run_C00_ex00(student_file: str) -> bool:
+    """Grade ex00, ft_putchar.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex00_harness.c")
     exe_path = "./putchar"
@@ -49,13 +50,18 @@ def run_C00_ex00(student_file):
             # in desc itself (str='...'), so repeating it here would just
             # be noise.
             if len(actual) == 1:
-                print_test_pass(i, f"{desc}: output {display_str(actual)} as expected")
+                print_test_pass(
+                    i, f"{desc}: output {display_str(actual)} as expected"
+                )
             else:
                 print_test_pass(i, f"{desc}: output as expected")
             passed_count += 1
         else:
             print_test_fail(
-                i, f"{desc}: output not as expected", expected=expected, actual=actual
+                i,
+                f"{desc}: output not as expected",
+                expected=expected,
+                actual=actual,
             )
 
     print_exercise_result("ex00/ft_putchar.c", passed_count, total_count)

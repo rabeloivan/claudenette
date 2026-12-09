@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
@@ -14,7 +15,8 @@ FT_CREATE_ELEM_REF = os.path.join(C12_DIR, "ft_create_elem_ref.c")
 HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")
 
 
-def run_C12_ex16(student_file):
+def run_C12_ex16(student_file: str) -> bool:
+    """Grade ex16, ft_sorted_list_insert.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex16_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -56,12 +58,14 @@ def run_C12_ex16(student_file):
 
     for i, (sel, new_value, tab) in enumerate(test_cases, 1):
         expected = sorted(tab + [new_value], reverse=(sel == "D"))
-        input_str = f"{sel}\n{new_value}\n{len(tab)}\n" + ",".join(str(x) for x in tab)
+        input_str = f"{sel}\n{new_value}\n{len(tab)}\n" + ",".join(
+            str(x) for x in tab
+        )
         actual, err, code = run_test_case(exe_path, input_data=input_str)
         cmp_name = "desc" if sel == "D" else "asc"
         desc = f"ft_sorted_list_insert({new_value} into {tab}, cmp={cmp_name})"
 
-        actual_vals = None
+        actual_vals: Optional[list[int]] = None
         if actual == "" and not expected:
             actual_vals = []
         else:
@@ -84,16 +88,24 @@ def run_C12_ex16(student_file):
     total_count += 1
     actual, err, code = run_test_case(exe_path, args=["nullcb"], timeout=2)
     if err == "TIMEOUT":
-        print_test_fail(total_count, "cmp=NULL on a non-empty list: hung (timed out)")
+        print_test_fail(
+            total_count, "cmp=NULL on a non-empty list: hung (timed out)"
+        )
     elif code < 0:
         print_test_fail(
-            total_count, "cmp=NULL on a non-empty list: crashed", actual=f"signal {-code}"
+            total_count,
+            "cmp=NULL on a non-empty list: crashed",
+            actual=f"signal {-code}",
         )
     else:
-        print_test_pass(total_count, "cmp=NULL on a non-empty list: did not crash or hang")
+        print_test_pass(
+            total_count, "cmp=NULL on a non-empty list: did not crash or hang"
+        )
         passed_count += 1
 
-    print_exercise_result("ex16/ft_sorted_list_insert.c", passed_count, total_count)
+    print_exercise_result(
+        "ex16/ft_sorted_list_insert.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

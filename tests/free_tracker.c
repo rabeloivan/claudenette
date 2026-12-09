@@ -34,9 +34,9 @@ static void	h_die(const char *msg)
 */
 #define TRACK_MAX 256
 
-static void	*g_tracked[TRACK_MAX];
-static int	g_freed[TRACK_MAX];
-static int	g_count;
+static void				*g_tracked[TRACK_MAX];
+static int				g_freed[TRACK_MAX];
+static int				g_count;
 
 void	h_track(void *ptr)
 {
@@ -172,7 +172,8 @@ int	h_free_count_of(void *ptr)
 #define POISON 0xAA
 #define ALIGN 16UL
 /*
-** Guard bytes placed before and after every allocation and checked later. Without them
+** Guard bytes placed before and after every allocation and checked later.
+* Without them
 ** a heap overflow that still produces the right output is invisible: the
 ** real allocator rounds sizes up so a few bytes of slack absorb the write,
 ** and a bump arena like this one absorbs it even more quietly. C07 ex03's
@@ -195,7 +196,7 @@ int	h_free_count_of(void *ptr)
 # define BLOCK_MAX (ARENA_SIZE / ALIGN)
 #endif
 
-_Alignas(16) static unsigned char	g_arena[ARENA_SIZE];
+_Alignas(16) static unsigned char g_arena[ARENA_SIZE];
 static unsigned long	g_arena_used;
 static unsigned char	*g_blocks[BLOCK_MAX];
 static unsigned long	g_sizes[BLOCK_MAX];
@@ -307,7 +308,9 @@ void	h_check_redzones(void)
 		while (i < REDZONE)
 		{
 			if ((g_blocks[b] - REDZONE)[i] != GUARD)
-				h_die("\nHEAP UNDERFLOW: wrote before the start of a malloc'd block\n");
+				h_die(
+					"\nHEAP UNDERFLOW: wrote before the start of a malloc'd "
+					"block\n");
 			i++;
 		}
 		end = g_blocks[b] + g_sizes[b];

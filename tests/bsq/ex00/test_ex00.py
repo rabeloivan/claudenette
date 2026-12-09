@@ -1,7 +1,9 @@
 import glob
 import os
 import shutil
+import subprocess
 import tempfile
+from typing import Any, Callable
 
 from utils.functions import check_allowed_functions
 from utils.runner import run_test_case
@@ -19,19 +21,25 @@ from ..bsq_solver import solve_map
 ALLOWED = ["open", "close", "read", "write", "malloc", "free", "exit"]
 
 
-def _grid_map(rows, cols, empty_c, obstacle_c, full_c, is_obstacle):
+def _grid_map(rows: int, cols: int, empty_c: str, obstacle_c: str,
+              full_c: str, is_obstacle: Callable[[int, int], bool]) -> str:
+    """Return a well-formed map whose obstacles a predicate places."""
     # Builds a well-formed map string from a per-cell predicate, for maps too
     # large/regular to spell out as a literal - used by the large-map
     # Feature Test cases below (Test 04 onward).
     header = f"{rows}{empty_c}{obstacle_c}{full_c}\n"
     body = "\n".join(
-        "".join(obstacle_c if is_obstacle(r, c) else empty_c for c in range(cols))
+        "".join(
+            obstacle_c if is_obstacle(r, c) else empty_c for c in range(cols)
+        )
         for r in range(rows)
     )
     return header + body + "\n"
 
 
-def _two_block_map(rows, cols, block_size, block_a, block_b):
+def _two_block_map(rows: int, cols: int, block_size: int,
+                   block_a: tuple[int, int], block_b: tuple[int, int]) -> str:
+    """Return a map whose only empty cells are two equal square blocks."""
     # A grid that's all-obstacle except for two disjoint block_size x
     # block_size empty squares - guarantees exactly two, equally-sized
     # candidate solutions so a passing test genuinely exercises the
@@ -39,7 +47,8 @@ def _two_block_map(rows, cols, block_size, block_a, block_b):
     ar, ac = block_a
     br, bc = block_b
 
-    def is_obstacle(r, c):
+    def is_obstacle(r: int, c: int) -> bool:
+        """Whether a cell lies outside both empty blocks."""
         in_a = ar <= r < ar + block_size and ac <= c < ac + block_size
         in_b = br <= r < br + block_size and bc <= c < bc + block_size
         return not (in_a or in_b)
@@ -66,7 +75,9 @@ VALID_MAPS = {
     "single row": "1.ox\n........\n",
     "single column": "4.ox\n.\n.\n.\n.\n",
     "empty char is a space": "3 ox\n   \n o \n   \n",
-    "full char is a digit (last-3-chars parsing trap)": "3.o5\n...\n.o.\n...\n",
+    "full char is a digit (last-3-chars parsing trap)": (
+        "3.o5\n...\n.o.\n...\n"
+    ),
     "obstacle char is a digit": "3.5x\n...\n.5.\n...\n",
     "empty char is a digit adjacent to the count (front-scan parsing trap)": (
         "25ox\n55\n5o\n"
@@ -82,21 +93,20 @@ VALID_MAPS = {
         ".o........\n"
         "..........\n"
     ),
-
     # --- Ten feature maps, from a 1x1 map with no free cell to 1000x1000
     # (a 1x1 single empty cell is covered above).
     "1x1 map that cannot be filled": "1.ox\no\n",
     "5x5 map": _grid_map(
         5, 5, ".", "o", "x", lambda r, c: (r, c) in {(0, 4), (2, 2), (4, 0)}
     ),
-    "8x8 chessboard (tie-break must pick topmost, then leftmost)": (
-        _grid_map(8, 8, ".", "o", "x", lambda r, c: (r + c) % 2 == 0)
+    "8x8 chessboard (tie-break must pick topmost, then leftmost)": _grid_map(
+        8, 8, ".", "o", "x", lambda r, c: (r + c) % 2 == 0
     ),
     "10x10 map": _grid_map(
         10, 10, ".", "o", "x", lambda r, c: (r * 3 + c * 5) % 11 == 0
     ),
-    "10x10 map with non-default special characters (digits)": (
-        _grid_map(10, 10, "1", "2", "3", lambda r, c: (r * 3 + c * 5) % 11 == 0)
+    "10x10 map with non-default special characters (digits)": _grid_map(
+        10, 10, "1", "2", "3", lambda r, c: (r * 3 + c * 5) % 11 == 0
     ),
     "non-square 150x100 map": _grid_map(
         100, 150, ".", "o", "x", lambda r, c: (r * 7 + c * 13) % 23 == 0
@@ -134,7 +144,12 @@ ERROR_MAPS = {
 }
 
 
-def build_in_scratch(student_dir):
+def build_in_scratch(
+    student_dir: str,
+) -> tuple[str, subprocess.CompletedProcess, str]:
+    """Build the project in a scratch copy; return the binary, make's
+    result and output.
+    """
     scratch = tempfile.mkdtemp(prefix="claudenette_bsq_")
     for name in os.listdir(student_dir):
         src = os.path.join(student_dir, name)
@@ -149,7 +164,8 @@ def build_in_scratch(student_dir):
     return scratch, result, os.path.join(scratch, "bsq")
 
 
-def run_C_bsq(student_dir):
+def run_C_bsq(student_dir: str) -> bool:
+    """Grade bsq: build, map errors and the biggest square of each map."""
     if not os.path.exists(os.path.join(student_dir, "Makefile")):
         print_test_fail(1, "no Makefile found at the project root")
         print_exercise_result("*.c", 0, 1)
@@ -157,33 +173,49 @@ def run_C_bsq(student_dir):
 
     c_files = sorted(glob.glob(os.path.join(student_dir, "*.c")))
     fn_ok = True
-    for f in c_files:
-        fn_ok = check_allowed_functions(f, ALLOWED) and fn_ok
+    for c_file in c_files:
+        fn_ok = check_allowed_functions(c_file, ALLOWED) and fn_ok
 
     scratch, result, exe_path = build_in_scratch(student_dir)
 
     i = 0
     passed_count = 0
 
-    def check(condition, description, expected=None, actual=None, show_value=None):
+    def check(
+        condition: bool,
+        description: str,
+        expected: Any = None,
+        actual: Any = None,
+        show_value: Any = None,
+    ) -> None:
+        """Count and print one bsq case."""
         nonlocal i, passed_count
         i += 1
         if condition:
             if show_value is not None:
-                print_test_pass(i, f"{description} {display_str(show_value)} as expected")
+                print_test_pass(
+                    i, f"{description} {display_str(show_value)} as expected"
+                )
             else:
                 print_test_pass(i, f"{description} as expected")
             passed_count += 1
         else:
             print_test_fail(
-                i, f"{description} not as expected", expected=expected, actual=actual
+                i,
+                f"{description} not as expected",
+                expected=expected,
+                actual=actual,
             )
 
     check(
         result.returncode == 0,
         "`make`: exit status",
         expected="0 (success)",
-        actual="no answer within 30s" if result.stderr == "TIMEOUT" else result.returncode,
+        actual=(
+            "no answer within 30s"
+            if result.stderr == "TIMEOUT"
+            else result.returncode
+        ),
     )
     check(os.path.exists(exe_path), "`make`: bsq binary produced")
 
@@ -250,7 +282,9 @@ def run_C_bsq(student_dir):
         f.write(VALID_MAPS["1x1 single empty cell"])
     with open(map_b, "w") as f:
         f.write(ERROR_MAPS["zero line count"])
-    expected_multi = solve_map(VALID_MAPS["1x1 single empty cell"]) + "\n" + "map error\n"
+    expected_multi = (
+        solve_map(VALID_MAPS["1x1 single empty cell"]) + "\n" + "map error\n"
+    )
     actual, err, code = run_test_case(exe_path, args=[map_a, map_b])
     check(
         actual == expected_multi,

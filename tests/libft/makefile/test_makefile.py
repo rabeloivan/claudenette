@@ -1,5 +1,6 @@
 import os
 import shutil
+from typing import Any, Optional
 
 from utils.ui import (
     CasePresentation,
@@ -22,7 +23,7 @@ from ..build_utils import (
 NAME = "libft.a"
 
 
-def _turned_in(student_dir):
+def _turned_in(student_dir: Any) -> Any:
     """Every ft_*.c file belongs in the normal library build (subject 19.3)."""
     return [
         name[:-2] for name in sorted(os.listdir(student_dir))
@@ -30,7 +31,10 @@ def _turned_in(student_dir):
     ]
 
 
-def run_libft_makefile(student_file):
+def run_libft_makefile(student_file: str) -> bool:
+    """Grade the Makefile: its rules, flags, relinking and the archive it
+    builds.
+    """
     student_dir = os.path.dirname(os.path.abspath(student_file)) or "."
     build_dir = seeded_copy(student_dir)
     lib_path = os.path.join(build_dir, NAME)
@@ -38,17 +42,34 @@ def run_libft_makefile(student_file):
     passed_count = 0
     total_count = 0
 
-    def check(condition, description, detail=None, title=None, result=''):
+    def check(
+        condition: Any,
+        description: str,
+        detail: Any = None,
+        title: Optional[str] = None,
+        result: Any = '',
+    ) -> None:
+        """Count and print one Makefile case."""
         nonlocal passed_count, total_count
         total_count += 1
         if condition:
-            print_test_pass(total_count, description, presentation=CasePresentation(
-                title or description, result))
+            print_test_pass(
+                total_count,
+                description,
+                presentation=CasePresentation(title or description, result),
+            )
             passed_count += 1
         else:
-            print_test_fail(total_count, description, actual=detail,
-                            presentation=CasePresentation(title or description,
-                                expected=description, actual=detail or 'check failed'))
+            print_test_fail(
+                total_count,
+                description,
+                actual=detail,
+                presentation=CasePresentation(
+                    title or description,
+                    expected=description,
+                    actual=detail or 'check failed',
+                ),
+            )
 
     try:
         print_command_execution("make (in a scratch copy of the sources)")
@@ -66,10 +87,19 @@ def run_libft_makefile(student_file):
 
         # 1. bare `make` - the default target must build the library
         output, code = run_make(build_dir)
-        check(code == 0, "bare `make` exits successfully", detail=output.strip()[-300:],
-              title='Default target', result='build succeeded')
-        check(os.path.exists(lib_path), f"bare `make` produces {NAME} at the root",
-              title='Library output', result=NAME + ' created')
+        check(
+            code == 0,
+            "bare `make` exits successfully",
+            detail=output.strip()[-300:],
+            title='Default target',
+            result='build succeeded',
+        )
+        check(
+            os.path.exists(lib_path),
+            f"bare `make` produces {NAME} at the root",
+            title='Library output',
+            result=NAME + ' created',
+        )
         check(
             {"-Wall", "-Wextra", "-Werror"} <= dry_tokens,
             "compile commands use -Wall, -Wextra and -Werror",
@@ -104,12 +134,19 @@ def run_libft_makefile(student_file):
             "the Makefile does not invoke libtool, which the subject forbids",
             title='Archive tool', result='libtool absent',
         )
-        missing = sorted(set(_turned_in(student_dir)) - archive_defines(lib_path))
+        missing = sorted(
+            set(_turned_in(student_dir)) - archive_defines(lib_path)
+        )
         check(
             not missing,
             f"{NAME} defines every mandatory function turned in",
-            detail="missing from the archive: " + ", ".join(missing) if missing else None,
-            title='Archive symbols', result='submitted functions defined',
+            detail=(
+                "missing from the archive: " + ", ".join(missing)
+                if missing
+                else None
+            ),
+            title='Archive symbols',
+            result='submitted functions defined',
         )
 
         # 3. no unnecessary relinking - "your Makefile must not perform
@@ -128,25 +165,63 @@ def run_libft_makefile(student_file):
         # 4. the four rules the subject names, checked by behaviour
         _, code = run_make(build_dir, ["clean"])
         objects = [n for n in os.listdir(build_dir) if n.endswith(".o")]
-        check(code == 0, "`make clean` exits successfully", title='clean', result='command succeeded')
-        check(not objects, "`make clean` removes the .o files", title='clean — object files', result='removed')
+        check(
+            code == 0,
+            "`make clean` exits successfully",
+            title='clean',
+            result='command succeeded',
+        )
+        check(
+            not objects,
+            "`make clean` removes the .o files",
+            title='clean — object files',
+            result='removed',
+        )
         check(os.path.exists(lib_path), f"`make clean` leaves {NAME} in place",
               title='clean — library', result='preserved')
 
         _, code = run_make(build_dir, ["fclean"])
-        check(code == 0, "`make fclean` exits successfully", title='fclean', result='command succeeded')
-        check(not os.path.exists(lib_path), f"`make fclean` also removes {NAME}",
-              title='fclean — library', result='removed')
+        check(
+            code == 0,
+            "`make fclean` exits successfully",
+            title='fclean',
+            result='command succeeded',
+        )
+        check(
+            not os.path.exists(lib_path),
+            f"`make fclean` also removes {NAME}",
+            title='fclean — library',
+            result='removed',
+        )
 
         output, code = run_make(build_dir, ["re"])
-        check(code == 0, "`make re` exits successfully from a clean tree", title='re', result='command succeeded')
-        check(os.path.exists(lib_path), f"`make re` rebuilds {NAME}", title='re — library', result='rebuilt')
+        check(
+            code == 0,
+            "`make re` exits successfully from a clean tree",
+            title='re',
+            result='command succeeded',
+        )
+        check(
+            os.path.exists(lib_path),
+            f"`make re` rebuilds {NAME}",
+            title='re — library',
+            result='rebuilt',
+        )
 
         run_make(build_dir, ["fclean"])
         _, code = run_make(build_dir, ["all"])
-        check(code == 0, "`make all` exits successfully", title='all', result='command succeeded')
-        check(os.path.exists(lib_path), f"explicit `make all` also builds {NAME}",
-              title='all — library', result=NAME + ' created')
+        check(
+            code == 0,
+            "`make all` exits successfully",
+            title='all',
+            result='command succeeded',
+        )
+        check(
+            os.path.exists(lib_path),
+            f"explicit `make all` also builds {NAME}",
+            title='all — library',
+            result=NAME + ' created',
+        )
 
         # "Your Makefile must contain at least the rules $(NAME), all, clean,
         # fclean and re" - $(NAME) is the one rule nothing above invokes.

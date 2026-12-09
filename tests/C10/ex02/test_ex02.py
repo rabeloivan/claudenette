@@ -2,13 +2,13 @@ import os
 import subprocess
 import tempfile
 
+from tests.case_kit import expected_check_factory
 from utils.runner import run_test_case
 from utils.ui import (
     display_str,
     print_command_execution,
     print_exercise_result,
     print_test_fail,
-    print_test_pass,
 )
 
 from ..build_utils import (
@@ -22,23 +22,37 @@ from ...make_utils import scratch_exercise
 BINARY = "ft_tail"
 
 
-def real_tail(args, cwd):
-    result = subprocess.run(["tail"] + args, capture_output=True, cwd=cwd, timeout=10)
+def real_tail(args: list[str], cwd: str) -> str:
+    """Return what the system's tail prints for these arguments."""
+    result = subprocess.run(
+        ["tail"] + args, capture_output=True, cwd=cwd, timeout=10
+    )
     return result.stdout.decode("latin-1")
 
 
-def run_C10_ex02(student_file):
+def run_C10_ex02(student_file: str) -> bool:
+    """Grade ex02, Makefile."""
     # Build in a copy of the exercise, as Libft and ft_printf do.
     with scratch_exercise(student_file) as copied:
         return _run_C10_ex02(copied)
 
 
-def _run_C10_ex02(student_file):
+def _run_C10_ex02(student_file: str) -> bool:
+    """Grade ex02 from the scratch copy of the student's directory."""
     student_dir = os.path.dirname(student_file)
 
     checks_ok = check_all_c_files(
         student_dir,
-        ["close", "open", "read", "write", "malloc", "free", "strerror", "basename"],
+        [
+            "close",
+            "open",
+            "read",
+            "write",
+            "malloc",
+            "free",
+            "strerror",
+            "basename",
+        ],
     )
 
     build_result, binary_path = build_via_makefile(student_dir, BINARY)
@@ -54,22 +68,8 @@ def _run_C10_ex02(student_file):
 
     print_command_execution(binary_path)
 
-    passed_count = 0
-    total_count = 0
-
-    def check(condition, description, expected=None, actual=None, show_value=None):
-        nonlocal passed_count, total_count
-        total_count += 1
-        if condition:
-            if show_value is not None:
-                print_test_pass(total_count, f"{description} {display_str(show_value)} as expected")
-            else:
-                print_test_pass(total_count, f"{description} as expected")
-            passed_count += 1
-        else:
-            print_test_fail(
-                total_count, f"{description} not as expected", expected=expected, actual=actual
-            )
+    counter = [0, 0]
+    check = expected_check_factory(counter, quote=True)
 
     content = ("".join(f"line{i}\n" for i in range(1000))).encode()
 
@@ -93,12 +93,15 @@ def _run_C10_ex02(student_file):
             (len(content) + 500, content),
         ]
 
-        for n, expected in test_cases:
-            actual, err, code = run_test_case(binary_path, input_data="", args=["-c", str(n), path])
+        for n, last_bytes in test_cases:
+            actual, err, code = run_test_case(
+                binary_path, input_data="", args=["-c", str(n), path]
+            )
             check(
-                actual == expected.decode("latin-1"),
-                f"tail -c {n} on a {len(content)}-byte file returns the last {min(n, len(content))} bytes",
-                expected=expected.decode("latin-1"),
+                actual == last_bytes.decode("latin-1"),
+                f"tail -c {n} on a {len(content)}-byte file returns the last"
+                f" {min(n, len(content))} bytes",
+                expected=last_bytes.decode("latin-1"),
                 actual=actual,
                 show_value=actual,
             )
@@ -121,7 +124,9 @@ def _run_C10_ex02(student_file):
 
         args = ["-c", "5", "test.txt", "other.txt"]
         expected = real_tail(args, tmpdir)
-        actual, err, code = run_test_case(exe, input_data="", args=args, cwd=tmpdir)
+        actual, err, code = run_test_case(
+            exe, input_data="", args=args, cwd=tmpdir
+        )
         check(
             actual == expected,
             "tail -c 5 on two files: a `==> name <==` header before each",
@@ -138,7 +143,9 @@ def _run_C10_ex02(student_file):
 
         args = ["-c", "5", "test.txt", "missing.txt", "other.txt"]
         expected = real_tail(args, tmpdir)
-        actual, err, code = run_test_case(exe, input_data="", args=args, cwd=tmpdir)
+        actual, err, code = run_test_case(
+            exe, input_data="", args=args, cwd=tmpdir
+        )
         check(
             actual == expected,
             "a missing file between two others: both others still printed",
@@ -156,8 +163,12 @@ def _run_C10_ex02(student_file):
     # The subject requires a Makefile with all/clean/fclean, but everything
     # above only ever invoked the default target - see check_makefile_rules.
     # Run last: it ends on fclean, which removes the binary the cases needed.
-    for rule_ok, rule_desc, rule_exp, rule_act in check_makefile_rules(student_dir, BINARY):
+    for rule_ok, rule_desc, rule_exp, rule_act in check_makefile_rules(
+        student_dir, BINARY
+    ):
         check(rule_ok, rule_desc, expected=rule_exp, actual=rule_act)
+
+    passed_count, total_count = counter
 
     print_exercise_result("ex02/tail", passed_count, total_count)
 

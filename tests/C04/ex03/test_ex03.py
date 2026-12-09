@@ -14,7 +14,8 @@ from utils.ui import (
 WHITESPACE = (" ", "\t", "\n", "\v", "\f", "\r")
 
 
-def expected_atoi(s):
+def expected_atoi(s: str) -> int:
+    """Return ft_atoi's expected value: spaces, any signs, then digits."""
     i = 0
     n = len(s)
     while i < n and s[i] in WHITESPACE:
@@ -31,7 +32,8 @@ def expected_atoi(s):
     return -value if neg else value
 
 
-def run_C04_ex03(student_file):
+def run_C04_ex03(student_file: str) -> bool:
+    """Grade ex03, ft_atoi.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex03_harness.c")
     exe_path = "./atoi"

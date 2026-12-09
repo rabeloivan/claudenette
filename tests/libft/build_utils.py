@@ -3,13 +3,16 @@ import re
 import shutil
 import subprocess
 import tempfile
+from typing import Any
+from utils.runner import run_capped
 
 SOURCE_SUFFIXES = (".c", ".h")
 
 
-def run_make(cwd, args=None, timeout=60):
+def run_make(cwd: Any, args: Any = None, timeout: Any = 60) -> Any:
+    """Run make in a directory; return its output and exit code."""
     try:
-        result = subprocess.run(
+        result = run_capped(
             ["make"] + (args or []),
             cwd=cwd,
             capture_output=True,
@@ -21,7 +24,7 @@ def run_make(cwd, args=None, timeout=60):
         return "TIMEOUT", -1
 
 
-def seeded_copy(student_dir):
+def seeded_copy(student_dir: Any) -> Any:
     """Copy the student's sources and Makefile into a scratch directory.
 
     Building in place would drop libft.a and a pile of .o files into the graded
@@ -33,11 +36,13 @@ def seeded_copy(student_dir):
     build_dir = tempfile.mkdtemp(prefix="claudenette_libft_make_")
     for name in os.listdir(student_dir):
         if name.endswith(SOURCE_SUFFIXES) or name == "Makefile":
-            shutil.copy(os.path.join(student_dir, name), os.path.join(build_dir, name))
+            shutil.copy(
+                os.path.join(student_dir, name), os.path.join(build_dir, name)
+            )
     return build_dir
 
 
-def archive_is_ar(archive_path):
+def archive_is_ar(archive_path: Any) -> Any:
     """True when the file is a real ar archive whose members can be listed.
 
     The subject is explicit: "You must use the ar command to create your
@@ -52,14 +57,17 @@ def archive_is_ar(archive_path):
         return False
     try:
         result = subprocess.run(
-            ["ar", "t", archive_path], capture_output=True, text=True, timeout=10
+            ["ar", "t", archive_path],
+            capture_output=True,
+            text=True,
+            timeout=10,
         )
     except (subprocess.SubprocessError, OSError):
         return False
     return result.returncode == 0 and bool(result.stdout.strip())
 
 
-def archive_defines(archive_path):
+def archive_defines(archive_path: Any) -> Any:
     """The function names libft.a defines, read from `nm` over the archive.
 
     Every harness compiles the student's ft_*.c directly, so nothing else in
@@ -84,7 +92,8 @@ def archive_defines(archive_path):
     return defined
 
 
-def mentions_libtool(makefile_path):
+def mentions_libtool(makefile_path: Any) -> Any:
+    """Whether the Makefile uses libtool, which the subject forbids."""
     try:
         with open(makefile_path, encoding="utf-8", errors="replace") as handle:
             text = handle.read()
@@ -99,11 +108,12 @@ def mentions_libtool(makefile_path):
     return False
 
 
-def makefile_wildcards(makefile_path):
+def makefile_wildcards(makefile_path: Any) -> Any:
     """Lines of a Makefile that select files by wildcard.
 
-    Sources must be listed by name, never selected by wildcard. Flagged: the $(wildcard ...) function, a $(shell ...) that
-    lists files, and a glob in a variable or rule line (`SRC = *.c`). Recipe
+    Sources must be listed by name, never selected by wildcard. Flagged: the
+    $(wildcard ...) function, a $(shell ...) that lists files, and a glob in a
+    variable or rule line (`SRC = *.c`). Recipe
     lines (tab-indented commands such as `rm -f *.o`) and `%` pattern rules are
     not file selection and stay allowed.
     """
@@ -120,7 +130,9 @@ def makefile_wildcards(makefile_path):
         continued = code.rstrip().endswith("\\") and not recipe
         if not code.strip():
             continue
-        selected = code.split("=", 1)[1] if "=" in code and not recipe else code
+        selected = (
+            code.split("=", 1)[1] if "=" in code and not recipe else code
+        )
         if re.search(r"\$[({]\s*wildcard\b", code) or re.search(
                 r"\$[({]\s*shell\s+[^)}]*\b(?:ls|find)\b", code):
             found.append(f"line {number}: {line.strip()}")

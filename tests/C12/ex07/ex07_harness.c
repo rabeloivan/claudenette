@@ -51,7 +51,8 @@ int	main(void)
 	elem = ft_list_at(list, nbr);
 	if (elem != expected)
 	{
-		h_put_str("BAD POINTER: expected the original node at this index (or NULL)");
+		h_put_str(
+			"BAD POINTER: expected the original node at this index (or NULL)");
 		return (0);
 	}
 	if (elem == NULL)

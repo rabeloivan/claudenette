@@ -10,7 +10,8 @@ from utils.ui import (
 )
 
 
-def run_C00_ex03(student_file):
+def run_C00_ex03(student_file: str) -> bool:
+    """Grade ex03, ft_print_numbers.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex03_harness.c")
     exe_path = "./print_numbers"

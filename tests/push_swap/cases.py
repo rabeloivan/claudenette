@@ -2,17 +2,20 @@
 from dataclasses import dataclass
 import itertools
 import random
+from typing import Sequence
 
 STRATEGIES = ('default', 'simple', 'medium', 'complex', 'adaptive')
 
 
-def shown(values):
+def shown(values: Sequence[object]) -> str:
     """Values as typed on the command line: `2 1`, never a Python tuple."""
     return ' '.join(map(str, values))
 
 
 @dataclass(frozen=True)
 class Case:
+    """One push_swap case: its values, selector and limits."""
+
     description: str
     values: tuple
     strategy: str = 'default'
@@ -23,7 +26,8 @@ class Case:
     every_order: bool = False
     matches_adaptive: bool = False
 
-    def argv(self):
+    def argv(self) -> list[str]:
+        """Return the case's command-line arguments."""
         # The subject's examples write --bench before the selector (p.16).
         prefix = ['--bench'] if self.bench else []
         if self.strategy != 'default':
@@ -32,8 +36,10 @@ class Case:
                              else map(str, self.values))
 
 
-def with_inversions(size, inversions, seed):
-    """Distinct integers with exactly `inversions` inverted pairs (Lehmer code)."""
+def with_inversions(size: int, inversions: int,
+                    seed: int) -> tuple[int, ...]:
+    """Distinct integers with exactly `inversions` inverted pairs (Lehmer
+    code)."""
     remaining, code = inversions, []
     for position in range(size):
         take = min(remaining, size - 1 - position)
@@ -47,7 +53,8 @@ def with_inversions(size, inversions, seed):
     return tuple(ranks[rank] for rank in order)
 
 
-def sorting_cases():
+def sorting_cases() -> list[Case]:
+    """Return the sorting cases, from the trivial to the large ones."""
     result = [Case('no arguments: no output', ())]
     basic = [(0,), (42,), (-2147483648,), (2147483647,), (1, 2, 3),
              (2, 1), (3, 1, 2), (5, 4, 3, 2, 1),
@@ -59,71 +66,167 @@ def sorting_cases():
                        arguments=('+003', '-02', '-0', '+1')))
     # Small stacks have a ceiling: 3 values in at most 5 operations, every
     # order of 5 values in at most 15.
-    result += [Case(f'three-element order {shown(values)}, at most 5 operations', values,
-                    at_most=5)
-               for values in itertools.permutations((1, 2, 3))]
-    result.append(Case('every order of 5 values, at most 15 operations', (1, 2, 3, 4, 5),
-                       at_most=15, every_order=True))
+    result += [
+        Case(
+            f'three-element order {shown(values)}, at most 5 operations',
+            values,
+            at_most=5,
+        )
+        for values in itertools.permutations((1, 2, 3))
+    ]
+    result.append(
+        Case(
+            'every order of 5 values, at most 15 operations',
+            (1, 2, 3, 4, 5),
+            at_most=15,
+            every_order=True,
+        )
+    )
     for values in ((2, 3), (0, 1, 2, 3), tuple(range(10))):
-        result.append(Case(f'already sorted {shown(values)}, no operations', values))
+        result.append(
+            Case(f'already sorted {shown(values)}, no operations', values)
+        )
     # The default selection is the adaptive strategy, operation for operation.
-    for values in ((4, 67, 3, 87, 23),
-                   tuple(random.Random(4242).sample(range(-1000000, 1000000), 100))):
-        result.append(Case(f'no selector prints the --adaptive operations, {len(values)} values',
-                           values, matches_adaptive=True))
+    for values in (
+        (4, 67, 3, 87, 23),
+        tuple(random.Random(4242).sample(range(-1000000, 1000000), 100)),
+    ):
+        result.append(
+            Case(
+                f'no selector prints the --adaptive operations, {len(values)}'
+                ' values',
+                values,
+                matches_adaptive=True,
+            )
+        )
     rng = random.Random(421207)
     for size in (5, 17, 42):
         values = tuple(rng.sample(range(-10000, 10000), size))
         for strategy in STRATEGIES:
-            result.append(Case(f'{strategy}: {size} distinct integers', values, strategy))
+            result.append(
+                Case(f'{strategy}: {size} distinct integers', values, strategy)
+            )
     values = tuple(random.Random(50).sample(range(1, 201), 50))
     for strategy in ('simple', 'medium', 'complex', 'adaptive'):
-        result.append(Case(f'{strategy}: 50 integers from 1 to 200', values, strategy))
+        result.append(
+            Case(f'{strategy}: 50 integers from 1 to 200', values, strategy)
+        )
     # Ten elements give 45 pairs: these sit below/at/above the low boundary.
     # Five elements give 10 pairs: exact 0.2 and 0.5 are representable.
     boundaries = [(1, 2, 3, 4, 5), (2, 1, 3, 4, 5), (2, 3, 1, 4, 5),
                   (2, 3, 4, 1, 5), (3, 2, 4, 1, 5), (3, 4, 2, 1, 5),
                   (4, 3, 2, 1, 5), (5, 4, 3, 2, 1)]
     for values in boundaries:
-        result.append(Case(f'adaptive benchmark: initial stack {shown(values)}', values,
-                           'adaptive', bench=True))
+        result.append(
+            Case(
+                f'adaptive benchmark: initial stack {shown(values)}',
+                values,
+                'adaptive',
+                bench=True,
+            )
+        )
     # 100 values, 4950 pairs: just below and exactly at each threshold. The
     # adaptive strategy must announce the regime of the measured disorder.
     for inversions in (989, 990, 2474, 2475):
         values = with_inversions(100, inversions, inversions)
-        result.append(Case(f'adaptive benchmark: 100 values, disorder '
-                           f'{inversions * 100 / 4950:.2f}%', values, 'adaptive', bench=True))
+        result.append(
+            Case(
+                f'adaptive benchmark: 100 values, disorder '
+                f'{inversions * 100 / 4950:.2f}%',
+                values,
+                'adaptive',
+                bench=True,
+            )
+        )
     # 2/3 of the pairs are inverted: two decimals round to 66.67, never 66.66.
-    result.append(Case('adaptive benchmark: disorder 66.67% (rounded)', (2, 3, 1),
-                       'adaptive', bench=True))
-    # 87 of 300 pairs: exactly 29.00%, which floating-point x100 truncation misses.
-    result.append(Case('adaptive benchmark: 25 values, disorder exactly 29.00%',
-                       with_inversions(25, 87, 87), 'adaptive', bench=True))
+    result.append(
+        Case(
+            'adaptive benchmark: disorder 66.67% (rounded)',
+            (2, 3, 1),
+            'adaptive',
+            bench=True,
+        )
+    )
+    # 87 of 300 pairs: exactly 29.00%, which floating-point x100 truncation
+    # misses.
+    result.append(
+        Case(
+            'adaptive benchmark: 25 values, disorder exactly 29.00%',
+            with_inversions(25, 87, 87),
+            'adaptive',
+            bench=True,
+        )
+    )
     for values in ((5, 4, 3, 2, 1), (1, 2, 3, 4, 5)):
-        result.append(Case(f'simple benchmark: {shown(values)}', values, 'simple', bench=True))
+        result.append(
+            Case(
+                f'simple benchmark: {shown(values)}',
+                values,
+                'simple',
+                bench=True,
+            )
+        )
     for strategy in STRATEGIES:
-        result.append(Case(f'{strategy}: benchmark operation counts', (4, 1, 5, 2, 3),
-                           strategy, bench=True))
+        result.append(
+            Case(
+                f'{strategy}: benchmark operation counts',
+                (4, 1, 5, 2, 3),
+                strategy,
+                bench=True,
+            )
+        )
     for size, limit in ((100, 2000), (500, 12000)):
         for seed in (42, 127, 2026):
-            values = tuple(random.Random(seed).sample(range(-1000000, 1000000), size))
-            result.append(Case(f'adaptive: {size} random integers, seed {seed}, fewer than {limit} operations',
-                               values, 'default', limit=limit))
+            values = tuple(
+                random.Random(seed).sample(range(-1000000, 1000000), size)
+            )
+            result.append(
+                Case(
+                    f'adaptive: {size} random integers, seed {seed}, fewer'
+                    f' than {limit} operations',
+                    values,
+                    'default',
+                    limit=limit,
+                )
+            )
         top = {100: 500, 500: 1000}[size]
-        values = tuple(random.Random(size + top).sample(range(1, top + 1), size))
-        result.append(Case(f'adaptive: {size} integers from 1 to {top}, fewer than {limit} operations',
-                           values, 'default', limit=limit))
-        # Force every strategy at benchmark sizes, without imposing the adaptive
-        # thresholds on the explicitly required quadratic baseline.
+        values = tuple(
+            random.Random(size + top).sample(range(1, top + 1), size)
+        )
+        result.append(
+            Case(
+                f'adaptive: {size} integers from 1 to {top}, fewer than'
+                f' {limit} operations',
+                values,
+                'default',
+                limit=limit,
+            )
+        )
+        # Force every strategy at benchmark sizes, without imposing the
+        # adaptive thresholds on the explicitly required quadratic baseline.
         for strategy in ('simple', 'medium', 'complex', 'adaptive'):
-            values = tuple(random.Random(73).sample(range(-1000000, 1000000), size))
-            result.append(Case(f'{strategy}: sorts {size} integers', values, strategy,
-                               limit=limit if strategy == 'adaptive' else None))
+            values = tuple(
+                random.Random(73).sample(range(-1000000, 1000000), size)
+            )
+            result.append(
+                Case(
+                    f'{strategy}: sorts {size} integers',
+                    values,
+                    strategy,
+                    limit=limit if strategy == 'adaptive' else None,
+                )
+            )
         # "The smallest list possible": an already sorted stack prints nothing,
         # whatever strategy is forced and however large the input is.
         for strategy in STRATEGIES:
-            result.append(Case(f'{strategy}: {size} already sorted integers, no operations',
-                               tuple(range(-size // 2, size - size // 2)), strategy))
+            result.append(
+                Case(
+                    f'{strategy}: {size} already sorted integers, no'
+                    ' operations',
+                    tuple(range(-size // 2, size - size // 2)),
+                    strategy,
+                )
+            )
     return result
 
 
@@ -150,38 +253,68 @@ INVALID = [
 ]
 
 
-def checker_cases():
-    result = [('no arguments', (), '', '', ''),
-              ('already sorted', (1, 2, 3), '', 'OK\n', ''),
-              ('unsorted at EOF', (2, 1), '', 'KO\n', ''),
-              ('single value', (0,), '', 'OK\n', ''),
-              ('subject successful sequence', (3, 2, 1, 0),
-               'rra\npb\nsa\nrra\npa\n', 'OK\n', ''),
-              ('subject incomplete sequence', (3, 2, 1, 0),
-               'sa\nrra\npb\n', 'KO\n', ''),
-              ('stack b must end empty', (1,), 'pb\n', 'KO\n', ''),
-              ('0 1 2 without instructions', (0, 1, 2), '', 'OK\n', ''),
-              ('ten values after sa, pb, rrr', (0, 9, 1, 8, 2, 7, 3, 6, 4, 5),
-               'sa\npb\nrrr\n', 'KO\n', ''),
-              ('five values sorted by pb, ra, pb, ra, sa, ra, pa, pa', (0, 9, 1, 8, 2),
-               'pb\nra\npb\nra\nsa\nra\npa\npa\n', 'OK\n', '')]
-    # Empty/singleton stacks are no-ops; combined instructions must still affect
-    # the nonempty stack. Finish each transition with a known sorting suffix.
+def checker_cases() -> list[tuple[str, tuple[int, ...], str, str, str]]:
+    """Return the checker cases: description, values, operations and
+    outputs.
+    """
+    result = [
+        ('no arguments', (), '', '', ''),
+        ('already sorted', (1, 2, 3), '', 'OK\n', ''),
+        ('unsorted at EOF', (2, 1), '', 'KO\n', ''),
+        ('single value', (0,), '', 'OK\n', ''),
+        (
+            'subject successful sequence',
+            (3, 2, 1, 0),
+            'rra\npb\nsa\nrra\npa\n',
+            'OK\n',
+            '',
+        ),
+        (
+            'subject incomplete sequence',
+            (3, 2, 1, 0),
+            'sa\nrra\npb\n',
+            'KO\n',
+            '',
+        ),
+        ('stack b must end empty', (1,), 'pb\n', 'KO\n', ''),
+        ('0 1 2 without instructions', (0, 1, 2), '', 'OK\n', ''),
+        (
+            'ten values after sa, pb, rrr',
+            (0, 9, 1, 8, 2, 7, 3, 6, 4, 5),
+            'sa\npb\nrrr\n',
+            'KO\n',
+            '',
+        ),
+        (
+            'five values sorted by pb, ra, pb, ra, sa, ra, pa, pa',
+            (0, 9, 1, 8, 2),
+            'pb\nra\npb\nra\nsa\nra\npa\npa\n',
+            'OK\n',
+            '',
+        ),
+    ]
+    # Empty/singleton stacks are no-ops; combined instructions must still
+    # affect the nonempty stack. Finish each transition with a known sorting
+    # suffix.
     for op in ('sa', 'sb', 'ss', 'pa', 'ra', 'rb', 'rr', 'rra', 'rrb', 'rrr'):
-        result.append((f'{op} on a singleton/empty b', (7,), op + '\n', 'OK\n', ''))
+        result.append(
+            (f'{op} on a singleton/empty b', (7,), op + '\n', 'OK\n', '')
+        )
     from .model import apply
     rng = random.Random(421208)
     from .model import OPERATIONS
     for index in range(40):
         values = tuple(rng.sample(range(-30, 31), rng.randint(1, 8)))
-        a, b = list(values), []
+        a: list[int] = list(values)
+        b: list[int] = []
         ops = [rng.choice(OPERATIONS) for _ in range(25)]
         for op in ops:
             apply(a, b, op)
         while b:
             ops.append('pa')
             apply(a, b, 'pa')
-        # Independent selection-sort suffix exercises nontrivial intermediate b.
+        # Independent selection-sort suffix exercises nontrivial intermediate
+        # b.
         while a:
             steps = a.index(min(a))
             for _ in range(steps):
@@ -192,29 +325,61 @@ def checker_cases():
         while b:
             ops.append('pa')
             apply(a, b, 'pa')
-        result.append((f'operation transitions and restoration, seed case {index + 1}',
-                       values, ''.join(op + '\n' for op in ops), 'OK\n', ''))
+        result.append((
+            f'operation transitions and restoration, seed case {index + 1}',
+            values,
+            ''.join(op + '\n' for op in ops),
+            'OK\n',
+            '',
+        ))
         result.append((f'nonempty b after seed case {index + 1}', values,
                        ''.join(op + '\n' for op in ops) + 'pb\n', 'KO\n', ''))
     # A 500-value push_swap stream piped into the checker: thousands of lines.
     for size in (100, 500):
-        values = tuple(random.Random(size).sample(range(-100000, 100000), size))
+        values = tuple(
+            random.Random(size).sample(range(-100000, 100000), size)
+        )
         ops = long_stream(values)
         stream = ''.join(op + '\n' for op in ops)
-        result.append((f'{size} values, {len(ops)} instructions sorting them', values,
-                       stream, 'OK\n', ''))
-        result.append((f'{size} values, the same instructions without the last pa', values,
-                       ''.join(op + '\n' for op in ops[:-1]), 'KO\n', ''))
+        result.append(
+            (
+                f'{size} values, {len(ops)} instructions sorting them',
+                values,
+                stream,
+                'OK\n',
+                '',
+            )
+        )
+        result.append(
+            (
+                f'{size} values, the same instructions without the last pa',
+                values,
+                ''.join(op + '\n' for op in ops[:-1]),
+                'KO\n',
+                '',
+            )
+        )
     for text in ('bad\n', 'sa', '\n', 'sa \n', ' sa\n', 'SA\n', 'sa\r\n',
                  'sa\n\n', 'pa\0\n', 'ra\nunknown\n'):
-        result.append((f'reject malformed operation {text!r}', (2, 1), text, '', 'Error\n'))
+        result.append(
+            (
+                f'reject malformed operation {text!r}',
+                (2, 1),
+                text,
+                '',
+                'Error\n',
+            )
+        )
     return result
 
 
-def long_stream(values):
-    """A correct, deliberately long sequence: shortest-direction selection sort."""
+def long_stream(values: Sequence[int]) -> list[str]:
+    """A correct, deliberately long sequence: shortest-direction selection
+    sort."""
     from .model import apply
-    a, b, ops = list(values), [], []
+    a: list[int] = list(values)
+    b: list[int] = []
+    ops: list[str] = []
     while a:
         index = a.index(min(a))
         op = 'ra' if index <= len(a) // 2 else 'rra'

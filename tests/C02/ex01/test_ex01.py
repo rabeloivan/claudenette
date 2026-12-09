@@ -14,7 +14,8 @@ from utils.ui import (
 DUMP_LEN = 512
 
 
-def expected_dump(src, n):
+def expected_dump(src: str, n: int) -> str:
+    """Return the expected destination buffer after ft_strncpy."""
     copy_len = min(len(src), n)
     copied = src[:copy_len]
     if len(copied) < n:
@@ -22,7 +23,8 @@ def expected_dump(src, n):
     return copied + "\xff" * (DUMP_LEN - len(copied))
 
 
-def run_C02_ex01(student_file):
+def run_C02_ex01(student_file: str) -> bool:
+    """Grade ex01, ft_strncpy.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex01_harness.c")
     exe_path = "./strncpy"
@@ -60,14 +62,19 @@ def run_C02_ex01(student_file):
         content_ok = dump == expected
 
         if ptr_ok and content_ok:
-            print_test_pass(i, f"{desc}: return value and copy/pad as expected")
+            print_test_pass(
+                i, f"{desc}: return value and copy/pad as expected"
+            )
             passed_count += 1
         elif not ptr_ok:
-            print_test_fail(i, f"{desc}: did not return dest (return value mismatch)")
+            print_test_fail(
+                i, f"{desc}: did not return dest (return value mismatch)"
+            )
         else:
             print_test_fail(
                 i,
-                f"{desc}: first {n} bytes of dest not as expected (or wrote outside them)",
+                f"{desc}: first {n} bytes of dest not as expected (or wrote"
+                " outside them)",
                 expected=expected[:n],
                 actual=dump[:n],
             )

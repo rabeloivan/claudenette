@@ -14,13 +14,15 @@ from utils.ui import (
 DUMP_LEN = 512
 
 
-def expected_dump(dest_initial, src, nb):
+def expected_dump(dest_initial: str, src: str, nb: int) -> str:
+    """Return the expected destination buffer after ft_strncat."""
     copy_len = min(len(src), nb)
     result = dest_initial + src[:copy_len] + "\x00"
     return result + "\xff" * (DUMP_LEN - len(result))
 
 
-def run_C03_ex03(student_file):
+def run_C03_ex03(student_file: str) -> bool:
+    """Grade ex03, ft_strncat.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex03_harness.c")
     exe_path = "./strncat"
@@ -48,8 +50,8 @@ def run_C03_ex03(student_file):
         input_str = f"{nb}\n{len(dest_initial)}\n{dest_initial}{src}"
         actual, err, code = run_test_case(exe_path, input_data=input_str)
         desc = (
-            f"ft_strncat(dest={display_str(dest_initial)}, src={display_str(src)}, "
-            f"nb={nb})"
+            f"ft_strncat(dest={display_str(dest_initial)},"
+            f" src={display_str(src)}, nb={nb})"
         )
 
         marker = actual[0] if actual else ""
@@ -58,16 +60,19 @@ def run_C03_ex03(student_file):
 
         if ptr_ok and dump == expected:
             print_test_pass(
-                i, f"{desc}: return value and NUL-terminated append as expected"
+                i,
+                f"{desc}: return value and NUL-terminated append as expected",
             )
             passed_count += 1
         elif not ptr_ok:
-            print_test_fail(i, f"{desc}: did not return dest (return value mismatch)")
+            print_test_fail(
+                i, f"{desc}: did not return dest (return value mismatch)"
+            )
         else:
             print_test_fail(
                 i,
-                f"{desc}: content not as expected (always NUL-terminate right after "
-                "the copied bytes - unlike strncpy, never pad to nb)",
+                f"{desc}: content not as expected (always NUL-terminate right"
+                " after the copied bytes - unlike strncpy, never pad to nb)",
                 expected=expected,
                 actual=dump,
             )

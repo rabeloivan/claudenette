@@ -30,7 +30,8 @@ CASES = [
 ]
 
 
-def run_libft_ft_atoi(student_file):
+def run_libft_ft_atoi(student_file: str) -> bool:
+    """Grade ft_atoi through its harness cases."""
     cases = [
         ([text], None, str(value), f"ft_atoi of {description}")
         for text, value, description in CASES

@@ -10,12 +10,14 @@ from utils.ui import (
 )
 
 
-def has_digit(s):
+def has_digit(s: str) -> bool:
+    """Whether s contains a digit."""
     return any(c.isdigit() for c in s)
 
 
-def run_reloaded_ex26(student_file):
-    """C11 ex03's cases on Piscine Reloaded's 0-terminated array without a length."""
+def run_reloaded_ex26(student_file: str) -> bool:
+    """C11 ex03's cases on Piscine Reloaded's 0-terminated array without a
+    length."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex26_harness.c")
     exe_path = "./count_if"
@@ -34,7 +36,8 @@ def run_reloaded_ex26(student_file):
         ["a", "b1", "c", "d2", "e5"],
     ]
 
-    # The subject counts the elements for which f returns 1, so f returns only 0 or 1.
+    # The subject counts the elements for which f returns 1, so f returns only
+    # 0 or 1.
     passed_count = 0
     total_count = len(test_cases)
 
@@ -53,7 +56,12 @@ def run_reloaded_ex26(student_file):
             print_test_pass(i, f"{desc}: returned {actual_val} as expected")
             passed_count += 1
         else:
-            print_test_fail(i, f"{desc}: return value not as expected", expected=expected, actual=actual)
+            print_test_fail(
+                i,
+                f"{desc}: return value not as expected",
+                expected=expected,
+                actual=actual,
+            )
 
     print_exercise_result("ex26/ft_count_if.c", passed_count, total_count)
 

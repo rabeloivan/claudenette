@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def expected_power(nb, power):
+def expected_power(nb: int, power: int) -> int:
+    """Return nb to the power, 0 for a negative power."""
     if power < 0:
         return 0
     result = 1
@@ -20,7 +21,8 @@ def expected_power(nb, power):
     return result
 
 
-def run_C05_ex02(student_file):
+def run_C05_ex02(student_file: str) -> bool:
+    """Grade ex02, ft_iterative_power.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex02_harness.c")
     exe_path = "./iterative_power"
@@ -70,7 +72,9 @@ def run_C05_ex02(student_file):
                 actual=actual_val,
             )
 
-    print_exercise_result("ex02/ft_iterative_power.c", passed_count, total_count)
+    print_exercise_result(
+        "ex02/ft_iterative_power.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

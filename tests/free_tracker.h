@@ -38,19 +38,19 @@
 */
 
 /* Record a pointer the student is expected to free exactly once. */
-void	h_track(void *ptr);
+void			h_track(void *ptr);
 
 /* Forget every tracked pointer - call between independent test cases. */
-void	h_track_reset(void);
+void			h_track_reset(void);
 
 /* Tracked pointers never passed to free(). */
-int		h_leaked_count(void);
+int				h_leaked_count(void);
 
 /* Tracked pointers passed to free() more than once. */
-int		h_double_freed_count(void);
+int				h_double_freed_count(void);
 
 /* Tracked pointers freed exactly once. */
-int		h_freed_count(void);
+int				h_freed_count(void);
 
 /*
 ** How many times one specific tracked pointer was freed. Needed where the
@@ -59,7 +59,7 @@ int		h_freed_count(void);
 ** ones it keeps, so an aggregate count can't tell a correct implementation
 ** from one that frees the wrong nodes.
 */
-int		h_free_count_of(void *ptr);
+int				h_free_count_of(void *ptr);
 
 /*
 ** Number of bytes malloc() has handed out so far. Only useful as a crude
@@ -73,24 +73,24 @@ unsigned long	h_alloc_total(void);
 ** Pause excludes callback allocations from failure/counting, not ownership:
 ** ft_lstmap must clean callback content when its own node allocation fails.
 */
-void	h_alloc_begin(long fail_at);
-void	h_alloc_stop(void);
-void	h_alloc_pause(int paused);
-long	h_alloc_attempts(void);
+void			h_alloc_begin(long fail_at);
+void			h_alloc_stop(void);
+void			h_alloc_pause(int paused);
+long			h_alloc_attempts(void);
 /* Requests the arena could not hold, counted from h_alloc_begin(). */
-long	h_alloc_refused(void);
+long			h_alloc_refused(void);
 /* Largest size requested during the campaign, refused or not. */
 unsigned long	h_alloc_largest(void);
-int		h_alloc_live(void);
-int		h_alloc_owned(void *ptr);
+int				h_alloc_live(void);
+int				h_alloc_owned(void *ptr);
 /* Live campaign allocation containing ptr; an interior pointer is accepted. */
-void	*h_alloc_base(void *ptr);
+void			*h_alloc_base(void *ptr);
 
 /*
-** Verify no allocation has been written before its start or past its end. Called automatically
-** from malloc() and free(), so most overflows surface without a harness
-** doing anything; call it explicitly at the end of a harness to also cover
-** an overflow that happens after the last allocator interaction.
+** Verify no allocation has been written before its start or past its end.
+** Called automatically from malloc() and free(), so most overflows surface
+** without a harness doing anything; call it explicitly at the end of a harness
+** to also cover an overflow that happens after the last allocator interaction.
 */
 void			h_check_redzones(void);
 

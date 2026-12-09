@@ -12,7 +12,8 @@ from utils.ui import (
 )
 
 
-def run_C04_ex00(student_file):
+def run_C04_ex00(student_file: str) -> bool:
+    """Grade ex00, ft_strlen.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex00_harness.c")
     exe_path = "./strlen"

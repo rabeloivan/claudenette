@@ -2,14 +2,15 @@ import os
 import shutil
 import subprocess
 import tempfile
+from typing import Optional
 
+from tests.case_kit import expected_check_factory
 from utils.runner import run_test_case
 from utils.ui import (
     display_str,
     print_command_execution,
     print_exercise_result,
     print_test_fail,
-    print_test_pass,
 )
 
 from ..build_utils import (
@@ -23,25 +24,37 @@ from ...make_utils import scratch_exercise
 BINARY = "ft_hexdump"
 
 
-def real_hexdump(paths, cwd=None):
+def real_hexdump(paths: list[str], cwd: Optional[str] = None) -> str:
+    """Return what the system's hexdump -C prints for these files."""
     result = subprocess.run(
         ["hexdump", "-C"] + paths, capture_output=True, cwd=cwd, timeout=5
     )
     return result.stdout.decode("latin-1")
 
 
-def run_C10_ex03(student_file):
+def run_C10_ex03(student_file: str) -> bool:
+    """Grade ex03, Makefile."""
     # Build in a copy of the exercise, as Libft and ft_printf do.
     with scratch_exercise(student_file) as copied:
         return _run_C10_ex03(copied)
 
 
-def _run_C10_ex03(student_file):
+def _run_C10_ex03(student_file: str) -> bool:
+    """Grade ex03 from the scratch copy of the student's directory."""
     student_dir = os.path.dirname(student_file)
 
     checks_ok = check_all_c_files(
         student_dir,
-        ["close", "open", "read", "write", "malloc", "free", "strerror", "basename"],
+        [
+            "close",
+            "open",
+            "read",
+            "write",
+            "malloc",
+            "free",
+            "strerror",
+            "basename",
+        ],
     )
 
     build_result, binary_path = build_via_makefile(student_dir, BINARY)
@@ -72,22 +85,8 @@ def _run_C10_ex03(student_file):
 
     print_command_execution(binary_path)
 
-    passed_count = 0
-    total_count = 0
-
-    def check(condition, description, expected=None, actual=None, show_value=None):
-        nonlocal passed_count, total_count
-        total_count += 1
-        if condition:
-            if show_value is not None:
-                print_test_pass(total_count, f"{description} {display_str(show_value)} as expected")
-            else:
-                print_test_pass(total_count, f"{description} as expected")
-            passed_count += 1
-        else:
-            print_test_fail(
-                total_count, f"{description} not as expected", expected=expected, actual=actual
-            )
+    counter = [0, 0]
+    check = expected_check_factory(counter, quote=True)
 
     contents = {
         "empty": b"",
@@ -99,10 +98,15 @@ def _run_C10_ex03(student_file):
         # remembers it already printed one, so only a longer run shows a '*'
         # repeated per row; and a second run shows whether the state is reset
         # when a different row ends the first.
-        "four identical rows (one '*' for the whole run)": b"A" * 16 * 4 + b"BBBBBB",
-        "two separate repeated runs": b"A" * 48 + b"B" * 16 + b"C" * 48 + b"end",
+        "four identical rows (one '*' for the whole run)": b"A" * 16 * 4
+        + b"BBBBBB",
+        "two separate repeated runs": b"A" * 48
+        + b"B" * 16
+        + b"C" * 48
+        + b"end",
         "ends inside a repeated run": b"Z" * 48,
-        "non_printable_bytes": bytes([0, 1, 2, 0x1F, 0x7F, 0x80, 0xFF]) + b"hello",
+        "non_printable_bytes": bytes([0, 1, 2, 0x1F, 0x7F, 0x80, 0xFF])
+        + b"hello",
         "larger_file (~3KB)": (bytes(range(256)) * 12),
     }
 
@@ -113,10 +117,13 @@ def _run_C10_ex03(student_file):
                 f.write(content)
 
             expected = real_hexdump([path])
-            actual, err, code = run_test_case(binary_path, input_data="", args=["-C", path])
+            actual, err, code = run_test_case(
+                binary_path, input_data="", args=["-C", path]
+            )
             check(
                 actual == expected,
-                f"{label} ({len(content)} bytes): output matches real `hexdump -C`",
+                f"{label} ({len(content)} bytes): output matches real"
+                " `hexdump -C`",
                 expected=expected,
                 actual=actual,
                 show_value=actual,
@@ -139,10 +146,13 @@ def _run_C10_ex03(student_file):
 
         args = ["-C", "one.bin", "two.bin"]
         expected = real_hexdump(args[1:], tmpdir)
-        actual, err, code = run_test_case(exe, input_data="", args=args, cwd=tmpdir)
+        actual, err, code = run_test_case(
+            exe, input_data="", args=args, cwd=tmpdir
+        )
         check(
             actual == expected,
-            "two files, a row spanning the boundary: output matches real `hexdump -C`",
+            "two files, a row spanning the boundary: output matches real"
+            " `hexdump -C`",
             expected=expected,
             actual=actual,
             show_value=actual,
@@ -156,10 +166,13 @@ def _run_C10_ex03(student_file):
 
         args = ["-C", "one.bin", "missing.bin", "two.bin"]
         expected = real_hexdump(args[1:], tmpdir)
-        actual, err, code = run_test_case(exe, input_data="", args=args, cwd=tmpdir)
+        actual, err, code = run_test_case(
+            exe, input_data="", args=args, cwd=tmpdir
+        )
         check(
             actual == expected,
-            "a missing file between two others: output matches real `hexdump -C`",
+            "a missing file between two others: output matches real"
+            " `hexdump -C`",
             expected=expected,
             actual=actual,
             show_value=actual,
@@ -167,15 +180,22 @@ def _run_C10_ex03(student_file):
         check(
             "missing.bin: No such file or directory\n" in err and code > 0,
             "a missing file: named on stderr with the reason, non-zero exit",
-            expected="exit > 0, stderr containing 'missing.bin: No such file or directory\n'",
+            expected=(
+                "exit > 0, stderr containing 'missing.bin: No such file or"
+                " directory\n'"
+            ),
             actual=f"exit {code}, stderr '{err}'",
         )
 
     # The subject requires a Makefile with all/clean/fclean, but everything
     # above only ever invoked the default target - see check_makefile_rules.
     # Run last: it ends on fclean, which removes the binary the cases needed.
-    for rule_ok, rule_desc, rule_exp, rule_act in check_makefile_rules(student_dir, BINARY):
+    for rule_ok, rule_desc, rule_exp, rule_act in check_makefile_rules(
+        student_dir, BINARY
+    ):
         check(rule_ok, rule_desc, expected=rule_exp, actual=rule_act)
+
+    passed_count, total_count = counter
 
     print_exercise_result("ex03/hexdump", passed_count, total_count)
 

@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
@@ -13,7 +14,8 @@ C12_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")
 
 
-def run_C12_ex14(student_file):
+def run_C12_ex14(student_file: str) -> bool:
+    """Grade ex14, ft_list_sort.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex14_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -56,7 +58,7 @@ def run_C12_ex14(student_file):
         cmp_name = "desc" if sel == "D" else "asc"
         desc = f"ft_list_sort(list of {tab}, cmp={cmp_name})"
 
-        actual_vals = None
+        actual_vals: Optional[list[int]] = None
         if actual == "" and not expected:
             actual_vals = []
         else:
@@ -79,13 +81,19 @@ def run_C12_ex14(student_file):
     total_count += 1
     actual, err, code = run_test_case(exe_path, args=["nullcb"], timeout=2)
     if err == "TIMEOUT":
-        print_test_fail(total_count, "cmp=NULL on a non-empty list: hung (timed out)")
+        print_test_fail(
+            total_count, "cmp=NULL on a non-empty list: hung (timed out)"
+        )
     elif code < 0:
         print_test_fail(
-            total_count, "cmp=NULL on a non-empty list: crashed", actual=f"signal {-code}"
+            total_count,
+            "cmp=NULL on a non-empty list: crashed",
+            actual=f"signal {-code}",
         )
     else:
-        print_test_pass(total_count, "cmp=NULL on a non-empty list: did not crash or hang")
+        print_test_pass(
+            total_count, "cmp=NULL on a non-empty list: did not crash or hang"
+        )
         passed_count += 1
 
     print_exercise_result("ex14/ft_list_sort.c", passed_count, total_count)

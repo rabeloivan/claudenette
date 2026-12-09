@@ -12,14 +12,17 @@ from utils.ui import (
 
 
 FREE_TRACKER = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ),
     "free_tracker.c",
 )
 
 
-def expected_split(s, charset):
+def expected_split(s: str, charset: str) -> list[str]:
+    """Return the words of s separated by any character of charset."""
     result = []
-    current = []
+    current: list[str] = []
     for c in s:
         if c in charset:
             if current:
@@ -32,7 +35,8 @@ def expected_split(s, charset):
     return result
 
 
-def run_C07_ex05(student_file):
+def run_C07_ex05(student_file: str) -> bool:
+    """Grade ex05, ft_split.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex05_harness.c")
     exe_path = "./split"
@@ -67,7 +71,9 @@ def run_C07_ex05(student_file):
         expected = expected_split(s, charset)
         input_str = f"{len(s)}\n{s}{charset}"
         actual, err, code = run_test_case(exe_path, input_data=input_str)
-        desc = f"ft_split(str={display_str(s)}, charset={display_str(charset)})"
+        desc = (
+            f"ft_split(str={display_str(s)}, charset={display_str(charset)})"
+        )
 
         if not actual.startswith("A"):
             print_test_fail(
@@ -79,7 +85,9 @@ def run_C07_ex05(student_file):
         actual_tokens = content.split("\x01") if content else []
 
         if actual_tokens == expected:
-            print_test_pass(i, f"{desc}: returned array {actual_tokens} as expected")
+            print_test_pass(
+                i, f"{desc}: returned array {actual_tokens} as expected"
+            )
             passed_count += 1
         else:
             print_test_fail(

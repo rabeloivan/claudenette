@@ -1,6 +1,9 @@
 from collections.abc import Callable
 import os
 import re
+from typing import Any
+
+from utils.spec import TestMap
 
 from .ft_atoi.test_ft_atoi import run_libft_ft_atoi
 from .ft_bzero.test_ft_bzero import run_libft_ft_bzero
@@ -100,10 +103,19 @@ _PART1: list[_Entry] = [
     ("ft_isprint", run_libft_ft_isprint, [], {}),
     ("ft_strlen", run_libft_ft_strlen, [], {}),
     ("ft_memset", run_libft_ft_memset, [], {"strict_symbols": ["memset"]}),
-    ("ft_bzero", run_libft_ft_bzero, [], {"strict_symbols": ["bzero", "memset"]}),
+    (
+        "ft_bzero",
+        run_libft_ft_bzero,
+        [],
+        {"strict_symbols": ["bzero", "memset"]},
+    ),
     ("ft_memcpy", run_libft_ft_memcpy, [], {"strict_symbols": ["memcpy"]}),
-    ("ft_memmove", run_libft_ft_memmove, [],
-        {"strict_symbols": ["memmove", "memcpy"]}),
+    (
+        "ft_memmove",
+        run_libft_ft_memmove,
+        [],
+        {"strict_symbols": ["memmove", "memcpy"]},
+    ),
     ("ft_strlcpy", run_libft_ft_strlcpy, [], {}),
     ("ft_strlcat", run_libft_ft_strlcat, [], {}),
     ("ft_toupper", run_libft_ft_toupper, [], {}),
@@ -146,12 +158,13 @@ _PART3: list[_Entry] = [
 ]
 
 README_FIRST_LINE = re.compile(
-    r"^([*_])This project has been created as part of the 42 curriculum by \S.*\1\.?$"
+    r"^([*_])This project has been created as part of the 42 curriculum by"
+    r" \S.*\1\.?$"
 )
 README_SECTIONS = ("Description", "Instructions", "Resources")
 
 
-def get_advisories():
+def get_advisories() -> list[str]:
     """What README.md lacks, per the subject's "Readme Requirements" chapter.
 
     "A README.md file must be provided at the root of your Git repository",
@@ -163,14 +176,18 @@ def get_advisories():
     as cwd.
     """
     if not os.path.isfile("README.md"):
-        return ["README.md is missing; the subject requires one at the repository root."]
+        return [
+            "README.md is missing; the subject requires one at the repository"
+            " root."
+        ]
     with open("README.md", encoding="utf-8", errors="replace") as handle:
         lines = handle.read().splitlines()
     notes = []
     if not lines or not README_FIRST_LINE.match(lines[0].strip()):
         notes.append(
-            "README.md: the very first line must be italic and read "
-            "\"This project has been created as part of the 42 curriculum by <login>\"."
+            "README.md: the very first line must be italic and read \"This"
+            " project has been created as part of the 42 curriculum by"
+            " <login>\"."
         )
     for section in README_SECTIONS:
         heading = re.compile(r"^#{1,6}\s*" + section + r"\b", re.IGNORECASE)
@@ -179,25 +196,39 @@ def get_advisories():
     return notes
 
 
-def _build(entries):
-    mapping = {}
+def _build(entries: Any) -> Any:
+    """Build mapping entries sharing the flat allowlist and turn-in files."""
+    mapping: TestMap = {}
     for name, run_func, allowed_fns, extra in entries:
-        options = {"allowed_files": ALLOWED_FILES, "turn_in_files": TURN_IN_FILES}
+        options = {
+            "allowed_files": ALLOWED_FILES,
+            "turn_in_files": TURN_IN_FILES,
+        }
         options.update(extra)
         mapping[f"{name}.c"] = (name, run_func, allowed_fns, options)
     return mapping
 
 
-def get_mapping():
+def get_mapping() -> TestMap:
+    """Return the Libft mapping: Makefile, libft.h, then Parts 1, 2 and 3."""
     # The header is checked before the functions, followed by Parts 1, 2 and 3.
-    # main.py preserves this insertion order for this module, including filters.
-    mapping = {
+    # main.py preserves this insertion order for this module, including
+    # filters.
+    mapping: TestMap = {
         "Makefile": (
-            "Makefile", run_libft_makefile, [],
-            {"allowed_files": ALLOWED_FILES, "turn_in_files": TURN_IN_FILES, "skip_precheck": True},
+            "Makefile",
+            run_libft_makefile,
+            [],
+            {
+                "allowed_files": ALLOWED_FILES,
+                "turn_in_files": TURN_IN_FILES,
+                "skip_precheck": True,
+            },
         ),
         "libft.h": (
-            "libft.h", run_libft_libft_h, [],
+            "libft.h",
+            run_libft_libft_h,
+            [],
             {"allowed_files": ALLOWED_FILES, "turn_in_files": TURN_IN_FILES},
         ),
     }

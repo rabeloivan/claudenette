@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def expected_is_prime(nb):
+def expected_is_prime(nb: int) -> int:
+    """Return 1 when nb is prime, else 0."""
     if nb < 2:
         return 0
     i = 2
@@ -22,7 +23,8 @@ def expected_is_prime(nb):
     return 1
 
 
-def run_C05_ex06(student_file):
+def run_C05_ex06(student_file: str) -> bool:
+    """Grade ex06, ft_is_prime.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex06_harness.c")
     exe_path = "./is_prime"

@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+from typing import Any
 
 from utils.functions import get_defined_functions
 from utils.ui import (
@@ -42,7 +43,11 @@ PROTOTYPES = [
     ("ft_strncmp", "int", "const char *s1, const char *s2, size_t n"),
     ("ft_memchr", "void *", "const void *s, int c, size_t n"),
     ("ft_memcmp", "int", "const void *s1, const void *s2, size_t n"),
-    ("ft_strnstr", "char *", "const char *haystack, const char *needle, size_t len"),
+    (
+        "ft_strnstr",
+        "char *",
+        "const char *haystack, const char *needle, size_t len",
+    ),
     ("ft_atoi", "int", "const char *str"),
     ("ft_calloc", "void *", "size_t count, size_t size"),
     ("ft_strdup", "char *", "const char *s1"),
@@ -65,38 +70,60 @@ PROTOTYPES = [
     ("ft_lstdelone", "void", "t_list *lst, void (*del)(void *)"),
     ("ft_lstclear", "void", "t_list **lst, void (*del)(void *)"),
     ("ft_lstiter", "void", "t_list *lst, void (*f)(void *)"),
-    ("ft_lstmap", "t_list *", "t_list *lst, void *(*f)(void *), void (*del)(void *)"),
+    (
+        "ft_lstmap",
+        "t_list *",
+        "t_list *lst, void *(*f)(void *), void (*del)(void *)",
+    ),
 ]
 
 CFLAGS = ["-Wall", "-Wextra", "-Werror"]
 
 
-def _prototype(name, ret, params):
+COMPILE_TIMEOUT = 60
+
+
+def _prototype(name: str, ret: Any, params: Any) -> Any:
+    """Return the subject's prototype of a function."""
     sep = "" if ret.endswith("*") else " "
     return f"{ret}{sep}{name}({params});"
 
 
-def _pointer_check(name, ret, params):
+def _pointer_check(name: str, ret: Any, params: Any) -> Any:
+    """Return a typed function pointer that compiles only with the right
+    prototype.
+    """
     # A typed function pointer initialised from the declaration. C requires a
     # diagnostic when the types are incompatible, and -Werror makes it fatal,
     # so this line compiles only if libft.h declares the function with the
     # subject's prototype. Parameter NAMES are allowed in a pointer declarator
     # and ignored, as are top-level qualifiers - so `char const *` versus
-    # `const char *`, or `size_t` versus `unsigned long` on LP64, never trip it.
+    # `const char *`, or `size_t` versus `unsigned long` on LP64, never trip
+    # it.
     return f"{ret} (*g_{name})({params}) = {name};"
 
 
-def _compile(student_dir, build_dir, body, label):
+def _compile(student_dir: Any, build_dir: Any, body: Any, label: str) -> Any:
+    """Compile a body that includes libft.h; return success and the first
+    error.
+    """
     source = os.path.join(build_dir, f"{label}.c")
     with open(source, "w") as handle:
         handle.write('#include "libft.h"\n\n' + body + "\n")
-    result = subprocess.run(
-        ["cc"] + CFLAGS + ["-I", ".", "-c", source,
-                           "-o", os.path.join(build_dir, f"{label}.o")],
-        cwd=student_dir,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            ["cc"] + CFLAGS + ["-I", ".", "-c", source,
+                               "-o", os.path.join(build_dir, f"{label}.o")],
+            cwd=student_dir,
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+            timeout=COMPILE_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        # The header is the student's: a compile that never ends is its
+        # failure.
+        return False, f"cc did not finish within {COMPILE_TIMEOUT}s"
     first_error = ""
     for line in result.stderr.splitlines():
         if "error" in line:
@@ -105,7 +132,7 @@ def _compile(student_dir, build_dir, body, label):
     return result.returncode == 0, first_error
 
 
-def _turned_in(student_dir):
+def _turned_in(student_dir: Any) -> Any:
     """The mandatory functions this submission contains.
 
     Used only to word a missing declaration, not to decide whether it counts:
@@ -121,13 +148,18 @@ def _turned_in(student_dir):
     helper never appears here.
     """
     names = {name for name, _, _ in PROTOTYPES}
-    present = {n for n in names if os.path.isfile(os.path.join(student_dir, f"{n}.c"))}
+    present = {
+        n for n in names if os.path.isfile(os.path.join(student_dir, f"{n}.c"))
+    }
     for path in glob.glob(os.path.join(student_dir, "ft_*.c")):
         present |= get_defined_functions(path) & names
     return present
 
 
-def run_libft_libft_h(student_file):
+def run_libft_libft_h(student_file: str) -> bool:
+    """Grade libft.h: every prototype the subject asks for, declared as
+    specified.
+    """
     student_dir = os.path.dirname(os.path.abspath(student_file)) or "."
     # All 43, always. The subject asks libft.h to declare the library, so a
     # function that isn't declared yet is a real shortfall even while its .c
@@ -152,8 +184,11 @@ def run_libft_libft_h(student_file):
         #    per-function checks below to mean anything.
         ok, error = _compile(student_dir, build_dir, "", "standalone")
         if ok:
-            print_test_pass(1, "libft.h compiles on its own",
-                            presentation=CasePresentation('Standalone compilation'))
+            print_test_pass(
+                1,
+                "libft.h compiles on its own",
+                presentation=CasePresentation('Standalone compilation'),
+            )
             passed += 1
         else:
             print_test_fail(
@@ -161,15 +196,18 @@ def run_libft_libft_h(student_file):
                 "libft.h does not compile on its own, so a test that includes "
                 "only libft.h fails",
                 actual=error or None,
-                presentation=CasePresentation('Standalone compilation',
-                    expected='self-contained libft.h', actual=error or 'compilation failed'),
+                presentation=CasePresentation(
+                    'Standalone compilation',
+                    expected='self-contained libft.h',
+                    actual=error or 'compilation failed',
+                ),
             )
             print_exercise_result("libft.h", 0, total)
             return False
 
         # 2. Every mandatory function is declared, with the subject's
-        #    prototype. One combined compile covers a finished header; only when
-        #    it fails is each function compiled alone - which is what turns a
+        #    prototype. One combined compile covers a finished header; only
+        # when it fails is each function compiled alone - which is what turns a
         #    truncated wall of compiler errors into one precise line each, and
         #    lets the ones already right show as right.
         combined = "\n".join(_pointer_check(*p) for p in required)
@@ -179,8 +217,13 @@ def run_libft_libft_h(student_file):
             expected = _prototype(name, ret, params)
             if all_ok or _compile(student_dir, build_dir,
                                   _pointer_check(name, ret, params), name)[0]:
-                print_test_pass(index, f"{name} declared with the subject's prototype",
-                                presentation=CasePresentation(name + ' prototype', 'matches subject'))
+                print_test_pass(
+                    index,
+                    f"{name} declared with the subject's prototype",
+                    presentation=CasePresentation(
+                        name + ' prototype', 'matches subject'
+                    ),
+                )
                 passed += 1
                 continue
 
@@ -189,30 +232,54 @@ def run_libft_libft_h(student_file):
                 f"unsigned long g_probe = sizeof(&{name});", f"{name}_probe",
             )
             if declared:
-                description = f"{name}: libft.h declares it with a different prototype"
+                description = (
+                    f"{name}: libft.h declares it with a different prototype"
+                )
             elif name not in turned_in:
-                description = f"{name}: not declared in libft.h ({name}.c not turned in yet)"
+                description = (
+                    f"{name}: not declared in libft.h ({name}.c not turned in"
+                    " yet)"
+                )
             elif os.path.isfile(os.path.join(student_dir, f"{name}.c")):
                 description = (
-                    f"{name}: you turned in {name}.c, but libft.h does not declare it"
+                    f"{name}: you turned in {name}.c, but libft.h does not"
+                    " declare it"
                 )
             else:
                 description = (
-                    f"{name}: your sources define it, but libft.h does not declare it"
+                    f"{name}: your sources define it, but libft.h does not"
+                    " declare it"
                 )
-            print_test_fail(index, description, expected=expected,
-                            presentation=CasePresentation(name + ' prototype',
-                                expected=expected, actual=description))
+            print_test_fail(
+                index,
+                description,
+                expected=expected,
+                presentation=CasePresentation(
+                    name + ' prototype', expected=expected, actual=description
+                ),
+            )
 
         # 3. "it is forbidden to include [restrict] in your own prototypes" -
         #    the typed pointers above ignore qualifiers, so this is separate.
         if uses_restrict(student_file):
-            print_test_fail(total, "libft.h declares a prototype with `restrict`, which the subject forbids",
-                            presentation=CasePresentation('Prototype qualifiers',
-                                expected='no restrict', actual='restrict qualifier declared'))
+            print_test_fail(
+                total,
+                "libft.h declares a prototype with `restrict`, which the"
+                " subject forbids",
+                presentation=CasePresentation(
+                    'Prototype qualifiers',
+                    expected='no restrict',
+                    actual='restrict qualifier declared',
+                ),
+            )
         else:
-            print_test_pass(total, "libft.h declares no prototype with `restrict`",
-                            presentation=CasePresentation('Prototype qualifiers', 'no restrict'))
+            print_test_pass(
+                total,
+                "libft.h declares no prototype with `restrict`",
+                presentation=CasePresentation(
+                    'Prototype qualifiers', 'no restrict'
+                ),
+            )
             passed += 1
 
         print_exercise_result("libft.h", passed, total)

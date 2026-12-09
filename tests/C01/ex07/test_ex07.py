@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def run_C01_ex07(student_file):
+def run_C01_ex07(student_file: str) -> bool:
+    """Grade ex07, ft_rev_int_tab.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex07_harness.c")
     exe_path = "./rev_int_tab"
@@ -44,11 +45,16 @@ def run_C01_ex07(student_file):
         desc = f"ft_rev_int_tab(tab={arr}, size={size})"
 
         if actual == expected:
-            print_test_pass(i, f"{desc}: tab set to {list(reversed(arr))} as expected")
+            print_test_pass(
+                i, f"{desc}: tab set to {list(reversed(arr))} as expected"
+            )
             passed_count += 1
         else:
             print_test_fail(
-                i, f"{desc}: set tab not as expected", expected=expected, actual=actual
+                i,
+                f"{desc}: set tab not as expected",
+                expected=expected,
+                actual=actual,
             )
 
     total_count += 1
@@ -56,9 +62,13 @@ def run_C01_ex07(student_file):
     if err == "TIMEOUT":
         print_test_fail(total_count, "tab=NULL (size=3): hung (timed out)")
     elif code < 0:
-        print_test_fail(total_count, "tab=NULL (size=3): crashed", actual=f"signal {-code}")
+        print_test_fail(
+            total_count, "tab=NULL (size=3): crashed", actual=f"signal {-code}"
+        )
     else:
-        print_test_pass(total_count, "tab=NULL (size=3): did not crash or hang")
+        print_test_pass(
+            total_count, "tab=NULL (size=3): did not crash or hang"
+        )
         passed_count += 1
 
     print_exercise_result("ex07/ft_rev_int_tab.c", passed_count, total_count)

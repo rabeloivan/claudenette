@@ -3,7 +3,8 @@ from ..harness_runner import run_harness_cases
 FUNCTION = "ft_memcmp"
 
 
-def run_libft_ft_memcmp(student_file):
+def run_libft_ft_memcmp(student_file: str) -> bool:
+    """Grade ft_memcmp through its harness cases."""
     # Only the sign is compared - see the harness for why the magnitude is not.
     cases = [
         (["0"], None, "0", "identical buffers compare equal"),

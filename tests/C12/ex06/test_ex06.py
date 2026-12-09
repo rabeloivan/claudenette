@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
@@ -14,13 +15,15 @@ HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")
 FREE_TRACKER = os.path.join(os.path.dirname(C12_DIR), "free_tracker.c")
 
 
-def parse_nodes_line(line):
-    # "nodes:freed=3 leaked=0 double=0" -> {"freed": 3, "leaked": 0, "double": 0}
+def parse_nodes_line(line: str) -> Optional[dict[str, int]]:
+    """Parse the harness's node report into counts, or None."""
+    # "nodes:freed=3 leaked=0 double=0" -> {"freed": 3, "leaked": 0, "double":
+    # 0}
     line = line.strip()
     if not line.startswith("nodes:"):
         return None
-    counts = {}
-    for field in line[len("nodes:") :].split():
+    counts: dict[str, int] = {}
+    for field in line[len("nodes:"):].split():
         key, sep, value = field.partition("=")
         if not sep or not value.isdigit():
             return None
@@ -30,7 +33,8 @@ def parse_nodes_line(line):
     return counts
 
 
-def run_C12_ex06(student_file):
+def run_C12_ex06(student_file: str) -> bool:
+    """Grade ex06, ft_list_clear.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex06_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -38,7 +42,9 @@ def run_C12_ex06(student_file):
 
     flags = ["-Wall", "-Wextra", "-Werror", "-I", student_dir]
     if not compile_source(
-        [student_file, harness_path, HARNESS_UTILS, FREE_TRACKER], exe_path, flags=flags
+        [student_file, harness_path, HARNESS_UTILS, FREE_TRACKER],
+        exe_path,
+        flags=flags,
     ):
         return False
 
@@ -62,7 +68,7 @@ def run_C12_ex06(student_file):
         data_line, _, nodes_line = actual.partition("\n")
         nodes = parse_nodes_line(nodes_line)
 
-        actual_freed = None
+        actual_freed: Optional[list[int]] = None
         if data_line == "" and not expected:
             actual_freed = []
         else:
@@ -103,20 +109,28 @@ def run_C12_ex06(student_file):
         else:
             print_test_pass(
                 i,
-                f"{desc}: freed every link and called free_fct once per element",
+                f"{desc}: freed every link and called free_fct once per"
+                " element",
             )
             passed_count += 1
 
     total_count += 1
     actual, err, code = run_test_case(exe_path, args=["nullcb"], timeout=2)
     if err == "TIMEOUT":
-        print_test_fail(total_count, "free_fct=NULL on a non-empty list: hung (timed out)")
+        print_test_fail(
+            total_count, "free_fct=NULL on a non-empty list: hung (timed out)"
+        )
     elif code < 0:
         print_test_fail(
-            total_count, "free_fct=NULL on a non-empty list: crashed", actual=f"signal {-code}"
+            total_count,
+            "free_fct=NULL on a non-empty list: crashed",
+            actual=f"signal {-code}",
         )
     else:
-        print_test_pass(total_count, "free_fct=NULL on a non-empty list: did not crash or hang")
+        print_test_pass(
+            total_count,
+            "free_fct=NULL on a non-empty list: did not crash or hang",
+        )
         passed_count += 1
 
     print_exercise_result("ex06/ft_list_clear.c", passed_count, total_count)

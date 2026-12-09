@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def run_C08_ex03(student_file):
+def run_C08_ex03(student_file: str) -> bool:
+    """Grade ex03, ft_point.h."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex03_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -25,14 +26,19 @@ def run_C08_ex03(student_file):
 
     expected = "42,21"
     actual, err, code = run_test_case(exe_path, input_data="")
-    desc = "t_point set via set_point(&point) then read back as point.x/point.y"
+    desc = (
+        "t_point set via set_point(&point) then read back as point.x/point.y"
+    )
 
     passed = actual == expected
     if passed:
         print_test_pass(1, f"{desc}: value {display_str(actual)} as expected")
     else:
         print_test_fail(
-            1, f"{desc}: value not as expected", expected=expected, actual=actual
+            1,
+            f"{desc}: value not as expected",
+            expected=expected,
+            actual=actual,
         )
 
     print_exercise_result("ex03/ft_point.h", 1 if passed else 0, 1)

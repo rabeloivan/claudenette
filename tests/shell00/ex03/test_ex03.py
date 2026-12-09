@@ -1,10 +1,13 @@
 import base64
 import struct
+from typing import Optional
 
-from utils.ui import print_exercise_result, print_test_fail, print_test_pass
+from tests.case_kit import expected_check_factory
+from utils.ui import print_exercise_result
 
 
-def _parse_ssh_ed25519_pub(line):
+def _parse_ssh_ed25519_pub(line: str) -> Optional[bytes]:
+    """Return the raw key of an ssh-ed25519 public key line, or None."""
     # Returns the raw 32-byte public key, or None if the line isn't a
     # well-formed "ssh-ed25519 <base64>" key per the SSH wire format
     # (RFC 4253/8709): a length-prefixed "ssh-ed25519" string, then a
@@ -30,20 +33,10 @@ def _parse_ssh_ed25519_pub(line):
     return rest[4:4 + key_len]
 
 
-def run_shell00_ex03(student_file):
-    i = 0
-    passed = 0
-
-    def check(condition, description, expected=None, actual=None):
-        nonlocal i, passed
-        i += 1
-        if condition:
-            print_test_pass(i, f"{description} as expected")
-            passed += 1
-        else:
-            print_test_fail(
-                i, f"{description} not as expected", expected=expected, actual=actual
-            )
+def run_shell00_ex03(student_file: str) -> bool:
+    """Grade ex03, id_ed25519_pub."""
+    counter = [0, 0]
+    check = expected_check_factory(counter)
 
     with open(student_file, "rb") as f:
         raw = f.read()
@@ -70,6 +63,8 @@ def run_shell00_ex03(student_file):
             expected="32 bytes",
             actual=f"{len(key_bytes)} bytes",
         )
+
+    passed, i = counter
 
     print_exercise_result(student_file, passed, i)
     return passed == i

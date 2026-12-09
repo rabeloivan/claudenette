@@ -1,10 +1,14 @@
+
+from utils.spec import TestMap
+
 from .ex00.test_ex00 import run_rush02_bonus, run_rush02_ex00
 
 # The bonus entry runs after the mandatory one it depends on.
 PRESERVE_ORDER = True
 
 
-def get_mapping():
+def get_mapping() -> TestMap:
+    """Return the rush02 mapping: the mandatory part, then the bonus."""
     return {
         "ex00/Makefile": (
             "rush02",

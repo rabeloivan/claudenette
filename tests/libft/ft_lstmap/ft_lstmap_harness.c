@@ -3,25 +3,25 @@
 #include "../../free_tracker.h"
 #include "libft.h"
 
-t_list *ft_lstmap(t_list *lst, void *(*f)(void *), void (*del)(void *));
-size_t ft_strlen(const char *s);
+t_list	*ft_lstmap(t_list *lst, void *(*f)(void *), void (*del)(void *));
+size_t	ft_strlen(const char *s);
 
-static int g_mode;
-static int g_calls;
-static int g_deletes;
-static void *g_results[3];
+static int	g_mode;
+static int	g_calls;
+static int	g_deletes;
+static void	*g_results[3];
 
-static void del(void *content)
+static void	del(void *content)
 {
 	g_deletes++;
 	free(content);
 }
 
-static void *map(void *content)
+static void	*map(void *content)
 {
-	char *src = content;
-	char *out;
-	size_t i;
+	char	*src = content;
+	char	*out;
+	size_t	i;
 
 	if (g_mode == 1)
 		out = content;
@@ -47,17 +47,17 @@ static void *map(void *content)
 }
 
 /* The callback owns the meaning of its return: identity and NULL are valid.
- * The library must always allocate NEW NODES, preserve every source link and
- * content, and store exactly the callback's result (Part 3 of subject 19.3). */
-int main(int argc, char **argv)
+* The library must always allocate NEW NODES, preserve every source link and
+* content, and store exactly the callback's result (Part 3 of subject 19.3). */
+int	main(int argc, char **argv)
 {
-	char values[3][3] = {"ab", "cd", "ef"};
-	t_list nodes[3];
-	t_list *mapped;
-	t_list *walk;
-	t_list *next;
-	int i;
-	int j;
+	char	values[3][3] = {"ab", "cd", "ef"};
+	t_list	nodes[3];
+	t_list	*mapped;
+	t_list	*walk;
+	t_list	*next;
+	int		i;
+	int		j;
 
 	g_mode = argc > 1 ? atoi(argv[1]) : 0;
 	for (i = 0; i < 3; i++)

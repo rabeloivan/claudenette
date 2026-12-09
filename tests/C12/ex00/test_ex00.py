@@ -10,7 +10,9 @@ from utils.ui import (
 )
 
 FREE_TRACKER = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ),
     "free_tracker.c",
 )
 
@@ -19,7 +21,8 @@ C12_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")
 
 
-def run_C12_ex00(student_file):
+def run_C12_ex00(student_file: str) -> bool:
+    """Grade ex00, ft_create_elem.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex00_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -27,7 +30,9 @@ def run_C12_ex00(student_file):
 
     flags = ["-Wall", "-Wextra", "-Werror", "-I", student_dir]
     if not compile_source(
-        [student_file, harness_path, HARNESS_UTILS, FREE_TRACKER], exe_path, flags=flags
+        [student_file, harness_path, HARNESS_UTILS, FREE_TRACKER],
+        exe_path,
+        flags=flags,
     ):
         return False
 
@@ -44,7 +49,10 @@ def run_C12_ex00(student_file):
 
         if not actual.startswith("A"):
             print_test_fail(
-                i, f"{desc}: returned NULL", expected=f"data={value}, next=NULL", actual="NULL"
+                i,
+                f"{desc}: returned NULL",
+                expected=f"data={value}, next=NULL",
+                actual="NULL",
             )
             continue
 
@@ -60,7 +68,9 @@ def run_C12_ex00(student_file):
             actual_data = None
 
         if actual_data == value and next_str == "1":
-            print_test_pass(i, f"{desc}: data={actual_data}, next==NULL as expected")
+            print_test_pass(
+                i, f"{desc}: data={actual_data}, next==NULL as expected"
+            )
             passed_count += 1
         else:
             print_test_fail(

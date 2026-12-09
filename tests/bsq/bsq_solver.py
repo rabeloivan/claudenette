@@ -1,4 +1,12 @@
-def parse_map(text):
+from typing import Optional
+
+
+def parse_map(
+    text: str,
+) -> Optional[tuple[list[list[int]], list[str], str, str, str]]:
+    """Parse a map; return its grid, lines and characters, or None when
+    invalid.
+    """
     # Returns (grid, body_lines, empty_c, obstacle_c, full_c) or None if the
     # text does not describe a valid map, per every rule in the subject.
     if not text:
@@ -42,7 +50,8 @@ def parse_map(text):
     return (grid, body, empty_c, obstacle_c, full_c)
 
 
-def find_biggest_square(grid):
+def find_biggest_square(grid: list[list[int]]) -> tuple[int, int, int]:
+    """Return the size, row and column of the first biggest empty square."""
     # DP: dp[i][j] = size of the largest all-empty square with its
     # bottom-right corner at (i, j). Scanning row-major and only updating
     # "best" on a *strictly* greater size (never >=) keeps the first
@@ -63,7 +72,9 @@ def find_biggest_square(grid):
                 if i == 0 or j == 0:
                     dp[i][j] = 1
                 else:
-                    dp[i][j] = min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]) + 1
+                    dp[i][j] = (
+                        min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]) + 1
+                    )
                 if dp[i][j] > best_size:
                     best_size = dp[i][j]
                     best_row = i - dp[i][j] + 1
@@ -71,7 +82,9 @@ def find_biggest_square(grid):
     return (best_size, best_row, best_col)
 
 
-def render_output(body_lines, size, top_row, top_col, full_c):
+def render_output(body_lines: list[str], size: int, top_row: int,
+                  top_col: int, full_c: str) -> str:
+    """Return the map's lines with the square filled in."""
     if size == 0:
         return "\n".join(body_lines) + "\n"
     out_lines = []
@@ -82,7 +95,8 @@ def render_output(body_lines, size, top_row, top_col, full_c):
     return "\n".join(out_lines) + "\n"
 
 
-def solve_map(text):
+def solve_map(text: str) -> str:
+    """Return bsq's expected output for a map."""
     parsed = parse_map(text)
     if parsed is None:
         return "map error\n"

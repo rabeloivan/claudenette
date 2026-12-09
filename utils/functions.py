@@ -3,6 +3,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from typing import Iterable, Optional
 
 from rich.console import Console
 
@@ -57,7 +58,8 @@ COMPILER_ARTIFACTS = {
 CHECK_TIMEOUT = 30
 
 
-def _could_not_check(filename, reason):
+def _could_not_check(filename: str, reason: str) -> bool:
+    """Print why a file's calls could not be listed and fail the check."""
     console.print(f"[deep_pink2]{filename}: Error![/deep_pink2]")
     console.print(
         f"[deep_pink2]the functions this file calls could not be listed "
@@ -98,7 +100,10 @@ IMPLICIT_DECLARATION = "-Werror=implicit-function-declaration"
 _DEFINED_CACHE: dict[tuple, set[str]] = {}
 
 
-def get_defined_functions(file_path, extra_flags=None):
+def get_defined_functions(
+    file_path: str, extra_flags: Optional[list[str]] = None
+) -> set[str]:
+    """Return the externally visible function names a file defines (cached)."""
     # Function names `file_path` defines with external linkage - used so a
     # multi-file exercise's cross-file helper calls (e.g. ft_convert_base.c
     # calling into ft_convert_base2.c) aren't mistaken for forbidden calls
@@ -123,13 +128,20 @@ def get_defined_functions(file_path, extra_flags=None):
     return defined
 
 
-def _defined_functions_uncached(file_path, extra_flags=None):
+def _defined_functions_uncached(
+    file_path: str, extra_flags: Optional[list[str]] = None
+) -> set[str]:
+    """Compile a file to an object and list the functions it defines with
+    nm.
+    """
     obj_fd, obj_path = tempfile.mkstemp(suffix=".o")
     os.close(obj_fd)
 
     try:
         compile_result = subprocess.run(
-            ["cc", "-x", "c", IMPLICIT_DECLARATION] + (extra_flags or []) + ["-c", file_path, "-o", obj_path],
+            ["cc", "-x", "c", IMPLICIT_DECLARATION]
+            + (extra_flags or [])
+            + ["-c", file_path, "-o", obj_path],
             capture_output=True,
             text=True,
             timeout=CHECK_TIMEOUT,
@@ -142,7 +154,10 @@ def _defined_functions_uncached(file_path, extra_flags=None):
             return _written_definitions(file_path)
 
         nm_result = subprocess.run(
-            ["nm", obj_path], capture_output=True, text=True, timeout=CHECK_TIMEOUT
+            ["nm", obj_path],
+            capture_output=True,
+            text=True,
+            timeout=CHECK_TIMEOUT,
         )
 
         defined = set()
@@ -162,11 +177,14 @@ def _defined_functions_uncached(file_path, extra_flags=None):
 
 # A function definition as the Norm lays it out: return type and name from the
 # first column, the parameters, and the opening brace alone on the next line.
-_DEFINITION = re.compile(r'^(?!static\b)[A-Za-z_][\w \t*]*?[\t *](\w+)\([^;{]*\)\s*\n\{', re.M)
+_DEFINITION = re.compile(
+    r'^(?!static\b)[A-Za-z_][\w \t*]*?[\t *](\w+)\([^;{]*\)\s*\n\{', re.M
+)
 
 
-def _written_definitions(file_path):
-    """Non-static functions a file that does not compile writes out, read from its text."""
+def _written_definitions(file_path: str) -> set[str]:
+    """Non-static functions a file that does not compile writes out, read from
+    its text."""
     try:
         with open(file_path, errors="replace") as source:
             return set(_DEFINITION.findall(source.read()))
@@ -182,22 +200,43 @@ _FORBIDDEN_SHOWN: dict[str, frozenset] = {}
 _ALLOWED_CHECKED: dict[tuple, bool] = {}
 
 
-def check_allowed_functions(file_path, allowed, extra_flags=None, strict_symbols=None, announce=True):
-    """Check once per unchanged file and settings; a repeat reuses the shown verdict."""
+def check_allowed_functions(
+    file_path: str,
+    allowed: Iterable[str],
+    extra_flags: Optional[list[str]] = None,
+    strict_symbols: Optional[Iterable[str]] = None,
+    announce: bool = True,
+) -> bool:
+    """Check once per unchanged file and settings; a repeat reuses the shown
+    verdict."""
     try:
-        cache_key = (os.path.abspath(file_path), os.path.getmtime(file_path), tuple(allowed or ()),
-                     tuple(extra_flags or ()), tuple(strict_symbols or ()))
+        cache_key = (
+            os.path.abspath(file_path),
+            os.path.getmtime(file_path),
+            tuple(allowed or ()),
+            tuple(extra_flags or ()),
+            tuple(strict_symbols or ()),
+        )
     except OSError:
         cache_key = None
     if cache_key is not None and cache_key in _ALLOWED_CHECKED:
         return _ALLOWED_CHECKED[cache_key]
-    verdict = _check_allowed_functions(file_path, allowed, extra_flags, strict_symbols, announce)
+    verdict = _check_allowed_functions(
+        file_path, allowed, extra_flags, strict_symbols, announce
+    )
     if cache_key is not None and announce:
         _ALLOWED_CHECKED[cache_key] = verdict
     return verdict
 
 
-def _check_allowed_functions(file_path, allowed, extra_flags=None, strict_symbols=None, announce=True):
+def _check_allowed_functions(
+    file_path: str,
+    allowed: Iterable[str],
+    extra_flags: Optional[list[str]] = None,
+    strict_symbols: Optional[Iterable[str]] = None,
+    announce: bool = True,
+) -> bool:
+    """Fail a file that calls a function outside its allowlist."""
     # strict_symbols: names to check even though they appear in
     # COMPILER_ARTIFACTS. That exclusion list exists because the compiler can
     # emit calls to memcpy/memset/memmove/bzero that the student never wrote -
@@ -240,13 +279,17 @@ def _check_allowed_functions(file_path, allowed, extra_flags=None, strict_symbol
         # and the shell modules skip this check altogether.)
         try:
             compile_result = subprocess.run(
-                ["cc", "-x", "c", IMPLICIT_DECLARATION] + (extra_flags or []) + ["-c", file_path, "-o", obj_path],
+                ["cc", "-x", "c", IMPLICIT_DECLARATION]
+                + (extra_flags or [])
+                + ["-c", file_path, "-o", obj_path],
                 capture_output=True,
                 text=True,
                 timeout=CHECK_TIMEOUT,
             )
         except subprocess.TimeoutExpired:
-            return _could_not_check(filename, f"cc gave no answer within {CHECK_TIMEOUT}s")
+            return _could_not_check(
+                filename, f"cc gave no answer within {CHECK_TIMEOUT}s"
+            )
 
         if compile_result.returncode != 0:
             # The real compile step (with the harness) already reports this.
@@ -260,10 +303,14 @@ def _check_allowed_functions(file_path, allowed, extra_flags=None, strict_symbol
                 timeout=CHECK_TIMEOUT,
             )
         except subprocess.TimeoutExpired:
-            return _could_not_check(filename, f"nm gave no answer within {CHECK_TIMEOUT}s")
+            return _could_not_check(
+                filename, f"nm gave no answer within {CHECK_TIMEOUT}s"
+            )
         if nm_result.returncode != 0:
             return _could_not_check(
-                filename, f"nm failed: {nm_result.stderr.strip() or nm_result.returncode}"
+                filename,
+                "nm failed:"
+                f" {nm_result.stderr.strip() or nm_result.returncode}",
             )
 
         # GNU nm (Linux) prints undefined symbols as "<padding> U name", not
@@ -298,7 +345,9 @@ def _check_allowed_functions(file_path, allowed, extra_flags=None, strict_symbol
             _FORBIDDEN_SHOWN[os.path.abspath(file_path)] = frozenset(forbidden)
             console.print(f"[deep_pink2]{filename}: Error![/deep_pink2]")
             if extra_flags:
-                console.print("Compiler flags: " + " ".join(extra_flags), highlight=False)
+                console.print(
+                    "Compiler flags: " + " ".join(extra_flags), highlight=False
+                )
             for fn in forbidden:
                 console.print(
                     f"[deep_pink2]Error: forbidden function used: {fn}()"
@@ -314,7 +363,10 @@ def _check_allowed_functions(file_path, allowed, extra_flags=None, strict_symbol
             else:
                 console.print(f"[sea_green2]{filename}: OK![/sea_green2]")
                 group = current_group()
-                if not (group is not None and group.symbols_name) and not defer_stage_blank():
+                if (
+                    not (group is not None and group.symbols_name)
+                    and not defer_stage_blank()
+                ):
                     print()
         return True
 

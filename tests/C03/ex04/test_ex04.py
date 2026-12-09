@@ -12,7 +12,8 @@ from utils.ui import (
 )
 
 
-def run_C03_ex04(student_file):
+def run_C03_ex04(student_file: str) -> bool:
+    """Grade ex04, ft_strstr.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex04_harness.c")
     exe_path = "./strstr"
@@ -44,7 +45,10 @@ def run_C03_ex04(student_file):
         expected_offset = haystack.find(needle)
         input_str = f"{len(needle)}\n{needle}{haystack}"
         actual, err, code = run_test_case(exe_path, input_data=input_str)
-        desc = f"ft_strstr(str={display_str(haystack)}, to_find={display_str(needle)})"
+        desc = (
+            f"ft_strstr(str={display_str(haystack)},"
+            f" to_find={display_str(needle)})"
+        )
 
         try:
             actual_offset = int(actual)
@@ -52,12 +56,15 @@ def run_C03_ex04(student_file):
             actual_offset = None
 
         if actual_offset == expected_offset:
-            print_test_pass(i, f"{desc}: returned offset {actual_offset} as expected")
+            print_test_pass(
+                i, f"{desc}: returned offset {actual_offset} as expected"
+            )
             passed_count += 1
         else:
             print_test_fail(
                 i,
-                f"{desc}: returned offset not as expected (-1 means NULL/not found)",
+                f"{desc}: returned offset not as expected (-1 means NULL/not"
+                " found)",
                 expected=expected_offset,
                 actual=actual_offset,
             )

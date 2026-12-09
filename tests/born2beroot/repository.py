@@ -3,6 +3,7 @@ import hashlib
 import os
 from pathlib import Path
 import re
+from typing import Any
 import xml.etree.ElementTree as ET
 
 from utils.reporting import function_report
@@ -11,29 +12,41 @@ from utils.ui import (CasePresentation, console, print_command_execution,
                       print_exercise_result, print_test_fail, print_test_pass)
 
 DISK_SUFFIXES = ('.vdi', '.qcow2')
-VM_SUFFIXES = ('.vdi', '.qcow2', '.vmdk', '.vhd', '.vbox', '.vbox-prev', '.utm')
+VM_SUFFIXES = (
+    '.vdi',
+    '.qcow2',
+    '.vmdk',
+    '.vhd',
+    '.vbox',
+    '.vbox-prev',
+    '.utm',
+)
 CHUNK = 8 << 20
 WALK_DEPTH = 5
 
 
-def _registry_files(home):
+def _registry_files(home: Any) -> Any:
+    """Return the VirtualBox registry files a home may hold."""
     return [home / 'Library/VirtualBox/VirtualBox.xml',       # macOS
             home / '.config/VirtualBox/VirtualBox.xml',        # Linux
-            home / '.VirtualBox/VirtualBox.xml']               # older VirtualBox
+            # older VirtualBox
+            home / '.VirtualBox/VirtualBox.xml']
 
 
-def _xml(path):
+def _xml(path: Any) -> Any:
+    """Parse an XML file; return None when it cannot be read."""
     try:
         return ET.parse(path).getroot()
     except (OSError, ET.ParseError):
         return None
 
 
-def _local(tag):
+def _local(tag: Any) -> Any:
+    """Return an XML tag without its namespace."""
     return tag.rsplit('}', 1)[-1]
 
 
-def virtualbox_disks(home):
+def virtualbox_disks(home: Any) -> Any:
     """(disks of every registered VM, VirtualBox's default machine folders)."""
     disks, folders = [], []
     for registry in _registry_files(home):
@@ -42,8 +55,12 @@ def virtualbox_disks(home):
             continue
         for element in root.iter():
             name = _local(element.tag)
-            if name == 'SystemProperties' and element.get('defaultMachineFolder'):
-                folders.append(Path(element.get('defaultMachineFolder')).expanduser())
+            if name == 'SystemProperties' and element.get(
+                'defaultMachineFolder'
+            ):
+                folders.append(
+                    Path(element.get('defaultMachineFolder')).expanduser()
+                )
             if name == 'MachineEntry' and element.get('src'):
                 vbox = Path(element.get('src')).expanduser()
                 if not vbox.is_absolute():
@@ -59,7 +76,7 @@ def virtualbox_disks(home):
     return disks, folders
 
 
-def search_folders(home, user):
+def search_folders(home: Any, user: Any) -> Any:
     """The subject's default VM folders, then the campus goinfre/sgoinfre."""
     return [home / 'VirtualBox VMs',
             home / 'Library/Containers/com.utmapp.UTM/Data/Documents',
@@ -68,11 +85,12 @@ def search_folders(home, user):
             Path('/sgoinfre') / user]
 
 
-def _walk(folder, problems):
+def _walk(folder: Any, problems: Any) -> Any:
     """Virtual disks under folder, a few levels deep, not following links."""
     found = []
 
-    def on_error(error):
+    def on_error(error: Any) -> None:
+        """Note a directory the walk could not read."""
         if isinstance(error, PermissionError) and error.filename:
             problems.append(f'{error.filename}: permission denied')
 
@@ -81,17 +99,22 @@ def _walk(folder, problems):
         if len(Path(current).parts) - base >= WALK_DEPTH:
             dirs[:] = []
         dirs[:] = [d for d in dirs if not d.startswith('.')]
-        found += [Path(current) / f for f in files if f.lower().endswith(DISK_SUFFIXES)]
+        found += [
+            Path(current) / f
+            for f in files
+            if f.lower().endswith(DISK_SUFFIXES)
+        ]
     return found
 
 
-def candidate_disks(home=None, user=None):
-    """(disks to hash in order, folders searched, problems such as permission denials)."""
+def candidate_disks(home: Any = None, user: Any = None) -> Any:
+    """(disks to hash in order, folders searched, problems such as permission
+    denials)."""
     home = Path.home() if home is None else home
     user = user or os.environ.get('USER') or os.environ.get('LOGNAME') or ''
     registered, default_folders = virtualbox_disks(home)
     folders = list(dict.fromkeys(default_folders + search_folders(home, user)))
-    problems = []
+    problems: list[str] = []
     disks = [d for d in registered if d.suffix.lower() in DISK_SUFFIXES]
     for folder in folders:
         try:
@@ -112,7 +135,7 @@ def candidate_disks(home=None, user=None):
     return ordered, folders, problems
 
 
-def shown(path):
+def shown(path: Any) -> Any:
     """The path with the home folder as ~."""
     try:
         return '~/' + Path(path).relative_to(Path.home()).as_posix()
@@ -120,11 +143,17 @@ def shown(path):
         return str(path)
 
 
-def size_text(size):
-    return f'{size / (1 << 30):.1f} GB' if size >= 1 << 30 else f'{size / (1 << 20):.0f} MB'
+def size_text(size: Any) -> Any:
+    """Return a size in bytes as GB or MB."""
+    return (
+        f'{size / (1 << 30):.1f} GB'
+        if size >= 1 << 30
+        else f'{size / (1 << 20):.0f} MB'
+    )
 
 
-def sha1(path):
+def sha1(path: Any) -> Any:
+    """Return the SHA-1 of a file."""
     digest = hashlib.sha1()
     with open(path, 'rb') as handle:
         while True:
@@ -134,7 +163,7 @@ def sha1(path):
             digest.update(block)
 
 
-def signature_problem(text):
+def signature_problem(text: str) -> Any:
     """'' when the text is one SHA-1 alone, as the subject's example shows."""
     stripped = text.strip()
     if re.fullmatch(r'[0-9a-fA-F]{40}', stripped):
@@ -147,31 +176,58 @@ def signature_problem(text):
     return f'no SHA-1 (40 hexadecimal characters): {stripped[:80]!r}'
 
 
-def vm_files(root):
+def vm_files(root: Any) -> Any:
+    """Return the virtual disk files committed under root."""
     return sorted(p.relative_to(root).as_posix() for p in root.rglob('*')
                   if p.suffix.lower() in VM_SUFFIXES and '.git' not in p.parts)
 
 
-def _check(counter, ok, description, expected, actual, value=''):
+def _check(
+    counter: Any,
+    ok: Any,
+    description: str,
+    expected: Any,
+    actual: Any,
+    value: Any = '',
+) -> Any:
+    """Count and print one signature case."""
     counter[1] += 1
-    view = CasePresentation(description, value if ok else '', expected=expected,
-                            actual=None if ok else actual)
+    view = CasePresentation(
+        description,
+        value if ok else '',
+        expected=expected,
+        actual=None if ok else actual,
+    )
     if ok:
         counter[0] += 1
         print_test_pass(counter[1], description, presentation=view)
     else:
-        print_test_fail(counter[1], description, expected=expected, actual=actual,
-                        presentation=view)
+        print_test_fail(
+            counter[1],
+            description,
+            expected=expected,
+            actual=actual,
+            presentation=view,
+        )
     return ok
 
 
-def _grade(path, counter):
+def _grade(path: Any, counter: Any) -> Any:
+    """Check signature.txt against the virtual disks found."""
     root = Path(path).resolve().parent
-    print_command_execution('cat signature.txt; shasum of each virtual disk found')
+    print_command_execution(
+        'cat signature.txt; shasum of each virtual disk found'
+    )
     text = Path(path).read_text(errors='replace')
     problem = signature_problem(text)
-    _check(counter, not problem, 'signature.txt holds only the disk\'s SHA-1',
-           'one SHA-1, as in the subject\'s example', problem, value=text.strip()[:12] + '…')
+    _check(
+        counter,
+        not problem,
+        'signature.txt holds only the disk\'s SHA-1',
+        'one SHA-1, as in the subject\'s example',
+        problem,
+        value=text.strip()[:12] + '…',
+    )
     inside = vm_files(root)
     _check(counter, not inside, 'No virtual machine in the repository',
            'none (the subject forbids it)', ', '.join(inside[:5]))
@@ -183,29 +239,51 @@ def _grade(path, counter):
     for disk in disks:
         try:
             size = disk.stat().st_size
-            console.print(f'  shasum {shown(disk)} ({size_text(size)})', style='bright_black',
-                          markup=False, highlight=False)
+            console.print(
+                f'  shasum {shown(disk)} ({size_text(size)})',
+                style='bright_black',
+                markup=False,
+                highlight=False,
+            )
             value = sha1(disk)
         except OSError as exc:
             problems.append(f'{disk}: {exc.strerror or exc}')
             continue
         hashed.append((disk, value))
         if value == want:
-            _check(counter, True, 'The signature matches a virtual disk', want, '',
-                   value=shown(disk))
+            _check(
+                counter,
+                True,
+                'The signature matches a virtual disk',
+                want,
+                '',
+                value=shown(disk),
+            )
             return None
     if not hashed:
-        where = ', '.join(shown(f) for f in folders if f.exists()) or 'none of the usual folders'
-        return ('no virtual disk (.vdi or .qcow2) was found to compare with: VirtualBox\'s '
-                f'registered machines and {where} were searched'
-                + (f'; {"; ".join(problems[:3])}' if problems else ''))
-    listing = '; '.join(f'{shown(disk)}: {value}' for disk, value in hashed[:6])
-    return ('the signature matches none of the disks found (' + listing + '). The disk '
-            'changes as soon as the VM starts: sign it again, or keep the signed copy '
-            '(a duplicate or a snapshot) where Claudenette can find it')
+        where = (
+            ', '.join(shown(f) for f in folders if f.exists())
+            or 'none of the usual folders'
+        )
+        return (
+            'no virtual disk (.vdi or .qcow2) was found to compare with:'
+            f' VirtualBox\'s registered machines and {where} were searched'
+            + (f'; {"; ".join(problems[:3])}' if problems else '')
+        )
+    listing = '; '.join(
+        f'{shown(disk)}: {value}' for disk, value in hashed[:6]
+    )
+    return (
+        'the signature matches none of the disks found ('
+        + listing
+        + '). The disk changes as soon as the VM starts: sign it again, or'
+        ' keep the signed copy (a duplicate or a snapshot) where Claudenette'
+        ' can find it'
+    )
 
 
-def run_signature(path):
+def run_signature(path: Any) -> Any:
+    """Grade the signature entry."""
     with function_report('signature') as group:
         counter = [0, 0]
         unavailable = _grade(path, counter)

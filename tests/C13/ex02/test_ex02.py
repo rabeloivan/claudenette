@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
@@ -15,7 +16,8 @@ C13_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C13_DIR, "harness_utils.c")
 
 
-def run_C13_ex02(student_file):
+def run_C13_ex02(student_file: str) -> bool:
+    """Grade ex02, btree_apply_infix.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex02_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -44,7 +46,7 @@ def run_C13_ex02(student_file):
         actual, err, code = run_test_case(exe_path, input_data=wire(values))
         desc = f"btree_apply_infix(tree={values})"
 
-        actual_vals = None
+        actual_vals: Optional[list[int]] = None
         if actual == "" and not expected:
             actual_vals = []
         else:
@@ -54,7 +56,9 @@ def run_C13_ex02(student_file):
                 actual_vals = None
 
         if actual_vals == expected:
-            print_test_pass(i, f"{desc}: traversal order {actual_vals} as expected")
+            print_test_pass(
+                i, f"{desc}: traversal order {actual_vals} as expected"
+            )
             passed_count += 1
         else:
             print_test_fail(
@@ -67,16 +71,25 @@ def run_C13_ex02(student_file):
     total_count += 1
     actual, err, code = run_test_case(exe_path, args=["nullcb"], timeout=2)
     if err == "TIMEOUT":
-        print_test_fail(total_count, "applyf=NULL on a non-empty tree: hung (timed out)")
+        print_test_fail(
+            total_count, "applyf=NULL on a non-empty tree: hung (timed out)"
+        )
     elif code < 0:
         print_test_fail(
-            total_count, "applyf=NULL on a non-empty tree: crashed", actual=f"signal {-code}"
+            total_count,
+            "applyf=NULL on a non-empty tree: crashed",
+            actual=f"signal {-code}",
         )
     else:
-        print_test_pass(total_count, "applyf=NULL on a non-empty tree: did not crash or hang")
+        print_test_pass(
+            total_count,
+            "applyf=NULL on a non-empty tree: did not crash or hang",
+        )
         passed_count += 1
 
-    print_exercise_result("ex02/btree_apply_infix.c", passed_count, total_count)
+    print_exercise_result(
+        "ex02/btree_apply_infix.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

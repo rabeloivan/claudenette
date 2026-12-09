@@ -53,3 +53,7 @@ GEMINI.md
 SKILL.md
 /.local/
 /graphify-out/
+
+# Local data read by the RAG and treenity tests; never distributed.
+/tests/rag/data/
+/tests/treenity/data/

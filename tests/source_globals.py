@@ -1,7 +1,8 @@
 """File-scope variables in a Makefile project.
 
 Used by subjects that forbid global variables (Libft 19.3, among others). Built
-from `make -Bn`, so the build's own -D/-U switches select the active declarations.
+from `make -Bn`, so the build's own -D/-U switches select the active
+declarations.
 """
 from pathlib import Path
 import shlex
@@ -10,7 +11,8 @@ from tests.get_next_line.declarations import variable_counts
 from tests.libft.build_utils import run_make
 
 
-def globals_check(root, bonus=False):
+def globals_check(root: Path, bonus: bool = False) -> tuple[bool, str]:
+    """Check that no source declares a global variable."""
     from norminette.exceptions import CParsingError
 
     sources = [str(path) for path in sorted(root.rglob('*'))
@@ -33,7 +35,7 @@ def globals_check(root, bonus=False):
     headers = [source for source in sources if source.endswith('.h')]
     count = 0
     for source in (source for source in sources if source.endswith('.c')):
-        defines = []
+        defines: list[str] = []
         for command in commands:
             if not any(Path(arg).name == Path(source).name for arg in command):
                 continue
@@ -44,7 +46,14 @@ def globals_check(root, bonus=False):
                     defines.append(arg)
         try:
             found, _ = variable_counts([source, *headers], [*flags, *defines])
-        except CParsingError as exc:  # norminette reports the same file as an error
-            return False, f'could not parse {Path(source).name} for global variables: {exc}'
+        # norminette reports the same file as an error
+        except CParsingError as exc:
+            return (
+                False,
+                (
+                    f'could not parse {Path(source).name} for global'
+                    f' variables: {exc}'
+                ),
+            )
         count += found
     return count == 0, f'{count} file-scope variable declarations'

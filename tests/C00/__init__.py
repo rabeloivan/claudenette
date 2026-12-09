@@ -1,3 +1,6 @@
+
+from utils.spec import TestMap
+
 from .ex00.test_ex00 import run_C00_ex00
 from .ex01.test_ex01 import run_C00_ex01
 from .ex02.test_ex02 import run_C00_ex02
@@ -9,7 +12,8 @@ from .ex07.test_ex07 import run_C00_ex07
 from .ex08.test_ex08 import run_C00_ex08
 
 
-def get_mapping():
+def get_mapping() -> TestMap:
+    """Return the C00 mapping, one entry per exercise."""
     return {
         "ex00/ft_putchar.c": ("ex00", run_C00_ex00, ["write"]),
         "ex01/ft_print_alphabet.c": ("ex01", run_C00_ex01, ["write"]),

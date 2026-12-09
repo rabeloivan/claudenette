@@ -1,3 +1,5 @@
+from typing import Sequence
+
 from tests.piscine_inputs import extend_cases
 import os
 
@@ -11,7 +13,8 @@ from utils.ui import (
 )
 
 
-def format_line(addr, chunk):
+def format_line(addr: int, chunk: Sequence[int]) -> str:
+    """Return one ft_print_memory line for a chunk at addr."""
     hex_groups = []
     for g in range(8):
         idx0 = g * 2
@@ -27,15 +30,17 @@ def format_line(addr, chunk):
     return f"{addr:016x}: {hex_col} {ascii_col}"
 
 
-def expected_lines(mem_bytes, base_addr):
+def expected_lines(mem_bytes: Sequence[int], base_addr: int) -> list[str]:
+    """Return the expected ft_print_memory lines for a buffer."""
     lines = []
     for offset in range(0, len(mem_bytes), 16):
-        chunk = mem_bytes[offset : offset + 16]
+        chunk = mem_bytes[offset: offset + 16]
         lines.append(format_line(base_addr + offset, chunk))
     return lines
 
 
-def run_C02_ex12(student_file):
+def run_C02_ex12(student_file: str) -> bool:
+    """Grade ex12, ft_print_memory.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex12_harness.c")
     exe_path = "./print_memory"
@@ -78,7 +83,9 @@ def run_C02_ex12(student_file):
             if lines and lines[-1] == "":
                 lines = lines[:-1]
             content_ok = False
-            expected_display = "(unparseable - no 16-hex-digit address on the first line)"
+            expected_display = (
+                "(unparseable - no 16-hex-digit address on the first line)"
+            )
             if lines and len(lines[0]) >= 16:
                 try:
                     base_addr = int(lines[0][:16], 16)
@@ -90,10 +97,14 @@ def run_C02_ex12(student_file):
                     expected_display = "\n".join(expected)
 
         if ptr_ok and content_ok:
-            print_test_pass(i, f"{desc}: return value and memory dump as expected")
+            print_test_pass(
+                i, f"{desc}: return value and memory dump as expected"
+            )
             passed_count += 1
         elif not ptr_ok:
-            print_test_fail(i, f"{desc}: did not return addr (return value mismatch)")
+            print_test_fail(
+                i, f"{desc}: did not return addr (return value mismatch)"
+            )
         else:
             print_test_fail(
                 i,

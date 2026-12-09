@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from typing import Any, Optional, Sequence
 
 from rich.console import Console
 
@@ -30,11 +31,12 @@ console = Console()
 _REF_ARCHIVE: list[str | None] = []
 
 
-def harness_path(function_name):
+def harness_path(function_name: str) -> str:
+    """Return the path of a function's C harness."""
     return os.path.join(LIBFT_DIR, function_name, f"{function_name}_harness.c")
 
 
-def uses_restrict(path):
+def uses_restrict(path: str) -> bool:
     """True when the C file uses the `restrict` keyword outside comments.
 
     "Some of the function prototypes you need to reimplement use the
@@ -52,7 +54,7 @@ def uses_restrict(path):
     return re.search(r"\brestrict\b", text) is not None
 
 
-def compiles_alone(path):
+def compiles_alone(path: str) -> bool:
     """True when the file compiles on its own, the way get_defined_functions
     compiles it - so an empty set from there can be told apart as "defines
     nothing" or "could not be compiled to look"."""
@@ -68,13 +70,15 @@ def compiles_alone(path):
     return result.returncode == 0
 
 
-def check_student_definition(student_file, symbol):
+def check_student_definition(student_file: str, symbol: str) -> bool:
     """Reject a missing implementation before references can supply its symbol.
 
     Compilation errors proceed to the real harness build for its diagnostic.
     A prototype-only or empty source compiles, but cannot be tested.
     """
-    if symbol in get_defined_functions(student_file) or not compiles_alone(student_file):
+    if symbol in get_defined_functions(student_file) or not compiles_alone(
+        student_file
+    ):
         return True
     print_command_execution(
         f"nm {os.path.basename(student_file)} (checking it defines {symbol})"
@@ -86,7 +90,7 @@ def check_student_definition(student_file, symbol):
     return False
 
 
-def reference_archive():
+def reference_archive() -> Optional[str]:
     """Build (once) an archive of reference libft implementations to link last.
 
     libft's functions legitimately call each other - the subject says so
@@ -122,6 +126,7 @@ def reference_archive():
             ["cc", "-c", os.path.join(REFS_DIR, name), "-o", obj],
             capture_output=True,
             text=True,
+            timeout=60,
         )
         if result.returncode == 0:
             objects.append(obj)
@@ -129,7 +134,10 @@ def reference_archive():
     archive = os.path.join(build_dir, "libftref.a")
     if objects:
         subprocess.run(
-            ["ar", "rcs", archive] + objects, capture_output=True, text=True
+            ["ar", "rcs", archive] + objects,
+            capture_output=True,
+            text=True,
+            timeout=60,
         )
     atexit.register(shutil.rmtree, build_dir, True)
     _REF_ARCHIVE.append(archive if os.path.exists(archive) else None)
@@ -137,23 +145,24 @@ def reference_archive():
 
 
 def run_harness_cases(
-    student_file,
-    display_name,
-    function_name,
-    cases,
-    with_free_tracker=False,
-    extra_sources=None,
-    flags=None,
-    include_student_file=True,
-    symbol_name=None,
-    harness_source=None,
-):
-    """Compile <fn>_harness.c with the student's file and run one case per entry.
+    student_file: str,
+    display_name: str,
+    function_name: str,
+    cases: Sequence[Sequence[Any]],
+    with_free_tracker: bool = False,
+    extra_sources: Optional[Sequence[str]] = None,
+    flags: Optional[list[str]] = None,
+    include_student_file: bool = True,
+    symbol_name: Optional[str] = None,
+    harness_source: Optional[str] = None,
+) -> bool:
+    """Compile <fn>_harness.c with the student's file and run one case per
+    entry.
 
     Each case is (args, stdin, expected_stdout, description), optionally
-    followed by expected stderr and a per-case timeout; the harness selects behaviour from argv
-    and writes its result to stdout, which is compared byte for byte - and
-    so is stderr, when a case gives one.
+    followed by expected stderr and a per-case timeout; the harness selects
+    behaviour from argv and writes its result to stdout, which is compared byte
+    for byte - and so is stderr, when a case gives one.
 
     Unlike the Piscine modules, the binary is built into a temp directory
     rather than the module root. Those modules build into the module root
@@ -194,8 +203,9 @@ def run_harness_cases(
 
             if uses_restrict(student_file):
                 console.print(
-                    f"[deep_pink2]{os.path.basename(student_file)} uses `restrict`, "
-                    "which the subject forbids in your own prototypes.[/deep_pink2]",
+                    f"[deep_pink2]{os.path.basename(student_file)} uses"
+                    " `restrict`, which the subject forbids in your own"
+                    " prototypes.[/deep_pink2]",
                     highlight=False,
                 )
                 print_exercise_result(display_name, 0, len(cases))
@@ -244,7 +254,13 @@ def run_harness_cases(
             section = 'Allocation failures'
         elif display_name.endswith(' boundaries'):
             section = 'Boundary tests'
-        elif function_name in ('ft_isalpha', 'ft_isdigit', 'ft_isalnum', 'ft_isascii', 'ft_isprint'):
+        elif function_name in (
+            'ft_isalpha',
+            'ft_isdigit',
+            'ft_isalnum',
+            'ft_isascii',
+            'ft_isprint',
+        ):
             section = 'Character classification'
         elif function_name in ('ft_toupper', 'ft_tolower'):
             section = 'Character conversion'
@@ -257,7 +273,10 @@ def run_harness_cases(
             args, stdin, expected, description = case[:4]
             expected_err = case[4] if len(case) > 4 else None
             actual, err, _code = run_test_case(
-                exe_path, input_data=stdin, args=list(args), timeout=case[5] if len(case)>5 else 2
+                exe_path,
+                input_data=stdin,
+                args=list(args),
+                timeout=case[5] if len(case) > 5 else 2,
             )
             presentation = case_presentation(
                 function_name, args, description, expected, actual,
@@ -282,9 +301,12 @@ def run_harness_cases(
                     f"{description}: not as expected on stderr",
                     expected=expected_err,
                     actual=err,
-                    presentation=replace(presentation,
-                        expected=repr(expected_err), actual=repr(err),
-                        details=(('Stream', 'stderr'),)),
+                    presentation=replace(
+                        presentation,
+                        expected=repr(expected_err),
+                        actual=repr(err),
+                        details=(('Stream', 'stderr'),),
+                    ),
                 )
             else:
                 print_test_pass(i, success_message(
@@ -302,24 +324,45 @@ def run_harness_cases(
             if edge_cases:
                 edge_source = os.path.join(build_dir, "boundaries.c")
                 with open(edge_source, "w") as source:
-                    source.write(f'#define FT {function_name}\n#define KIND {KINDS[function_name]}\n'
-                                 + f'#include "{HARNESS}"\n')
+                    source.write(
+                        f'#define FT {function_name}\n#define KIND'
+                        f' {KINDS[function_name]}\n'
+                        + f'#include "{HARNESS}"\n'
+                    )
                 extension_ok = run_harness_cases(
-                    student_file, function_name + " boundaries", function_name, edge_cases,
-                    with_free_tracker=True, harness_source=edge_source)
+                    student_file,
+                    function_name + " boundaries",
+                    function_name,
+                    edge_cases,
+                    with_free_tracker=True,
+                    harness_source=edge_source,
+                )
         return passed_count == len(cases) and extension_ok
 
     finally:
         shutil.rmtree(build_dir, ignore_errors=True)
 
 
-def run_allocation_cases(student_file, function_name):
+def run_allocation_cases(student_file: str, function_name: str) -> bool:
     """Fail each allocation made by a constructor, then inspect ownership."""
     return run_harness_cases(
-        student_file, function_name + " allocation failures", function_name,
-        [([], None, "OK", "each malloc failure returns NULL and frees all partial results")],
+        student_file,
+        function_name + " allocation failures",
+        function_name,
+        [(
+            [],
+            None,
+            "OK",
+            "each malloc failure returns NULL and frees all partial results",
+        )],
         with_free_tracker=True,
-        flags=["-Wall", "-Wextra", "-Werror", "-I", ".",
-               "-DTEST_" + function_name.upper()],
+        flags=[
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-I",
+            ".",
+            "-DTEST_" + function_name.upper(),
+        ],
         harness_source=os.path.join(LIBFT_DIR, "allocation_harness.c"),
     )

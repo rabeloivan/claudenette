@@ -1,26 +1,12 @@
+from tests.case_kit import expected_check_factory
 from utils.runner import run_test_case
-from utils.ui import (
-    display_str,
-    print_exercise_result,
-    print_test_fail,
-    print_test_pass,
-)
+from utils.ui import display_str, print_exercise_result
 
 
-def run_shell00_ex00(student_file):
-    i = 0
-    passed = 0
-
-    def check(condition, description, expected=None, actual=None):
-        nonlocal i, passed
-        i += 1
-        if condition:
-            print_test_pass(i, f"{description} as expected")
-            passed += 1
-        else:
-            print_test_fail(
-                i, f"{description} not as expected", expected=expected, actual=actual
-            )
+def run_shell00_ex00(student_file: str) -> bool:
+    """Grade ex00, z."""
+    counter = [0, 0]
+    check = expected_check_factory(counter)
 
     # The timeout matters here specifically, not just as a generic safety
     # net: a FIFO with no active companion writer is a real, valid solution
@@ -42,6 +28,8 @@ def run_shell00_ex00(student_file):
             expected="Z\n",
             actual=actual,
         )
+
+    passed, i = counter
 
     print_exercise_result(student_file, passed, i)
     return passed == i

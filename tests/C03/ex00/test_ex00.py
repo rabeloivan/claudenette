@@ -12,11 +12,13 @@ from utils.ui import (
 )
 
 
-def sign(n):
+def sign(n: int) -> int:
+    """Return the sign of n: -1, 0 or 1."""
     return (n > 0) - (n < 0)
 
 
-def expected_cmp_sign(s1, s2):
+def expected_cmp_sign(s1: str, s2: str) -> int:
+    """Return the sign strcmp gives s1 and s2."""
     n = min(len(s1), len(s2))
     for i in range(n):
         if s1[i] != s2[i]:
@@ -24,7 +26,8 @@ def expected_cmp_sign(s1, s2):
     return sign(len(s1) - len(s2))
 
 
-def run_C03_ex00(student_file):
+def run_C03_ex00(student_file: str) -> bool:
+    """Grade ex00, ft_strcmp.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex00_harness.c")
     exe_path = "./strcmp"
@@ -76,7 +79,9 @@ def run_C03_ex00(student_file):
         sign_word = {1: "positive", 0: "zero", -1: "negative"}
         if actual_sign == expected_sign:
             print_test_pass(
-                i, f"{desc}: returned value's sign ({sign_word[actual_sign]}) as expected"
+                i,
+                f"{desc}: returned value's sign ({sign_word[actual_sign]}) as"
+                " expected",
             )
             passed_count += 1
         else:

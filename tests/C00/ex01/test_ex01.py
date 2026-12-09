@@ -10,7 +10,8 @@ from utils.ui import (
 )
 
 
-def run_C00_ex01(student_file):
+def run_C00_ex01(student_file: str) -> bool:
+    """Grade ex01, ft_print_alphabet.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex01_harness.c")
     exe_path = "./print_alphabet"
@@ -25,7 +26,9 @@ def run_C00_ex01(student_file):
     passed = False
 
     if actual == expected:
-        print_test_pass(1, f"ft_print_alphabet() called twice: output {actual} as expected")
+        print_test_pass(
+            1, f"ft_print_alphabet() called twice: output {actual} as expected"
+        )
         passed = True
     else:
         print_test_fail(

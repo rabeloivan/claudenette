@@ -3,7 +3,8 @@ from ..harness_runner import run_harness_cases
 FUNCTION = "ft_putchar_fd"
 
 
-def run_libft_ft_putchar_fd(student_file):
+def run_libft_ft_putchar_fd(student_file: str) -> bool:
+    """Grade ft_putchar_fd through its harness cases."""
     cases = [
         (["A", "1"], None, "A", "a letter on stdout"),
         (["\n", "1"], None, "\n", "a newline"),

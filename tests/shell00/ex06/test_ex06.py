@@ -3,18 +3,20 @@ import shutil
 import subprocess
 import tempfile
 
-from utils.ui import (
-    print_exercise_result,
-    print_test_fail,
-    print_test_pass,
-)
+from tests.case_kit import expected_check_factory
+from utils.ui import print_exercise_result
 
 from ...shell_utils import run_sh
 
 
-def _build_fixture_repo(scratch):
+def _build_fixture_repo(scratch: str) -> dict[str, str]:
+    """Create a repository with ignored files; return the environment git
+    ran with.
+    """
     env = {**os.environ}
-    subprocess.run(["git", "init", "-q"], cwd=scratch, env=env, check=True)
+    subprocess.run(
+        ["git", "init", "-q"], cwd=scratch, env=env, check=True, timeout=30
+    )
 
     with open(f"{scratch}/.gitignore", "w") as f:
         # "nothere.log" matches nothing on disk - must NOT be reported,
@@ -23,7 +25,13 @@ def _build_fixture_repo(scratch):
 
     with open(f"{scratch}/tracked.txt", "w") as f:
         f.write("kept\n")
-    subprocess.run(["git", "add", "tracked.txt", ".gitignore"], cwd=scratch, env=env, check=True)
+    subprocess.run(
+        ["git", "add", "tracked.txt", ".gitignore"],
+        cwd=scratch,
+        env=env,
+        check=True,
+        timeout=30,
+    )
 
     with open(f"{scratch}/debug.log", "w") as f:
         f.write("ignored file that exists\n")
@@ -34,24 +42,11 @@ def _build_fixture_repo(scratch):
     return env
 
 
-def run_shell00_ex06(student_file):
+def run_shell00_ex06(student_file: str) -> bool:
+    """Grade ex06, git_ignore.sh."""
     abs_file = os.path.abspath(student_file)
-    i = 0
-    passed = 0
-
-    def check(condition, description, expected=None, actual=None, show_value=None):
-        nonlocal i, passed
-        i += 1
-        if condition:
-            if show_value is not None:
-                print_test_pass(i, f"{description} {show_value} as expected")
-            else:
-                print_test_pass(i, f"{description} as expected")
-            passed += 1
-        else:
-            print_test_fail(
-                i, f"{description} not as expected", expected=expected, actual=actual
-            )
+    counter = [0, 0]
+    check = expected_check_factory(counter)
 
     scratch = tempfile.mkdtemp(prefix="claudenette_shell00_ex06_")
     try:
@@ -63,10 +58,13 @@ def run_shell00_ex06(student_file):
             capture_output=True,
             text=True,
             check=True,
+            timeout=30,
         ).stdout
         expected = set(line for line in expected_raw.splitlines() if line)
 
-        actual, err, code = run_sh(abs_file, interpreter="bash", cwd=scratch, env=env)
+        actual, err, code = run_sh(
+            abs_file, interpreter="bash", cwd=scratch, env=env
+        )
         actual_set = set(line for line in actual.splitlines() if line)
 
         check(
@@ -82,6 +80,8 @@ def run_shell00_ex06(student_file):
         )
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
+
+    passed, i = counter
 
     print_exercise_result(student_file, passed, i)
     return passed == i

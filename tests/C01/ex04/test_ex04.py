@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def run_C01_ex04(student_file):
+def run_C01_ex04(student_file: str) -> bool:
+    """Grade ex04, ft_ultimate_div_mod.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex04_harness.c")
     exe_path = "./ultimate_div_mod"
@@ -60,12 +61,16 @@ def run_C01_ex04(student_file):
         if err == "TIMEOUT":
             print_test_fail(total_count, f"{label}: hung (timed out)")
         elif code < 0:
-            print_test_fail(total_count, f"{label}: crashed", actual=f"signal {-code}")
+            print_test_fail(
+                total_count, f"{label}: crashed", actual=f"signal {-code}"
+            )
         else:
             print_test_pass(total_count, f"{label}: did not crash or hang")
             passed_count += 1
 
-    print_exercise_result("ex04/ft_ultimate_div_mod.c", passed_count, total_count)
+    print_exercise_result(
+        "ex04/ft_ultimate_div_mod.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)

@@ -1,9 +1,7 @@
 import glob
 import os
 import re
-
-INT_MIN = -2147483648
-INT_MAX = 2147483647
+from typing import Any, Optional
 
 from utils.compiler import compile_source
 from utils.functions import check_allowed_functions
@@ -14,10 +12,13 @@ from utils.ui import (
     display_str,
     print_command_execution,
     print_exercise_result,
-    print_rush00_summary,
     print_test_fail,
     print_test_pass,
 )
+from utils.summary import Summary, print_rush00_summary
+
+INT_MIN = -2147483648
+INT_MAX = 2147483647
 
 TEST_DIR = os.path.dirname(os.path.abspath(__file__))
 HARNESS = os.path.join(TEST_DIR, "rush_harness.c")
@@ -26,7 +27,7 @@ HARNESS = os.path.join(TEST_DIR, "rush_harness.c")
 # modulo, so a local run can't know in advance which one applies - see
 # run_C_rush00 below, which tests whichever rush0X.c file(s) actually exist).
 # (top_left, top_right), (bottom_left, bottom_right), fill char, middle char.
-VARIANTS = {
+VARIANTS: dict[int, dict[str, Any]] = {
     0: {"top": ("o", "o"), "bottom": ("o", "o"), "fill": "-", "mid": "|"},
     1: {"top": ("/", "\\"), "bottom": ("\\", "/"), "fill": "*", "mid": "*"},
     2: {"top": ("A", "A"), "bottom": ("C", "C"), "fill": "B", "mid": "B"},
@@ -35,7 +36,10 @@ VARIANTS = {
 }
 
 
-def expected_rush(variant, width, height):
+def expected_rush(variant: int, width: int, height: int) -> Optional[str]:
+    """Return the exact rush output for a variant, or None when the subject
+    leaves the dimensions undefined.
+    """
     # Undefined by the subject for non-positive dimensions - caller falls
     # back to a robustness-only check (no crash/hang) instead of an exact
     # output comparison.
@@ -61,7 +65,8 @@ def expected_rush(variant, width, height):
     return "\n".join(lines) + "\n"
 
 
-def discover_variants(student_dir):
+def discover_variants(student_dir: str) -> list[tuple[int, str]]:
+    """Return the rush0X.c variants in a directory, by number."""
     found = []
     for path in sorted(glob.glob(os.path.join(student_dir, "rush0*.c"))):
         match = re.fullmatch(r"rush0([0-4])\.c", os.path.basename(path))
@@ -70,14 +75,18 @@ def discover_variants(student_dir):
     return found
 
 
-def check_main_compiles(main_c, student_file, a_variant_file):
+def check_main_compiles(main_c: str, student_file: str,
+                        a_variant_file: str) -> bool:
+    """Check main.c once: present, norm-clean, write-only and compiling."""
     # main.c's own content is irrelevant to functional grading (the subject
     # says main() will be modified to test rush()), but it's
     # still a required turn-in file subject to the same "must compile or
     # score 0" gate - and its compilability doesn't depend on which variant
     # it's paired with, so this only needs to run once, not per-variant.
     if not os.path.exists(main_c):
-        print_test_fail(1, "main.c is missing from ex00/ (required turn-in file)")
+        print_test_fail(
+            1, "main.c is missing from ex00/ (required turn-in file)"
+        )
         return False
     norm_ok = check_norminette(main_c)
     fn_ok = check_allowed_functions(main_c, ["write"])
@@ -90,13 +99,18 @@ def check_main_compiles(main_c, student_file, a_variant_file):
         os.remove(exe_path)
     ok = norm_ok and fn_ok and compiled
     if ok:
-        print_test_pass(1, "main.c compiles cleanly with ft_putchar.c and a rush0X.c")
+        print_test_pass(
+            1, "main.c compiles cleanly with ft_putchar.c and a rush0X.c"
+        )
     else:
-        print_test_fail(1, "main.c has a norm, allowed-function, or compile problem")
+        print_test_fail(
+            1, "main.c has a norm, allowed-function, or compile problem"
+        )
     return ok
 
 
-def run_variant(student_file, variant, variant_file):
+def run_variant(student_file: str, variant: int, variant_file: str) -> bool:
+    """Grade one variant's rush function."""
     filename = os.path.basename(variant_file)
     norm_ok = check_norminette(variant_file)
     fn_ok = check_allowed_functions(variant_file, ["write"])
@@ -112,7 +126,16 @@ def run_variant(student_file, variant, variant_file):
 
     print_command_execution(f"{exe_path} <x> <y>")
 
-    shape_cases = [(5, 3), (5, 1), (1, 1), (1, 5), (4, 4), (10, 1), (1, 10), (7, 7)]
+    shape_cases = [
+        (5, 3),
+        (5, 1),
+        (1, 1),
+        (1, 5),
+        (4, 4),
+        (10, 1),
+        (1, 10),
+        (7, 7),
+    ]
     # Never specified by the subject what a non-positive or extreme
     # dimension should print - only that rush() "must never crash or enter
     # an infinite loop" - so these are checked for robustness only, not
@@ -136,16 +159,28 @@ def run_variant(student_file, variant, variant_file):
         actual, err, code = run_test_case(exe_path, args=[str(w), str(h)])
         desc = f"rush({w}, {h}) [rush0{variant}]"
         if actual == expected:
-            print_test_pass(i, f"{desc}: shape {display_str(actual)} as expected")
+            print_test_pass(
+                i, f"{desc}: shape {display_str(actual)} as expected"
+            )
             passed_count += 1
         else:
-            print_test_fail(i, f"{desc}: shape not as expected", expected=expected, actual=actual)
+            print_test_fail(
+                i,
+                f"{desc}: shape not as expected",
+                expected=expected,
+                actual=actual,
+            )
 
     for j, (w, h) in enumerate(robustness_cases, len(shape_cases) + 1):
-        actual, err, code = run_test_case(exe_path, args=[str(w), str(h)], timeout=2)
+        actual, err, code = run_test_case(
+            exe_path, args=[str(w), str(h)], timeout=2
+        )
         desc = f"rush({w}, {h}) [rush0{variant}, edge-value dimension]"
         if err == "TIMEOUT":
-            print_test_fail(j, f"{desc} hung (timed out) - must never enter an infinite loop")
+            print_test_fail(
+                j,
+                f"{desc} hung (timed out) - must never enter an infinite loop",
+            )
         elif code < 0:
             print_test_fail(j, f"{desc} crashed (signal {-code})")
         else:
@@ -160,7 +195,8 @@ def run_variant(student_file, variant, variant_file):
     return passed_count == total_count and norm_ok and fn_ok
 
 
-def compute_rush00_score(variant_results):
+def compute_rush00_score(variant_results: list[tuple[int, bool]]) -> int:
+    """Return the rush00 score from the variants that passed."""
     # Real grading anchors "the actual exercise" at whichever variant a
     # team was actually assigned, then walks onward through the others in
     # order - "if you don't get the actual exercise, the next one won't
@@ -187,7 +223,21 @@ def compute_rush00_score(variant_results):
     return int(100 + (streak - 1) * 6.25)
 
 
-def run_C_rush00(student_file, precheck_ok=True):
+# The Summary of the last block this runner printed. run_func returns only a
+# bool, so grading pulls the score through tests.rush00.get_summary() (--format
+# json).
+SUMMARY: list[Summary] = []
+
+
+def last_summary() -> Optional[Summary]:
+    """Return the last rush00 summary, if any."""
+    return SUMMARY[-1] if SUMMARY else None
+
+
+def run_C_rush00(student_file: str, precheck_ok: bool = True) -> bool:
+    """Grade rush00: every rush0X.c variant found, with ft_putchar.c and
+    main.c.
+    """
     # precheck_ok is main.py's norminette + allowed-functions verdict. rush00
     # is the one project that prints its own Result/Final score/Status block
     # instead of main.py's generic one, so unless that verdict reaches here
@@ -203,11 +253,13 @@ def run_C_rush00(student_file, precheck_ok=True):
 
     if not variants:
         print_test_fail(
-            1, "no rush0X.c file found in ex00/ (expected one of rush00.c..rush04.c)"
+            1,
+            "no rush0X.c file found in ex00/ (expected one of"
+            " rush00.c..rush04.c)",
         )
         print_exercise_result("ex00/rush0X.c", 0, 1)
         if precheck_ok:
-            print_rush00_summary([], 0)
+            SUMMARY.append(print_rush00_summary([], 0))
         return False
 
     with case_section('main.c'):
@@ -227,6 +279,6 @@ def run_C_rush00(student_file, precheck_ok=True):
     # still useful diagnostic information on its own.
     score = compute_rush00_score(variant_results) if main_ok else 0
     if precheck_ok:
-        print_rush00_summary(variant_results, score)
+        SUMMARY.append(print_rush00_summary(variant_results, score))
 
     return score > 0

@@ -18,9 +18,9 @@ static void	print_list(t_list *lst)
 	}
 }
 
-/* Nodes are built by hand, not via ft_lstnew, so this grades ft_lstadd_back alone.
- * Case 0 starts from an empty list, which is where the two-pointer handling
- * usually breaks: *lst is NULL and must become the new node. */
+/* Nodes are built by hand, not via ft_lstnew, so this grades ft_lstadd_back
+* alone. Case 0 starts from an empty list, which is where the two-pointer
+* handling usually breaks: *lst is NULL and must become the new node. */
 int	main(int argc, char **argv)
 {
 	t_list	a;

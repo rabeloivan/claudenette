@@ -1,9 +1,12 @@
-"""Defined inputs from Growing Code 3.0, ordered from examples to boundaries."""
+"""Defined inputs from Growing Code 3.0, ordered from examples to
+boundaries."""
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
 class Case:
+    """One run of an exercise: description, stdin, arguments and output."""
+
     description: str
     stdin: str = ''
     arguments: tuple = ()
@@ -17,13 +20,27 @@ NAMES = (
 )
 
 
-def cases(name):
+def cases(name: str) -> list[Case]:
+    """Return the cases of an exercise."""
     if name == NAMES[0]:
         return [Case('welcome message', output='Hello, Garden Community!\n')]
     if name == NAMES[1]:
-        return [Case(f'garden name {value!r}', value + '\n', output=(
-            f'Enter garden name: Garden: {value}\nStatus: Growing well!\n'))
-            for value in ('Community Garden', 'Rose', 'Garden 42', 'Jardim do João')]
+        return [
+            Case(
+                f'garden name {value!r}',
+                value + '\n',
+                output=(
+                    f'Enter garden name: Garden: {value}\nStatus: Growing'
+                    ' well!\n'
+                ),
+            )
+            for value in (
+                'Community Garden',
+                'Rose',
+                'Garden 42',
+                'Jardim do João',
+            )
+        ]
     if name == NAMES[2]:
         return [Case(f'plot {a} by {b}, area {a * b}', f'{a}\n{b}\n', output=(
             f'Enter length: Enter width: Plot area: {a * b}\n'))
@@ -37,15 +54,37 @@ def cases(name):
                 for a, b, c in ((5, 8, 3), (1, 2, 4), (0, 0, 0), (9, 0, 0),
                                 (0, 9, 0), (0, 0, 9), (12000, 34000, 56000))]
     if name == NAMES[4]:
-        return [Case(f'plant age {age} days', f'{age}\n', output=(
-            'Enter plant age in days: ' + ('Plant is ready to harvest!\n'
-            if age > 60 else 'Plant needs more time to grow.\n')))
-            for age in (75, 45, 0, 59, 60, 61, 10000)]
+        return [
+            Case(
+                f'plant age {age} days',
+                f'{age}\n',
+                output=(
+                    'Enter plant age in days: '
+                    + (
+                        'Plant is ready to harvest!\n'
+                        if age > 60
+                        else 'Plant needs more time to grow.\n'
+                    )
+                ),
+            )
+            for age in (75, 45, 0, 59, 60, 61, 10000)
+        ]
     if name == NAMES[5]:
-        return [Case(f'{days} days since watering', f'{days}\n', output=(
-            'Days since last watering: ' + ('Water the plants!\n'
-            if days > 2 else 'Plants are fine\n')))
-            for days in (4, 1, 0, 2, 3, 10000)]
+        return [
+            Case(
+                f'{days} days since watering',
+                f'{days}\n',
+                output=(
+                    'Days since last watering: '
+                    + (
+                        'Water the plants!\n'
+                        if days > 2
+                        else 'Plants are fine\n'
+                    )
+                ),
+            )
+            for days in (4, 1, 0, 2, 3, 10000)
+        ]
     if name in NAMES[6:8]:
         return [Case(f'count {days} days, then announce harvest', f'{days}\n',
                      output='Days until harvest: ' + ''.join(
@@ -64,7 +103,12 @@ def cases(name):
                        'area': f'covers {quantity} square meters'}
             output = (f'{seed.capitalize()} seeds: {endings[unit]}\n'
                       if unit in endings else 'Unknown unit type\n')
-            result.append(Case(f'seed inventory ({seed!r}, {quantity}, {unit!r})',
-                               arguments=(seed, quantity, unit), output=output))
+            result.append(
+                Case(
+                    f'seed inventory ({seed!r}, {quantity}, {unit!r})',
+                    arguments=(seed, quantity, unit),
+                    output=output,
+                )
+            )
         return result
     raise ValueError(f'Unknown function {name}')

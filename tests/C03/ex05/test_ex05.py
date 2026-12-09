@@ -14,7 +14,9 @@ from utils.ui import (
 DUMP_LEN = 512
 
 
-def expected_strlcat(dest_initial, src, size):
+def expected_strlcat(dest_initial: str, src: str,
+                     size: int) -> tuple[int, str]:
+    """Return ft_strlcat's expected result and destination buffer."""
     dst_len = len(dest_initial)
     if size <= dst_len:
         # strlcat(3): "if strlcat() traverses size characters without finding
@@ -34,7 +36,8 @@ def expected_strlcat(dest_initial, src, size):
     return total, dump
 
 
-def run_C03_ex05(student_file):
+def run_C03_ex05(student_file: str) -> bool:
+    """Grade ex05, ft_strlcat.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex05_harness.c")
     exe_path = "./strlcat"
@@ -68,8 +71,8 @@ def run_C03_ex05(student_file):
         input_str = f"{size}\n{len(dest_initial)}\n{dest_initial}{src}"
         actual, err, code = run_test_case(exe_path, input_data=input_str)
         desc = (
-            f"ft_strlcat(dest={display_str(dest_initial)}, src={display_str(src)}, "
-            f"size={size})"
+            f"ft_strlcat(dest={display_str(dest_initial)},"
+            f" src={display_str(src)}, size={size})"
         )
 
         ret_str = actual[:10]
@@ -84,15 +87,16 @@ def run_C03_ex05(student_file):
 
         if ret_ok and dump_ok:
             print_test_pass(
-                i, f"{desc}: return value and appended/bounded dest as expected"
+                i,
+                f"{desc}: return value and appended/bounded dest as expected",
             )
             passed_count += 1
         elif not ret_ok:
             print_test_fail(
                 i,
-                f"{desc}: return value not as expected (strlen(initial dest) + "
-                "strlen(src) whatever is truncated - or size + strlen(src) when "
-                "size is no larger than dest)",
+                f"{desc}: return value not as expected (strlen(initial dest) +"
+                " strlen(src) whatever is truncated - or size + strlen(src)"
+                " when size is no larger than dest)",
                 expected=expected_len,
                 actual=ret_val,
             )

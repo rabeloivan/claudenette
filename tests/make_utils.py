@@ -5,9 +5,11 @@ import shutil
 import stat
 import subprocess
 import tempfile
+from typing import Iterator, Optional
+from utils.runner import run_capped
 
 
-def _not_regular(directory, names):
+def _not_regular(directory: str, names: list[str]) -> list[str]:
     """Skip .git and special files (a FIFO would block the copy)."""
     skipped = []
     for name in names:
@@ -22,8 +24,9 @@ def _not_regular(directory, names):
 
 
 @contextlib.contextmanager
-def scratch_exercise(student_file):
-    """Yield the same file inside a copy of its exercise, as Libft and ft_printf build.
+def scratch_exercise(student_file: str) -> Iterator[str]:
+    """Yield the same file inside a copy of its exercise, as Libft and
+    ft_printf build.
 
     Builds, `make fclean` and cleanup then happen in the copy, so grading never
     creates or deletes anything in the student's tree.
@@ -35,7 +38,8 @@ def scratch_exercise(student_file):
         yield os.path.join(copy, os.path.basename(student_file))
 
 
-def run_make(student_dir, *targets, timeout=30):
+def run_make(student_dir: str, *targets: str,
+             timeout: float = 30) -> subprocess.CompletedProcess:
     """`make <targets>` in the student's directory, never raising.
 
     A Makefile that hangs is the student's failure, not claudenette's: a
@@ -43,7 +47,7 @@ def run_make(student_dir, *targets, timeout=30):
     grader, so it comes back here as exit -1 with "TIMEOUT" on stderr.
     """
     try:
-        return subprocess.run(
+        return run_capped(
             ["make", *targets],
             cwd=student_dir,
             capture_output=True,
@@ -51,14 +55,25 @@ def run_make(student_dir, *targets, timeout=30):
             timeout=timeout,
         )
     except subprocess.TimeoutExpired:
-        return subprocess.CompletedProcess(["make", *targets], -1, stdout="", stderr="TIMEOUT")
+        return subprocess.CompletedProcess(
+            ["make", *targets], -1, stdout="", stderr="TIMEOUT"
+        )
 
 
-def _objects(student_dir):
-    return sorted(glob.glob(os.path.join(student_dir, "**", "*.o"), recursive=True))
+def _objects(student_dir: str) -> list[str]:
+    """Return the object files under a directory."""
+    return sorted(
+        glob.glob(os.path.join(student_dir, "**", "*.o"), recursive=True)
+    )
 
 
-def check_makefile_rules(student_dir, binary_name, build_rule="all", clean=True, fclean=True):
+def check_makefile_rules(
+    student_dir: str,
+    binary_name: str,
+    build_rule: Optional[str] = "all",
+    clean: bool = True,
+    fclean: bool = True,
+) -> list[tuple[bool, str, str, str]]:
     """Run the rules a subject names and check each one does its job.
 
     C10 ("a Makefile with the following rules: all, clean, fclean"), rush02
@@ -77,20 +92,22 @@ def check_makefile_rules(student_dir, binary_name, build_rule="all", clean=True,
       enough: a name listed only in .PHONY is a target to make with nothing to
       do, so `make clean` exits 0 ("Nothing to be done") - and `make -n clean`
       prints that same line on stdout, so it cannot tell a real rule apart
-      either. A Makefile that leaves no objects has nothing to clean and passes.
+      either. A Makefile that leaves no objects has nothing to clean and
+      passes.
     - `fclean` has to remove the binary.
 
     Returns [(passed, description, expected, actual), ...] for the caller to
     fold into its own check() counter.
     """
     binary_path = os.path.join(student_dir, binary_name)
-    results = []
+    results: list[tuple[bool, str, str, str]] = []
 
     run_make(student_dir, "fclean")
     if os.path.exists(binary_path):
         os.remove(binary_path)
 
-    # build_rule=None is the default target: C11 ex05's transcript just says `make`.
+    # build_rule=None is the default target: C11 ex05's transcript just says
+    # `make`.
     result = run_make(student_dir, *([build_rule] if build_rule else []))
     built = result.returncode == 0 and os.path.exists(binary_path)
     shown = f"make {build_rule}" if build_rule else "make"
@@ -115,29 +132,48 @@ def check_makefile_rules(student_dir, binary_name, build_rule="all", clean=True,
             objects = _objects(student_dir)
         result = run_make(student_dir, "clean")
         left = _objects(student_dir) if objects else []
-        results.append((
-            result.returncode == 0 and not left,
-            "`make clean` exists and removes the object files",
-            "exit 0, no .o left",
-            "exit %d, %s (%s)" % (
-                result.returncode,
-                ("left: " + ", ".join(os.path.relpath(p, student_dir) for p in left))
-                if left else "no .o left",
-                result.stderr.strip() or "no stderr",
-            ),
-        ))
+        results.append(
+            (
+                result.returncode == 0 and not left,
+                "`make clean` exists and removes the object files",
+                "exit 0, no .o left",
+                "exit %d, %s (%s)"
+                % (
+                    result.returncode,
+                    (
+                        (
+                            "left: "
+                            + ", ".join(
+                                os.path.relpath(p, student_dir) for p in left
+                            )
+                        )
+                        if left
+                        else "no .o left"
+                    ),
+                    result.stderr.strip() or "no stderr",
+                ),
+            )
+        )
 
     if fclean:
         result = run_make(student_dir, "fclean")
-        results.append((
-            result.returncode == 0 and not os.path.exists(binary_path),
-            f"`make fclean` succeeds and removes {binary_name}",
-            f"exit 0, {binary_name} gone",
-            "exit %d, %s (%s)" % (
-                result.returncode,
-                binary_name + (" still present" if os.path.exists(binary_path) else " gone"),
-                result.stderr.strip() or "no stderr",
-            ),
-        ))
+        results.append(
+            (
+                result.returncode == 0 and not os.path.exists(binary_path),
+                f"`make fclean` succeeds and removes {binary_name}",
+                f"exit 0, {binary_name} gone",
+                "exit %d, %s (%s)"
+                % (
+                    result.returncode,
+                    binary_name
+                    + (
+                        " still present"
+                        if os.path.exists(binary_path)
+                        else " gone"
+                    ),
+                    result.stderr.strip() or "no stderr",
+                ),
+            )
+        )
 
     return results

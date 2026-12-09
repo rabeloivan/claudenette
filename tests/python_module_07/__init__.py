@@ -1,6 +1,8 @@
 """DataDeck / Python Module 07, local subject version 3.0."""
 from functools import partial
 
+from utils.spec import TestMap
+
 from .checks import check_prechecks, entries, root_allowed
 from .runner import run_package
 
@@ -8,11 +10,12 @@ __all__ = ['get_mapping', 'check_prechecks']
 PRESERVE_ORDER = True
 
 
-def get_mapping():
+def get_mapping() -> TestMap:
+    """Return the Module 07 mapping, one entry per exercise."""
     # One tree at the repository root: three packages with their root scripts.
     # Every entry checks the whole tree against the same list.
     allowed = root_allowed()
-    mapping = {}
+    mapping: TestMap = {}
     for index, (label, key, files) in enumerate(entries()):
         mapping[key] = (
             label, partial(_package, index=index, label=label), [], {
@@ -27,7 +30,8 @@ def get_mapping():
     return mapping
 
 
-def _package(path, *, index, label):
+def _package(path: str, *, index: int, label: str) -> bool:
+    """Grade the package entry at index under its label."""
     return run_package(index, label)
 
 

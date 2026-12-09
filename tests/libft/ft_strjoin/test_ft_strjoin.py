@@ -12,7 +12,8 @@ CASES = [
 ]
 
 
-def run_libft_ft_strjoin(student_file):
+def run_libft_ft_strjoin(student_file: str) -> bool:
+    """Grade ft_strjoin: its harness cases, then its allocation failures."""
     cases = [
         ([s1, s2], None, "[" + s1 + s2 + "]", f"ft_strjoin of {description}")
         for s1, s2, description in CASES

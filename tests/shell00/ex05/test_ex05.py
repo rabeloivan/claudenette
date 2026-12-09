@@ -3,7 +3,8 @@ import shutil
 import subprocess
 import tempfile
 
-from utils.ui import print_exercise_result, print_test_fail, print_test_pass
+from tests.case_kit import expected_check_factory
+from utils.ui import print_exercise_result
 
 from ...shell_utils import run_sh
 
@@ -15,34 +16,39 @@ GIT_ENV_NAME = {
 }
 
 
-def _build_fixture_repo(scratch):
+def _build_fixture_repo(scratch: str) -> dict[str, str]:
+    """Create a repository with commits; return the environment git ran
+    with.
+    """
     env = {**os.environ, **GIT_ENV_NAME}
-    subprocess.run(["git", "init", "-q"], cwd=scratch, env=env, check=True)
+    subprocess.run(
+        ["git", "init", "-q"], cwd=scratch, env=env, check=True, timeout=30
+    )
     for n in range(7):
         with open(f"{scratch}/file{n}.txt", "w") as f:
             f.write(f"content {n}\n")
-        subprocess.run(["git", "add", f"file{n}.txt"], cwd=scratch, env=env, check=True)
         subprocess.run(
-            ["git", "commit", "-q", "-m", f"commit {n}"], cwd=scratch, env=env, check=True
+            ["git", "add", f"file{n}.txt"],
+            cwd=scratch,
+            env=env,
+            check=True,
+            timeout=30,
+        )
+        subprocess.run(
+            ["git", "commit", "-q", "-m", f"commit {n}"],
+            cwd=scratch,
+            env=env,
+            check=True,
+            timeout=30,
         )
     return env
 
 
-def run_shell00_ex05(student_file):
+def run_shell00_ex05(student_file: str) -> bool:
+    """Grade ex05, git_commit.sh."""
     abs_file = os.path.abspath(student_file)
-    i = 0
-    passed = 0
-
-    def check(condition, description, expected=None, actual=None):
-        nonlocal i, passed
-        i += 1
-        if condition:
-            print_test_pass(i, f"{description} as expected")
-            passed += 1
-        else:
-            print_test_fail(
-                i, f"{description} not as expected", expected=expected, actual=actual
-            )
+    counter = [0, 0]
+    check = expected_check_factory(counter)
 
     scratch = tempfile.mkdtemp(prefix="claudenette_shell00_ex05_")
     try:
@@ -54,9 +60,12 @@ def run_shell00_ex05(student_file):
             capture_output=True,
             text=True,
             check=True,
+            timeout=30,
         ).stdout.strip("\n")
 
-        actual, err, code = run_sh(abs_file, interpreter="bash", cwd=scratch, env=env)
+        actual, err, code = run_sh(
+            abs_file, interpreter="bash", cwd=scratch, env=env
+        )
         actual_stripped = actual.rstrip("\n")
         check(
             actual_stripped == expected,
@@ -66,6 +75,8 @@ def run_shell00_ex05(student_file):
         )
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
+
+    passed, i = counter
 
     print_exercise_result(student_file, passed, i)
     return passed == i

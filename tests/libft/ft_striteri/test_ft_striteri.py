@@ -1,3 +1,5 @@
+from typing import Any
+
 from ..harness_runner import run_harness_cases
 
 FUNCTION = "ft_striteri"
@@ -11,7 +13,8 @@ CASES = [
 ]
 
 
-def _mapped(text):
+def _mapped(text: str) -> Any:
+    """Return text with even indices uppercased and odd ones lowercased."""
     # f uppercases at even indices and lowercases at odd ones, so the expected
     # value depends on the index as well as the character.
     out = []
@@ -23,7 +26,8 @@ def _mapped(text):
     return "".join(out)
 
 
-def run_libft_ft_striteri(student_file):
+def run_libft_ft_striteri(student_file: str) -> bool:
+    """Grade ft_striteri through its harness cases."""
     cases = [
         ([text], None, _mapped(text), "ft_striteri over %s" % description)
         for text, description in CASES

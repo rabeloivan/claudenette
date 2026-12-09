@@ -1,3 +1,6 @@
+
+from utils.spec import TestMap
+
 from .ex00.test_ex00 import run_C11_ex00
 from .ex01.test_ex01 import run_C11_ex01
 from .ex02.test_ex02 import run_C11_ex02
@@ -8,7 +11,8 @@ from .ex06.test_ex06 import run_C11_ex06
 from .ex07.test_ex07 import run_C11_ex07
 
 
-def get_mapping():
+def get_mapping() -> TestMap:
+    """Return the C11 mapping, one entry per exercise."""
     return {
         "ex00/ft_foreach.c": ("ex00", run_C11_ex00, []),
         "ex01/ft_map.c": ("ex01", run_C11_ex01, ["malloc"]),

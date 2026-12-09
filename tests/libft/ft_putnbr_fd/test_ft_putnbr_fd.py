@@ -1,3 +1,5 @@
+from typing import Any
+
 from ..harness_runner import run_harness_cases
 
 FUNCTION = "ft_putnbr_fd"
@@ -15,12 +17,20 @@ CASES = [
 ]
 
 
-def run_libft_ft_putnbr_fd(student_file):
-    cases = [
+def run_libft_ft_putnbr_fd(student_file: str) -> bool:
+    """Grade ft_putnbr_fd through its harness cases."""
+    cases: list[tuple[Any, ...]] = [
         ([value, "1"], None, expected, f"ft_putnbr_fd of {description}")
         for value, expected, description in CASES
     ]
     # Staying off stdout is half of it - see ft_putstr_fd's case.
-    cases.append((["42", "2"], None, "[]", "fd 2: the number on stderr, nothing on stdout",
-                  "42"))
+    cases.append(
+        (
+            ["42", "2"],
+            None,
+            "[]",
+            "fd 2: the number on stderr, nothing on stdout",
+            "42",
+        )
+    )
     return run_harness_cases(student_file, FUNCTION, FUNCTION, cases)

@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def run_C01_ex00(student_file):
+def run_C01_ex00(student_file: str) -> bool:
+    """Grade ex00, ft_ft.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex00_harness.c")
     exe_path = "./ft"
@@ -34,7 +35,9 @@ def run_C01_ex00(student_file):
     total_count = len(test_cases)
 
     for i, (initial_val, expected) in enumerate(test_cases, 1):
-        actual, err, code = run_test_case(exe_path, input_data=str(initial_val))
+        actual, err, code = run_test_case(
+            exe_path, input_data=str(initial_val)
+        )
         desc = f"ft_ft(nbr={initial_val})"
 
         if actual == expected:
@@ -42,7 +45,10 @@ def run_C01_ex00(student_file):
             passed_count += 1
         else:
             print_test_fail(
-                i, f"{desc}: set nbr not as expected", expected=expected, actual=actual
+                i,
+                f"{desc}: set nbr not as expected",
+                expected=expected,
+                actual=actual,
             )
 
     total_count += 1
@@ -50,7 +56,9 @@ def run_C01_ex00(student_file):
     if err == "TIMEOUT":
         print_test_fail(total_count, "nbr=NULL: hung (timed out)")
     elif code < 0:
-        print_test_fail(total_count, "nbr=NULL: crashed", actual=f"signal {-code}")
+        print_test_fail(
+            total_count, "nbr=NULL: crashed", actual=f"signal {-code}"
+        )
     else:
         print_test_pass(total_count, "nbr=NULL: did not crash or hang")
         passed_count += 1

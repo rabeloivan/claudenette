@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
@@ -13,7 +14,8 @@ C12_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")
 
 
-def run_C12_ex08(student_file):
+def run_C12_ex08(student_file: str) -> bool:
+    """Grade ex08, ft_list_reverse.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex08_harness.c")
     exe_path = "./list_reverse"
@@ -41,7 +43,7 @@ def run_C12_ex08(student_file):
         actual, err, code = run_test_case(exe_path, input_data=input_str)
         desc = f"ft_list_reverse(list of {tab})"
 
-        actual_vals = None
+        actual_vals: Optional[list[int]] = None
         if actual == "" and not expected:
             actual_vals = []
         else:
@@ -51,7 +53,9 @@ def run_C12_ex08(student_file):
                 actual_vals = None
 
         if actual_vals == expected:
-            print_test_pass(i, f"{desc}: resulting list {actual_vals} as expected")
+            print_test_pass(
+                i, f"{desc}: resulting list {actual_vals} as expected"
+            )
             passed_count += 1
         else:
             print_test_fail(

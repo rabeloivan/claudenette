@@ -74,10 +74,10 @@ compdef _gnu_generic claudenette
 EOF
 source ~/.zshrc
 # bash
-echo 'complete -W "--compact --skip-norm --skip-fn --version --help" claudenette' >> ~/.bashrc && source ~/.bashrc
+echo 'complete -W "--compact --mandatory --bonus --skip-norm --skip-flake8 --skip-mypy --skip-fn --skip-extra --format --version --help" claudenette' >> ~/.bashrc && source ~/.bashrc
 # fish: first delete the alias line from ~/.config/fish/config.fish, then
 echo 'function claudenette; python3 ~/claudenette/main.py $argv; end' >> ~/.config/fish/config.fish
-echo 'complete -c claudenette -f -a "--compact --skip-norm --skip-fn --version --help"' >> ~/.config/fish/config.fish
+echo 'complete -c claudenette -f -a "--compact --mandatory --bonus --skip-norm --skip-flake8 --skip-mypy --skip-fn --skip-extra --format --version --help"' >> ~/.config/fish/config.fish
 ```
 
 ## Usage
@@ -100,13 +100,23 @@ scores only what it ran: run the whole project to know where you stand.
 | Option | Effect |
 | --- | --- |
 | `--compact` | Show the summary table only, without the details of each case |
-| `--skip-norm` | Do not run norminette (refused where no norminette check runs, such as shell and Python exercises) |
+| `--mandatory` | Grade only the mandatory part (projects with a bonus) |
+| `--bonus` | Grade only the bonus part; the status is then `UNKNOWN`, since the mandatory part is not graded |
+| `--skip-norm` | Do not run norminette (C projects) |
+| `--skip-flake8` | Do not run flake8 (Python projects) |
+| `--skip-mypy` | Do not run mypy (Python projects that use it) |
 | `--skip-fn` | Do not check for forbidden functions |
+| `--skip-extra` | Do not check for files the subject does not ask you to turn in |
+| `--format json` | Print one JSON document (each exercise's status, the score, the status) instead of the report |
 | `--version` | Print the Claudenette version and exit |
 | `--help` | Show the options and exit |
 
 Without `--compact`, every case is shown with what was called, what was expected
 and what your code returned.
+
+A `--skip-` option marks the exercises it affects `SKIPPED` and the status `UNKNOWN`,
+never `PASSED`. An option that does not apply to the project, such as `--skip-mypy` on
+C00 or `--bonus` on a project without a bonus, stops the run with a message.
 
 ## Supported Projects
 
@@ -219,6 +229,8 @@ and what your code returned.
 | --- | --- | --- |
 | Inception *(preview)* | `inception` | Read from its files, never started: the Makefile, `docker-compose.yml` (services, own images, restart, network, nginx alone on 443, named volumes in `/home/<login>/data`, `.env`), every Dockerfile (penultimate stable Debian or Alpine, no password, no `tail -f` or endless loop, TLSv1.2/1.3), `USER_DOC.md` and `DEV_DOC.md`, and no credentials tracked by git |
 | treenity *(preview)* | `treenity`, `tree_nity` or `tree-nity` | Your git history against the subject's gitinette rules; then `make`, `make test`, `re` and `clean` in a scratch copy (C++17 or Go); then `./server` and `./client` driven through the exact commands, stdout and exit codes (the subject's example, errors and their precedence, offsets, raw mode, ordering, two servers, SIGTERM with no IPC resource left); then the subject's fish and aquarium. Not checked: the hand-written client hashmap, the thread or goroutine per topic and the prefix structure. The last part needs Linux and the subject's `tree-nity-attachments.tar.gz` in `~/claudenette/tests/treenity/data` |
+| The Answer Protocol (1.4) *(preview)* | `tap`, `the-answer-protocol` or `the_answer_protocol` | The server is started with your `make run-server` and driven over TCP with RFC 42TAP: the world is walked with LOOK and MOVE, then commands, events between clients, framing and disconnects. Needs `make` and your language's toolchain |
+| Agent Smith (1.1) *(preview)* | `agent-smith`, `agent_smith` or `agentsmith` | Your `pyproject.toml`, the subject's models and the forbidden libraries are read; then your MCP tool servers are driven over stdio, your sandbox is probed (imports, paths, network, builtins, timeout, memory) and your MBPP agent runs against a local scripted model. Not checked: real LLM providers and the SWE-bench Docker images. Needs `uv`, `git` and your project run once with internet (`uv sync`) so its packages are cached; the memory limit is checked only on Linux |
 
 </details>
 
@@ -246,7 +258,7 @@ with the case number and your reasoning, and we will check it and fix the module
 | `MYPY ERR` | mypy found a type error the subject does not ask you to keep (Python modules) |
 | `EXTRA FILES` | Files the subject does not ask you to turn in |
 | `ABSENT` | A file you must turn in is missing |
-| `SKIPPED` | Passed what ran, but you skipped a check with `--skip-norm` or `--skip-fn` |
+| `SKIPPED` | Passed what ran, but you skipped a check with a `--skip-` option |
 | `UNKNOWN` | A required check could not run reliably here (no score is given), or a check found something the subject does not rule on (shown as `?`, the score is given) |
 | `CRASH` | Claudenette itself failed. That is our bug, not necessarily yours |
 
@@ -260,7 +272,7 @@ no matter how many later exercises pass, so fix them in order. `PASSED` starts a
 **Bonus.** A bonus is graded only when the mandatory part is 100%. If the mandatory
 part is `UNKNOWN`, the bonus is `UNKNOWN` too. A complete bonus
 gives 125/100; one of ft_printf's two bonus groups alone gives 112/100.
-With `--skip-norm` or `--skip-fn` the bonus is still graded, but it adds no points
+With a `--skip-` option the bonus is still graded, but it adds no points
 and the status is `UNKNOWN`.
 
 **Exit code.** `0` for `PASSED`, `1` for `FAILED`, `2` when there is no verdict.

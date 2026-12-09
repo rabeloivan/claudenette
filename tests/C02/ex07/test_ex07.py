@@ -12,7 +12,8 @@ from utils.ui import (
 )
 
 
-def expected_upcase(s):
+def expected_upcase(s: str) -> str:
+    """Return s with its ASCII letters uppercased."""
     result = []
     for c in s:
         if "a" <= c <= "z":
@@ -22,7 +23,8 @@ def expected_upcase(s):
     return "".join(result)
 
 
-def run_C02_ex07(student_file):
+def run_C02_ex07(student_file: str) -> bool:
+    """Grade ex07, ft_strupcase.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex07_harness.c")
     exe_path = "./strupcase"
@@ -57,14 +59,21 @@ def run_C02_ex07(student_file):
 
         if ptr_ok and content == expected:
             print_test_pass(
-                i, f"{desc}: return value and content {display_str(content)} as expected"
+                i,
+                f"{desc}: return value and content {display_str(content)} as"
+                " expected",
             )
             passed_count += 1
         elif not ptr_ok:
-            print_test_fail(i, f"{desc}: did not return str (return value mismatch)")
+            print_test_fail(
+                i, f"{desc}: did not return str (return value mismatch)"
+            )
         else:
             print_test_fail(
-                i, f"{desc}: content not as expected", expected=expected, actual=content
+                i,
+                f"{desc}: content not as expected",
+                expected=expected,
+                actual=content,
             )
 
     print_exercise_result("ex07/ft_strupcase.c", passed_count, total_count)

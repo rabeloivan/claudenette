@@ -1,5 +1,7 @@
 import os
 
+from utils.spec import TestMap
+
 from .ex00.test_ex00 import run_C08_ex00
 from .ex01.test_ex01 import run_C08_ex01
 from .ex02.test_ex02 import run_C08_ex02
@@ -10,7 +12,8 @@ from .ex05.test_ex05 import run_C08_ex05
 _DIR = os.path.dirname(os.path.abspath(__file__))
 
 
-def get_mapping():
+def get_mapping() -> TestMap:
+    """Return the C08 mapping, one entry per exercise."""
     return {
         "ex00/ft.h": ("ex00", run_C08_ex00, []),
         "ex01/ft_boolean.h": (

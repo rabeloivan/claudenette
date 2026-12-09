@@ -4,29 +4,38 @@ Drones are interchangeable, so the fewest turns T is the smallest T whose
 time-expanded graph carries nb_drones units from (start, 0) to the end zone.
 Zone capacity is a node capacity at the end of each turn (start and end have
 none); each connection is one node per turn with its capacity, shared by both
-directions; a move into a restricted zone enters the connection on turn t + 1 and
-lands at the end of turn t + 2. Used to confirm the subject's optima and to know
-the optimum of Claudenette's own maps.
+directions; a move into a restricted zone enters the connection on turn t + 1
+and lands at the end of turn t + 2. Used to confirm the subject's optima and to
+know the optimum of Claudenette's own maps.
 """
 from collections import deque
 import sys
+from typing import Optional
+
+from .model import Network
 
 INF = 10 ** 9
 
 
 class _Flow:
-    def __init__(self) -> None:
-        self.graph: list = []
+    """A flow network for the lower bound of turns."""
 
-    def node(self):
+    def __init__(self) -> None:
+        """Start with no node."""
+        self.graph: list[list[list[int]]] = []
+
+    def node(self) -> int:
+        """Add a node and return its index."""
         self.graph.append([])
         return len(self.graph) - 1
 
-    def edge(self, a, b, capacity):
+    def edge(self, a: int, b: int, capacity: int) -> None:
+        """Add an edge with its residual edge."""
         self.graph[a].append([b, capacity, len(self.graph[b])])
         self.graph[b].append([a, 0, len(self.graph[a]) - 1])
 
-    def maxflow(self, source, sink, limit):
+    def maxflow(self, source: int, sink: int, limit: int) -> int:
+        """Return the maximum flow from source to sink, up to limit."""
         total = 0
         while total < limit:
             level = [-1] * len(self.graph)
@@ -42,7 +51,10 @@ class _Flow:
                 break
             pointer = [0] * len(self.graph)
 
-            def push(v, flow):
+            def push(v: int, flow: int) -> int:
+                """Push flow along a path to the sink; return
+                how much went through.
+                """
                 if v == sink:
                     return flow
                 while pointer[v] < len(self.graph[v]):
@@ -64,7 +76,7 @@ class _Flow:
         return total
 
 
-def delivered_within(network, turns):
+def delivered_within(network: Network, turns: int) -> int:
     """How many drones can reach the end within `turns` turns (at most all)."""
     flow = _Flow()
     source, sink = flow.node(), flow.node()
@@ -74,7 +86,9 @@ def delivered_within(network, turns):
         for z in usable:
             inside[z, t], outside[z, t] = flow.node(), flow.node()
             limit = network.limit(z)
-            flow.edge(inside[z, t], outside[z, t], INF if limit is None else limit)
+            flow.edge(
+                inside[z, t], outside[z, t], INF if limit is None else limit
+            )
             if t:
                 flow.edge(outside[z, t - 1], inside[z, t], INF)  # wait
     flow.edge(source, inside[network.start, 0], network.drones)
@@ -101,8 +115,9 @@ def delivered_within(network, turns):
     return flow.maxflow(source, sink, network.drones)
 
 
-def optimum(network, horizon=400):
-    """Fewest turns that deliver every drone, or None if the end is unreachable."""
+def optimum(network: Network, horizon: int = 400) -> Optional[int]:
+    """Fewest turns that deliver every drone, or None if the end is
+    unreachable."""
     sys.setrecursionlimit(max(sys.getrecursionlimit(), 20 * horizon + 1000))
     if delivered_within(network, horizon) < network.drones:
         return None

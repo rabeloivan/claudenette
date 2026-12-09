@@ -1,3 +1,5 @@
+from typing import Any
+
 from ..harness_runner import run_harness_cases, run_allocation_cases
 
 FUNCTION = "ft_strtrim"
@@ -16,11 +18,13 @@ CASES = [
 ]
 
 
-def _trimmed(s, chars):
+def _trimmed(s: Any, chars: Any) -> Any:
+    """Return s without the characters of chars at either end."""
     return s.strip(chars) if chars else s
 
 
-def run_libft_ft_strtrim(student_file):
+def run_libft_ft_strtrim(student_file: str) -> bool:
+    """Grade ft_strtrim: its harness cases, then its allocation failures."""
     cases = [
         ([s1, cset], None, "[" + _trimmed(s1, cset) + "]",
          f"ft_strtrim with {description}")

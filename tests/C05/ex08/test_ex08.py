@@ -13,11 +13,13 @@ N = 10
 EXPECTED_COUNT = 724
 
 
-def solve_n_queens(n):
-    solutions = []
+def solve_n_queens(n: int) -> list[str]:
+    """Return every solution of the n queens, one column string each."""
+    solutions: list[str] = []
     cols = [-1] * n
 
-    def backtrack(col):
+    def backtrack(col: int) -> None:
+        """Place a queen in column col and recurse."""
         if col == n:
             solutions.append("".join(str(r) for r in cols))
             return
@@ -25,7 +27,9 @@ def solve_n_queens(n):
             ok = True
             for prev_col in range(col):
                 prev_row = cols[prev_col]
-                if prev_row == row or abs(prev_row - row) == abs(prev_col - col):
+                if prev_row == row or abs(prev_row - row) == abs(
+                    prev_col - col
+                ):
                     ok = False
                     break
             if ok:
@@ -37,7 +41,8 @@ def solve_n_queens(n):
     return solutions
 
 
-def run_C05_ex08(student_file):
+def run_C05_ex08(student_file: str) -> bool:
+    """Grade ex08, ft_ten_queens_puzzle.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex08_harness.c")
     exe_path = "./ten_queens_puzzle"
@@ -54,7 +59,9 @@ def run_C05_ex08(student_file):
     parts = actual.rsplit("|", 1)
     if len(parts) != 2:
         print_test_fail(
-            1, "ft_ten_queens_puzzle(): produced unparseable output", actual=actual
+            1,
+            "ft_ten_queens_puzzle(): produced unparseable output",
+            actual=actual,
         )
         print_exercise_result("ex08/ft_ten_queens_puzzle.c", 0, 1)
         if os.path.exists(exe_path):
@@ -79,7 +86,9 @@ def run_C05_ex08(student_file):
 
     if passed:
         print_test_pass(
-            1, f"ft_ten_queens_puzzle(): all {EXPECTED_COUNT} solutions as expected"
+            1,
+            f"ft_ten_queens_puzzle(): all {EXPECTED_COUNT} solutions as"
+            " expected",
         )
     else:
         missing = expected_solutions - actual_solutions
@@ -89,15 +98,18 @@ def run_C05_ex08(student_file):
             detail.append("return value not as expected")
         if not no_dupes:
             detail.append(
-                f"{len(lines) - len(actual_solutions)} duplicate solution line(s)"
+                f"{len(lines) - len(actual_solutions)} duplicate solution"
+                " line(s)"
             )
         if missing:
             detail.append(
-                f"missing {len(missing)} valid solution(s), e.g. {sorted(missing)[:3]}"
+                f"missing {len(missing)} valid solution(s), e.g."
+                f" {sorted(missing)[:3]}"
             )
         if extra:
             detail.append(
-                f"{len(extra)} invalid/non-solution line(s), e.g. {sorted(extra)[:3]}"
+                f"{len(extra)} invalid/non-solution line(s), e.g."
+                f" {sorted(extra)[:3]}"
             )
         print_test_fail(
             1,

@@ -11,18 +11,23 @@ from utils.ui import (
 )
 
 FREE_TRACKER = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ),
     "free_tracker.c",
 )
 
 
-def run_C08_ex04(student_file):
+def run_C08_ex04(student_file: str) -> bool:
+    """Grade ex04, ft_strs_to_tab.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex04_harness.c")
     exe_path = "./strs_to_tab"
 
     flags = ["-Wall", "-Wextra", "-Werror", "-I", test_dir]
-    if not compile_source([student_file, harness_path, FREE_TRACKER], exe_path, flags=flags):
+    if not compile_source(
+        [student_file, harness_path, FREE_TRACKER], exe_path, flags=flags
+    ):
         return False
 
     print_command_execution(exe_path)
@@ -66,7 +71,10 @@ def run_C08_ex04(student_file):
                 fields = record.split("\x01")
                 if len(fields) != 4:
                     ok = False
-                    details.append(f"element {j}: unparseable record {display_str(record)}")
+                    details.append(
+                        f"element {j}: unparseable record"
+                        f" {display_str(record)}"
+                    )
                     continue
                 size_str, str_content, copy_content, same_ptr = fields
                 if (
@@ -77,14 +85,19 @@ def run_C08_ex04(student_file):
                 ):
                     ok = False
                     details.append(
-                        f"element {j}: size={size_str}, str={display_str(str_content)}, "
-                        f"copy={display_str(copy_content)}, str==copy ptr:{same_ptr == '1'} "
-                        f"(expected size={len(expected_str)}, str/copy={display_str(expected_str)}, "
-                        f"str==copy ptr:False)"
+                        f"element {j}: size={size_str},"
+                        f" str={display_str(str_content)},"
+                        f" copy={display_str(copy_content)}, str==copy"
+                        f" ptr:{same_ptr == '1'} (expected"
+                        f" size={len(expected_str)},"
+                        f" str/copy={display_str(expected_str)}, str==copy"
+                        " ptr:False)"
                     )
 
         if ok:
-            print_test_pass(i, f"{desc}: table content and termination as expected")
+            print_test_pass(
+                i, f"{desc}: table content and termination as expected"
+            )
             passed_count += 1
         else:
             if term_flag != "1" and len(records) == ac:

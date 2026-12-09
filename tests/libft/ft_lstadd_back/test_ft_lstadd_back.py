@@ -3,7 +3,8 @@ from ..harness_runner import run_harness_cases
 FUNCTION = "ft_lstadd_back"
 
 
-def run_libft_ft_lstadd_back(student_file):
+def run_libft_ft_lstadd_back(student_file: str) -> bool:
+    """Grade ft_lstadd_back through its harness cases."""
     cases = [
         (["0"], None, "[new]",
          "adding to an empty list makes the new node the head"),

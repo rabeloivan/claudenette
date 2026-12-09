@@ -1,8 +1,8 @@
 """Run a root script and report the exceptions raised inside it, caught or not.
 
-The Codex scripts that must "fail and raise an exception (you can choose to catch it
-or not)" can exit cleanly; a clean exit only counts when the expected exception was
-really raised on the way, not when the script never tried.
+The Codex scripts that must "fail and raise an exception (you can choose to
+catch it or not)" can exit cleanly; a clean exit only counts when the expected
+exception was really raised on the way, not when the script never tried.
 """
 import json
 
@@ -27,8 +27,9 @@ finally:
 '''
 
 
-def split(errors):
-    """(the script's own stderr, the exceptions it raised) from a WRAPPER run."""
+def split(errors: str) -> tuple[str, list]:
+    """(the script's own stderr, the exceptions it raised) from a WRAPPER
+    run."""
     before, found, after = errors.partition('\n' + MARKER)
     if not found:
         return errors, []

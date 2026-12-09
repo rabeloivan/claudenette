@@ -11,7 +11,8 @@ from utils.ui import (
 )
 
 
-def expected_sqrt(nb):
+def expected_sqrt(nb: int) -> int:
+    """Return the square root of nb when it is a whole number, else 0."""
     if nb < 0:
         return 0
     r = int(nb**0.5)
@@ -24,7 +25,8 @@ def expected_sqrt(nb):
     return 0
 
 
-def run_C05_ex05(student_file):
+def run_C05_ex05(student_file: str) -> bool:
+    """Grade ex05, ft_sqrt.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex05_harness.c")
     exe_path = "./sqrt"

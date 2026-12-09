@@ -15,7 +15,8 @@ C13_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C13_DIR, "harness_utils.c")
 
 
-def run_C13_ex06(student_file):
+def run_C13_ex06(student_file: str) -> bool:
+    """Grade ex06, btree_level_count.c."""
     test_dir = os.path.dirname(os.path.abspath(__file__))
     harness_path = os.path.join(test_dir, "ex06_harness.c")
     student_dir = os.path.dirname(student_file)
@@ -57,9 +58,16 @@ def run_C13_ex06(student_file):
             print_test_pass(i, f"{desc}: returned {actual_val} as expected")
             passed_count += 1
         else:
-            print_test_fail(i, f"{desc}: return value not as expected", expected=expected, actual=actual)
+            print_test_fail(
+                i,
+                f"{desc}: return value not as expected",
+                expected=expected,
+                actual=actual,
+            )
 
-    print_exercise_result("ex06/btree_level_count.c", passed_count, total_count)
+    print_exercise_result(
+        "ex06/btree_level_count.c", passed_count, total_count
+    )
 
     if os.path.exists(exe_path):
         os.remove(exe_path)
