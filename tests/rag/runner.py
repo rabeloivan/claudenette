@@ -1,41 +1,25 @@
-"""The three RAG entries: static checks, retrieval (no model), answers (the
-model)."""
-import ast
-import atexit
+"""The RAG retrieval entry (no model) and the run helpers the answers entry
+shares; the static entry is in static.py, the answers in answers.py, the
+scratch copy in workspace.py."""
 import json
 from pathlib import Path
 import re
 import shlex
-import shutil
-import subprocess
-import tempfile
-import time
-from typing import Any, Callable, Optional, Sequence, Union
+from typing import Callable, Optional, Sequence, Union
 
 from tests.case_kit import check_factory, report_counts
-from tests.call_me_maybe.runner import environment, model_snapshot
-from tests.python_project import MYPY_FLAGS, crash_signal, ignored_part
-from tests.python_tools import read_tree
-from tests.python_tree import run_tree_tool
-from tests.python_verdicts import record_mypy, skip_mypy
-from utils.runner import TestUnavailable
-from utils.ui import print_command_execution, print_test_section, running
+from tests.python_project import crash_signal
+from utils.ui import print_command_execution, print_test_section
 from . import data
-from .checks import (local_product, model_errors, project_errors, python_files)
 from .validator import load_questions, load_truth, problems, recall_at
-from utils.runner import run_capped
+from .workspace import Workspace, workspace
 
-MODEL = 'Qwen/Qwen3-0.6B'
-RUN = ['uv', 'run', '--offline', '--frozen', 'python', '-m', 'src']
 SHOWN = 'uv run python -m src'
-SYNC_TIMEOUT = 900
 # "Indexing time: at most 5 minutes for the whole corpus"
 INDEX_LIMIT = 300
 # "at most 90 seconds for 200 questions" (both sets: 199)
 SEARCH_LIMIT = 90
 ERROR_TIMEOUT = 120
-ANSWER_LIMIT = 600           # the subject sets no time for answers
-ANSWER_SUBSET = 5            # questions answered: generation is slow on a CPU
 K = 10
 THRESHOLDS = {'docs': 0.80, 'code': 0.50}
 SAVE = 'data/output/search_results/UnansweredQuestions'
@@ -49,8 +33,9 @@ def _traceback(text: str) -> bool:
     return 'Traceback (most recent call last)' in text
 
 
-def _failure(text: str, code: Optional[int], seconds: Optional[float] = None,
-             success: bool = False) -> str:
+def failure_reason(text: str, code: Optional[int],
+                   seconds: Optional[float] = None,
+                   success: bool = False) -> str:
     """Why a run did not end cleanly, or ''. success: it must also exit 0."""
     if code is None:
         return 'still running after ' + (
@@ -66,236 +51,19 @@ def _failure(text: str, code: Optional[int], seconds: Optional[float] = None,
     return ''
 
 
-def _shown(arguments: Sequence[str]) -> str:
+def shown_command(arguments: Sequence[str]) -> str:
     """Return the command line shown for arguments."""
     return SHOWN + (' ' + shlex.join(arguments) if arguments else '')
 
 
-class Workspace:
-    """A scratch copy of the submission with the subject's data, built once per
-    run."""
-
-    def __init__(self, root: Union[str, Path]) -> None:
-        """Prepare a scratch directory for the project at root."""
-        self.root = Path(root)
-        self.temp = Path(tempfile.mkdtemp(prefix='claudenette-rag-'))
-        atexit.register(shutil.rmtree, self.temp, True)
-        self.project = self.temp / 'project'
-        # None: index not run yet; else whether it succeeded
-        self.indexed: Any = None
-
-    def copy(self) -> None:
-        """Copy the project into the scratch directory."""
-        def ignored(directory: str, names: list[str]) -> list[str]:
-            """Return the names copytree skips in a directory."""
-            here = (
-                Path(directory)
-                .resolve()
-                .relative_to(self.root.resolve())
-                .parts
-            )
-            return [n for n in names if n == '.git' or ignored_part(n)
-                    or local_product(here + (n,))]
-        shutil.copytree(self.root, self.project, ignore=ignored)
-        self.raw, self.datasets = data.install(self.root, self.project)
-        self.corpus = data.corpus_paths(self.raw)
-
-    def sync(self) -> None:
-        """Install the locked dependencies offline in the scratch copy."""
-        print_command_execution(
-            'uv sync --offline --frozen (in a scratch copy, with the '
-            "subject's corpus in data/raw and datasets in data/datasets)"
-        )
-        try:
-            with running('Building your environment from the uv cache'):
-                done = subprocess.run(
-                    ['uv', 'sync', '--offline', '--frozen'],
-                    cwd=self.project,
-                    env=environment(),
-                    capture_output=True,
-                    text=True,
-                    errors='replace',
-                    timeout=SYNC_TIMEOUT,
-                )
-        except subprocess.TimeoutExpired:
-            raise TestUnavailable('uv sync took more than 15 minutes')
-        if done.returncode != 0:
-            raise TestUnavailable(
-                'uv sync --offline could not build the environment from '
-                'the local uv cache (run uv sync once with internet): '
-                + done.stderr.strip()[-300:]
-            )
-
-    def run(
-        self,
-        arguments: Sequence[str],
-        timeout: float,
-        message: str = 'Running your program',
-        limit: Optional[int] = None,
-    ) -> tuple[str, Optional[int], float]:
-        """(output text, exit code or None on timeout, seconds)."""
-        start = time.monotonic()
-        try:
-            with running(message, limit):
-                done = run_capped(
-                    [*RUN, *arguments],
-                    cwd=self.project,
-                    env=environment(),
-                    capture_output=True,
-                    text=True,
-                    errors='replace',
-                    timeout=timeout,
-                    stdin=subprocess.DEVNULL,
-                )
-            text = (done.stdout + '\n' + done.stderr).strip()
-            return text, done.returncode, time.monotonic() - start
-        except subprocess.TimeoutExpired as exc:
-            out = (
-                exc.stdout.decode(errors='replace')
-                if isinstance(exc.stdout, bytes)
-                else (exc.stdout or '')
-            )
-            return out.strip(), None, time.monotonic() - start
-
-
-_WORKSPACES: dict[str, Any] = {}
-
-
-def workspace(root: Union[str, Path]) -> Workspace:
-    """The run's workspace, synced; TestUnavailable when it cannot be built
-    here."""
-    key = str(Path(root).resolve())
-    if key in _WORKSPACES:
-        if isinstance(_WORKSPACES[key], TestUnavailable):
-            raise _WORKSPACES[key]
-        known: Workspace = _WORKSPACES[key]
-        return known
-    try:
-        missing = []
-        if shutil.which('uv') is None:
-            missing.append('uv is not installed')
-        material = data.missing_material(root)
-        if material:
-            missing.append(material)
-        if missing:
-            raise TestUnavailable(
-                'your pipeline cannot run here: ' + '; '.join(missing)
-            )
-        space = Workspace(root)
-        space.copy()
-        space.sync()
-    except TestUnavailable as exc:
-        _WORKSPACES[key] = exc
-        raise
-    _WORKSPACES[key] = space
-    return space
-
-
-def _docstring_errors(root: Union[str, Path]) -> list[str]:
-    """Return the functions and classes that lack a docstring."""
-    errors = []
-    for relative in python_files(root):
-        try:
-            tree = read_tree(Path(root) / relative)
-        except (SyntaxError, UnicodeError, OSError) as exc:
-            errors.append(f'{relative}: {exc}')
-            continue
-        for node in ast.walk(tree):
-            if (
-                isinstance(
-                    node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-                )
-                and ast.get_docstring(node) is None
-            ):
-                kind = (
-                    'class' if isinstance(node, ast.ClassDef) else 'function'
-                )
-                errors.append(
-                    f'{relative}:{node.lineno}: {kind} {node.name} has no '
-                    'docstring'
-                )
-    return errors
-
-
-def _static(root: Union[str, Path]) -> list[int]:
-    """Grade the static part: structure, models, docstrings and the
-    Makefile.
-    """
-    counter = [0, 0]
-    check = check_factory(counter)
-    print_command_execution(
-        'Python tests for RAG against the machine (nothing runs)'
-    )
-    files = [str(p) for p in python_files(root)]
-
-    print_test_section("Type checking (the subject's lint flags)")
-    print_command_execution(
-        'mypy ' + ' '.join(MYPY_FLAGS) + ' . (data/ and .venv excluded)'
-    )
-    if not skip_mypy():
-        if files:
-            try:
-                ok, diagnostic = run_tree_tool(
-                    'mypy',
-                    files,
-                    files,
-                    root=str(root),
-                    extra_flags=MYPY_FLAGS,
-                )
-            except subprocess.TimeoutExpired:
-                ok, diagnostic = False, 'mypy timed out'
-        else:
-            ok, diagnostic = False, 'no Python file in the repository'
-        record_mypy(ok)
-        check(
-            ok,
-            "passes mypy with the subject's flags",
-            'no mypy error',
-            diagnostic,
-            title='Type annotations',
-            value='mypy passed',
-        )
-
-    print_test_section('Structure')
-    errors = model_errors(root)
-    check(
-        not errors,
-        "the subject's pydantic models",
-        'MinimalSource, UnansweredQuestion, AnsweredQuestion, RagDataset,'
-        ' MinimalSearchResults, MinimalAnswer, StudentSearchResults and'
-        ' StudentSearchResultsAndAnswer, pydantic, with their fields',
-        '; '.join(errors[:6]),
-        title='Data models',
-        value='all eight',
-    )
-    errors = _docstring_errors(root)
-    check(
-        not errors,
-        'a docstring on every function and class',
-        'PEP 257 docstrings',
-        '; '.join(errors[:5]),
-        title='Docstrings',
-        value='everywhere',
-    )
-    errors = project_errors(root)
-    check(
-        not errors,
-        'project layout, Fire, tqdm, Makefile',
-        'src/__main__.py, pyproject.toml and uv.lock; fire and tqdm imported'
-        ' and listed; the five Makefile rules',
-        '; '.join(errors[:6]),
-        title='Project',
-        value='complete',
-    )
-    return counter
-
-
-def _ends(check: Callable[..., bool], text: str, code: Optional[int],
-          call: str, description: str, title: str,
-          value: str = 'clear message') -> bool:
+def ends_with_message(check: Callable[..., bool], text: str,
+                      code: Optional[int], call: str, description: str,
+                      title: str, value: str = 'clear message') -> bool:
     """A command that must end with output: a clear message, no traceback, no
     crash."""
-    problem = _failure(text, code) or ('no message at all' if not text else '')
+    problem = failure_reason(text, code) or (
+        'no message at all' if not text else ''
+    )
     check(
         not problem,
         description,
@@ -308,7 +76,7 @@ def _ends(check: Callable[..., bool], text: str, code: Optional[int],
     return not problem
 
 
-def _index(space: Workspace) -> tuple[str, float]:
+def index_once(space: Workspace) -> tuple[str, float]:
     """Run index once: (why it failed or '', seconds); records
     space.indexed."""
     arguments = ['index', '--max_chunk_size', '2000']
@@ -320,7 +88,7 @@ def _index(space: Workspace) -> tuple[str, float]:
         p.is_file() for p in processed.rglob('*')
     )
     problem = (
-        _failure(text, code, seconds, success=True)
+        failure_reason(text, code, seconds, success=True)
         or ('nothing written under data/processed/' if not written else '')
         or (f'{seconds:.0f} s' if seconds > INDEX_LIMIT else '')
     )
@@ -347,9 +115,9 @@ def _search_set(check: Callable[..., bool], space: Workspace,
         f'Searching the {scope} ' 'questions',
         SEARCH_LIMIT,
     )
-    call = _shown(arguments)
+    call = shown_command(arguments)
     label = f'{scope} questions'
-    problem = _failure(text, code, seconds, success=True)
+    problem = failure_reason(text, code, seconds, success=True)
     if problem or not output.is_file():
         others = (
             sorted(
@@ -416,18 +184,18 @@ def _retrieval(root: Union[str, Path]) -> list[int]:
     print_test_section('Before indexing')
     arguments = ['search', QUESTION, '--k', '5']
     text, code, _ = space.run(arguments, ERROR_TIMEOUT)
-    _ends(check, text, code, _shown(arguments), 'search with no index yet',
-          'Search before index')
+    ends_with_message(check, text, code, shown_command(arguments),
+                      'search with no index yet', 'Search before index')
 
     print_test_section('Indexing the corpus')
-    problem, seconds = _index(space)
+    problem, seconds = index_once(space)
     check(
         not problem,
         f'index: {seconds:.0f} s' if not problem else 'index',
         'the index '
         f'under data/processed/, within {INDEX_LIMIT} s, no traceback, exit 0',
         problem,
-        call=_shown(['index', '--max_chunk_size', '2000']),
+        call=shown_command(['index', '--max_chunk_size', '2000']),
         title='Index',
         value=f'{seconds:.0f} s',
     )
@@ -472,7 +240,7 @@ def _retrieval(root: Union[str, Path]) -> list[int]:
             for line in text.splitlines()
             if re.search(r'\d', line)
         ]
-        problem = _failure(text, code, success=True) or \
+        problem = failure_reason(text, code, success=True) or \
             ('no figure printed' if not figures else '')
         value = figures[0][:80] if figures else ''
     check(
@@ -480,7 +248,7 @@ def _retrieval(root: Union[str, Path]) -> list[int]:
         'evaluate reports recall',
         'recall figures printed, no traceback, ' 'exit 0',
         problem,
-        call=_shown(arguments),
+        call=shown_command(arguments),
         title='Evaluate',
         value=value,
     )
@@ -510,7 +278,7 @@ def _retrieval(root: Union[str, Path]) -> list[int]:
     questions = [
         (q['question_id'], q['question']) for q in subset['rag_questions']
     ]
-    problem = _failure(text, code, success=True)
+    problem = failure_reason(text, code, success=True)
     found = (
         [problem]
         if problem
@@ -530,7 +298,7 @@ def _retrieval(root: Union[str, Path]) -> list[int]:
         'search_dataset follows --dataset_path and --save_directory',
         'results/nested/my_set.json with the 3 questions of my_set.json',
         '; '.join(found[:3]),
-        call=_shown(
+        call=shown_command(
             [
                 'search_dataset',
                 '--dataset_path',
@@ -548,7 +316,7 @@ def _retrieval(root: Union[str, Path]) -> list[int]:
     print_test_section('Single query')
     arguments = ['search', QUESTION, '--k', '5']
     text, code, _ = space.run(arguments, ERROR_TIMEOUT)
-    problem = _failure(text, code, success=True) or (
+    problem = failure_reason(text, code, success=True) or (
         'no corpus path in the output: ' + repr(text[-200:])
         if f'{data.CORPUS}/' not in text else '')
     check(
@@ -557,7 +325,7 @@ def _retrieval(root: Union[str, Path]) -> list[int]:
         'ranked sources, each with its '
         f'data/raw/{data.CORPUS}/... path, exit 0',
         problem,
-        call=_shown(arguments),
+        call=shown_command(arguments),
         title='Single search',
         value='sources printed',
     )
@@ -627,174 +395,14 @@ def _retrieval(root: Union[str, Path]) -> list[int]:
     ]
     for description, arguments in cases:
         text, code, _ = space.run(arguments, ERROR_TIMEOUT)
-        shown = _shown([a.replace(str(broken) + '/', '') for a in arguments])
-        _ends(check, text, code, shown, f'handles {description}',
-              f'Handles {description}')
+        shown = shown_command(
+            [a.replace(str(broken) + '/', '') for a in arguments]
+        )
+        ends_with_message(check, text, code, shown, f'handles {description}',
+                          f'Handles {description}')
     return counter
-
-
-def _answers(root: Union[str, Path]) -> list[int]:
-    """Grade answers: answer_dataset and answer with the model."""
-    print_command_execution(
-        f'{SHOWN} answer_dataset and answer with {MODEL} (in the '
-        'scratch copy)'
-    )
-    if model_snapshot() is None:
-        raise TestUnavailable(
-            f'the {MODEL} model is not in the Hugging Face cache (run '
-            'your program once with internet)'
-        )
-    space = workspace(root)
-    if space.indexed is None:
-        _index(space)
-    if not space.indexed:
-        raise TestUnavailable(
-            'the index command failed (see the retrieval entry): '
-            'answers need an index'
-        )
-    counter = [0, 0]
-    check = check_factory(counter)
-
-    print_test_section(f'answer_dataset ({ANSWER_SUBSET} docs questions)')
-    source = (
-        space.datasets / 'UnansweredQuestions' / 'dataset_docs_public.json'
-    )
-    subset = json.loads(source.read_text(encoding='utf-8'))
-    subset['rag_questions'] = subset['rag_questions'][:ANSWER_SUBSET]
-    folder = space.temp / 'answers'
-    folder.mkdir(exist_ok=True)
-    (folder / 'subset.json').write_text(json.dumps(subset), encoding='utf-8')
-    text, code, _ = space.run(
-        [
-            'search_dataset',
-            '--dataset_path',
-            str(folder / 'subset.json'),
-            '--k',
-            '5',
-            '--save_directory',
-            str(folder / 'search'),
-        ],
-        SEARCH_LIMIT * 2,
-    )
-    results = folder / 'search' / 'subset.json'
-    if _failure(text, code, success=True) or not results.is_file():
-        raise TestUnavailable(
-            'search_dataset wrote no results to answer (see the retrieval '
-            'entry)'
-        )
-    arguments = [
-        'answer_dataset',
-        '--student_search_results_path',
-        str(results),
-        '--save_directory',
-        str(folder / 'answers'),
-    ]
-    text, code, seconds = space.run(arguments, ANSWER_LIMIT + 60,
-                                    'Answering with the LLM', ANSWER_LIMIT)
-    call = _shown(
-        [
-            'answer_dataset',
-            '--student_search_results_path',
-            'search/subset.json',
-            '--save_directory',
-            'answers',
-        ]
-    )
-    output = folder / 'answers' / 'subset.json'
-    problem = _failure(text, code, seconds, success=True)
-    if problem or not output.is_file():
-        actual = (
-            problem or f'exit {code}, no answers/subset.json: {text[-300:]}'
-        )
-        check(
-            False,
-            'writes the answers file in --save_directory',
-            'answers/subset.json '
-            f'within {ANSWER_LIMIT} s, no traceback, exit 0',
-            actual,
-            call=call,
-            title='answer_dataset',
-        )
-    else:
-        questions = [
-            (q['question_id'], q['question']) for q in subset['rag_questions']
-        ]
-        found = problems(
-            output.read_text(encoding='utf-8', errors='replace'),
-            questions,
-            5,
-            space.corpus,
-            answers=True,
-        )
-        check(
-            not found,
-            (
-                f'valid StudentSearchResultsAndAnswer ({seconds:.0f} s)'
-                if not found
-                else 'valid StudentSearchResultsAndAnswer'
-            ),
-            'every question kept in order, its sources, a non-empty answer',
-            '; '.join(found[:4]),
-            call=call,
-            title='answer_dataset',
-            value=f'{ANSWER_SUBSET} answers',
-        )
-
-    print_test_section('Single question')
-    arguments = ['answer', QUESTION, '--k', '3']
-    text, code, _ = space.run(
-        arguments, ANSWER_LIMIT, 'Answering with the LLM'
-    )
-    problem = _failure(text, code, success=True) or \
-        ('no answer printed' if not text.strip() else '')
-    check(
-        not problem,
-        'answer prints an answer',
-        'an answer printed, no traceback, exit 0',
-        problem,
-        call=_shown(arguments),
-        title='Single answer',
-        value='answer printed',
-    )
-    arguments = ['answer', '', '--k', '3']
-    text, code, _ = space.run(arguments, ERROR_TIMEOUT * 3)
-    _ends(
-        check,
-        text,
-        code,
-        _shown(arguments),
-        'answer handles an empty query',
-        'Handles an empty query',
-    )
-    arguments = [
-        'answer_dataset',
-        '--student_search_results_path',
-        'missing.json',
-        '--save_directory',
-        str(folder / 'none'),
-    ]
-    text, code, _ = space.run(arguments, ERROR_TIMEOUT * 3)
-    _ends(
-        check,
-        text,
-        code,
-        _shown(arguments[:3] + ['--save_directory', 'out']),
-        'answer_dataset handles a missing file',
-        'Handles a missing file',
-    )
-    return counter
-
-
-def run_static(path: str) -> bool:
-    """Grade the static entry."""
-    return report_counts('rag', _static, path)
 
 
 def run_retrieval(path: str) -> bool:
     """Grade the retrieval entry."""
     return report_counts('rag retrieval', _retrieval, path)
-
-
-def run_answers(path: str) -> bool:
-    """Grade the answers entry."""
-    return report_counts('rag answers', _answers, path)

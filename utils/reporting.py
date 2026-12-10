@@ -224,7 +224,7 @@ def function_report(name: str, enabled: bool = True,
         raise
     finally:
         _GROUP.reset(token)
-        from utils.ui import print_exercise_result
+        from utils.result_lines import print_exercise_result
         # A failed extra build is a real failure, but not an invented test
         # case.
         if not group.unavailable:

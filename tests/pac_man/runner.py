@@ -26,11 +26,11 @@ from utils.runner import TestInconclusive
 from utils.ui import (
     CasePresentation,
     print_command_execution,
-    print_exercise_result,
     print_test_section,
     print_test_unknown,
     running,
 )
+from utils.result_lines import print_exercise_result
 
 from .checks import (
     LAUNCHER,

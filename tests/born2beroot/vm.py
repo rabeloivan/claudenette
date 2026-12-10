@@ -9,12 +9,12 @@ from utils.runner import TestUnavailable
 from utils.ui import (
     CasePresentation,
     print_command_execution,
-    print_exercise_result,
     print_test_fail,
     print_test_pass,
 )
+from utils.result_lines import print_exercise_result
 
-from . import accounts, checks, machine, monitoring
+from . import accounts, checks, machine, monitoring, network
 
 BLOCKS = [
     (
@@ -28,10 +28,10 @@ BLOCKS = [
         'AppArmor (Debian) or SELinux (Rocky)',
     ),
     ('partitions', checks.check_partitions, 'lsblk'),
-    ('ssh', checks.check_ssh, 'sshd -T; systemctl; ss -tulnp'),
+    ('ssh', network.check_ssh, 'sshd -T; systemctl; ss -tulnp'),
     (
         'firewall',
-        checks.check_firewall,
+        network.check_firewall,
         'ufw status verbose (firewall-cmd on Rocky)',
     ),
     ('user and hostname', checks.check_user, 'hostname; id -nG <login>'),

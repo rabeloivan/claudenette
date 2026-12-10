@@ -4,7 +4,8 @@ from pathlib import Path
 import tempfile
 from utils.compiler import compile_source
 from utils.runner import run_test_case
-from utils.ui import print_test_pass, print_test_fail, print_exercise_result
+from utils.ui import print_test_pass, print_test_fail
+from utils.result_lines import print_exercise_result
 from tests.libft.edge_cases import boundary_description
 
 ROOT = Path(__file__).resolve().parent

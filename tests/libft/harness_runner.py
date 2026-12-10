@@ -15,11 +15,11 @@ from utils.reporting import record_problem
 from utils.runner import run_test_case
 from utils.ui import (
     print_command_execution,
-    print_exercise_result,
     print_test_fail,
     print_test_pass,
     print_test_section,
 )
+from utils.result_lines import print_exercise_result
 from .result_messages import success_message, failure_values, case_presentation
 
 LIBFT_DIR = os.path.dirname(os.path.abspath(__file__))

@@ -6,10 +6,10 @@ from utils.ui import (
     CasePresentation,
     print_command_execution,
     print_test_section,
-    print_exercise_result,
     print_test_fail,
     print_test_pass,
 )
+from utils.result_lines import print_exercise_result
 
 from ..build_utils import (
     archive_defines,

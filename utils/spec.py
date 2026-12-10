@@ -58,6 +58,18 @@ def uses_mypy(entry: MappingEntry) -> bool:
     return "mypy" in entry_options(entry).get("requires_python_modules", [])
 
 
+def uses_function_check(entry: MappingEntry) -> bool:
+    """Whether grading this mapping entry checks allowed functions or calls.
+
+    C entries check them with nm, Python entries their authorized calls;
+    skip_precheck entries (shell, Makefile-free stacks, text files) and
+    Python subjects that forbid nothing (no_function_check) check none."""
+    options = entry_options(entry)
+    if options.get("python_precheck"):
+        return not options.get("no_function_check")
+    return not options.get("skip_precheck", False)
+
+
 def is_bonus(entry: MappingEntry) -> bool:
     """Whether a mapping entry is a separately evaluated bonus."""
     return bool(entry_options(entry).get("bonus"))

@@ -138,17 +138,17 @@ def sorting_cases() -> list[Case]:
                 bench=True,
             )
         )
-    # 2/3 of the pairs are inverted: two decimals round to 66.67, never 66.66.
+    # 2/3 of the pairs are inverted: 66.67 rounded or 66.66 truncated.
     result.append(
         Case(
-            'adaptive benchmark: disorder 66.67% (rounded)',
+            'adaptive benchmark: disorder 66.67% or 66.66%',
             (2, 3, 1),
             'adaptive',
             bench=True,
         )
     )
     # 87 of 300 pairs: exactly 29.00%, which floating-point x100 truncation
-    # misses.
+    # misses (28.99 is neither the rounded nor the truncated exact value).
     result.append(
         Case(
             'adaptive benchmark: 25 values, disorder exactly 29.00%',
@@ -251,6 +251,22 @@ INVALID = [
     ('unknown option, not an integer', ('--fast', '1', '2')),
     ('error after valid values', ('3', '1', '2', 'bad')),
 ]
+
+# Only one algorithm selector is allowed (maintainer, 2026-12-10).
+CONFLICTING = [
+    ('two algorithm selectors', ('--simple', '--complex', '3', '2', '1')),
+    (
+        'two algorithm selectors after --bench',
+        ('--bench', '--medium', '--adaptive', '3', '2', '1'),
+    ),
+    ('repeated algorithm selector', ('--simple', '--simple', '3', '2', '1')),
+]
+
+
+def conflicting(strategy: str,
+                bonus: bool) -> list[tuple[str, tuple[str, ...]]]:
+    """Return the conflicting-selector inputs run under one selector."""
+    return CONFLICTING if strategy == 'default' and not bonus else []
 
 
 def checker_cases() -> list[tuple[str, tuple[int, ...], str, str, str]]:

@@ -14,7 +14,8 @@ from typing import Dict, List, Tuple, Union
 from tests.fly_in.checks import makefile_errors
 from tests.python_tools import expression_base, read_tree
 from tests.python_tree import run_tree_tool
-from utils.ui import print_check_result, print_command_execution
+from utils.ui import print_command_execution
+from utils.result_lines import print_check_result
 
 IGNORED = {
     '__pycache__',

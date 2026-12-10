@@ -3,7 +3,7 @@ import struct
 from typing import Optional
 
 from tests.case_kit import expected_check_factory
-from utils.ui import print_exercise_result
+from utils.result_lines import print_exercise_result
 
 
 def _parse_ssh_ed25519_pub(line: str) -> Optional[bytes]:

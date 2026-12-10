@@ -11,7 +11,8 @@ import tempfile
 import tokenize
 from typing import Any, Callable, Iterable, Iterator, Mapping, Union
 
-from utils.ui import print_check_result, print_command_execution
+from utils.ui import print_command_execution
+from utils.result_lines import print_check_result
 
 # Third-party packages mypy may see: only what Claudenette itself installs for
 # the subjects (python-dotenv). Libraries installed on the grading machine

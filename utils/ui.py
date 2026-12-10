@@ -8,18 +8,15 @@ from typing import Any, Iterator, Optional, Union
 
 from rich.console import Console
 from rich.live import Live
-from rich.markup import escape
 from rich.spinner import Spinner
 from rich.text import Text
 
-from utils import __version__
 from utils.reporting import (
     concise_cases,
     current_group,
     current_presenter,
     present_case,
     record_case,
-    record_summary,
     staged_report,
 )
 
@@ -29,34 +26,6 @@ from utils.reporting import (
 BANNER_WIDTH = 92
 
 console = Console(width=BANNER_WIDTH)
-
-# The approved banner, byte for byte: its trailing spaces and its width.
-CLAUDENETTE_ART = r"""
- ▄████▄   ██▓    ▄▄▄       █    ██ ▓█████▄ ▓█████  ███▄    █ ▓█████▄▄▄█████▓▄▄▄█████▓▓█████ 
-▒██▀ ▀█  ▓██▒   ▒████▄     ██  ▓██▒▒██▀ ██▌▓█   ▀  ██ ▀█   █ ▓█   ▀▓  ██▒ ▓▒▓  ██▒ ▓▒▓█   ▀ 
-▒▓█    ▄ ▒██░   ▒██  ▀█▄  ▓██  ▒██░░██   █▌▒███   ▓██  ▀█ ██▒▒███  ▒ ▓██░ ▒░▒ ▓██░ ▒░▒███   
-▒▓▓▄ ▄██▒▒██░   ░██▄▄▄▄██ ▓▓█  ░██░░▓█▄   ▌▒▓█  ▄ ▓██▒  ▐▌██▒▒▓█  ▄░ ▓██▓ ░ ░ ▓██▓ ░ ▒▓█  ▄ 
-▒ ▓███▀ ░░██████▒▓█   ▓██▒▒▒█████▓ ░▒████▓ ░▒████▒▒██░   ▓██░░▒████▒ ▒██▒ ░   ▒██▒ ░ ░▒████▒
-░ ░▒ ▒  ░░ ▒░▓  ░▒▒   ▓▒█░░▒▓▒ ▒ ▒  ▒▒▓  ▒ ░░ ▒░ ░░ ▒░   ▒ ▒ ░░ ▒░ ░ ▒ ░░     ▒ ░░   ░░ ▒░ ░
-  ░  ▒   ░ ░ ▒  ░ ▒   ▒▒ ░░░▒░ ░ ░  ░ ▒  ▒  ░ ░  ░░ ░░   ░ ▒░ ░ ░  ░   ░        ░     ░ ░  ░
-░          ░ ░    ░   ▒    ░░░ ░ ░  ░ ░  ░    ░      ░   ░ ░    ░    ░        ░         ░   
-░ ░          ░  ░     ░  ░   ░        ░       ░  ░         ░    ░  ░                    ░  ░
-░                                   ░                                                       
-"""  # noqa: W291,E501
-
-
-def print_header() -> None:
-    """Print the banner and the version line."""
-    lines = CLAUDENETTE_ART.strip("\n").split("\n")
-    for line in lines:
-        console.print(Text(line, style="orange3"))
-
-    print()
-    msg = f"Claudenette version {__version__}"
-    console.print(Text(f"{msg:^{BANNER_WIDTH}s}", style="italic bright_black"))
-    print()
-    console.print(Text("-" * BANNER_WIDTH, style="bright_black"))
-    print()
 
 
 def home_path(path: Union[str, os.PathLike[str]]) -> str:
@@ -97,18 +66,6 @@ def running(message: str, limit: Optional[int] = None) -> Iterator[None]:
     with Live(_Running(message, limit), console=console, refresh_per_second=8,
               transient=True):
         yield
-
-
-def print_check_result(text: str, ok: bool) -> None:
-    """A precheck's answer under its Executing line: green when it passed, pink
-    when it did not, as the C prechecks (norminette, allowed functions) print
-    theirs."""
-    console.print(
-        text,
-        style='sea_green2' if ok else 'deep_pink2',
-        markup=False,
-        highlight=False,
-    )
 
 
 def print_command_execution(command: str, failed_build: bool = False) -> None:
@@ -160,7 +117,7 @@ def print_command_execution(command: str, failed_build: bool = False) -> None:
             return
         begin_stage(kind)
         staged.stage_fresh = False
-    gap = _take_fail_gap()
+    gap = take_fail_gap()
     # A command after cases of the same stage (mypy between two Python
     # sections) stands apart from them; a failed case already ended with that
     # gap.
@@ -233,7 +190,7 @@ def print_test_stage(
     if group is not None and reset_index:
         group.index = 0
     # A failed case already ends with its blank line: reuse it (never two).
-    if blank_before and not _take_fail_gap():
+    if blank_before and not take_fail_gap():
         console.print()
     console.print(Text('-' * BANNER_WIDTH, style='bright_black'))
     console.print()
@@ -257,7 +214,7 @@ class CasePresentation:
 _GAP_AFTER_FAIL = False
 
 
-def _take_fail_gap() -> bool:
+def take_fail_gap() -> bool:
     """Return whether a failed case left a gap to use, and clear it."""
     global _GAP_AFTER_FAIL
     gap, _GAP_AFTER_FAIL = _GAP_AFTER_FAIL, False
@@ -271,7 +228,7 @@ def print_test_section(title: str, separate: bool = False) -> None:
         fresh = staged is not None and staged.stage_fresh
         if staged is not None:
             staged.stage_fresh = staged.blank_pending = False
-        gap = _take_fail_gap()
+        gap = take_fail_gap()
         if separate:
             print_test_stage(blank_before=not gap, reset_index=False)
         elif not fresh and not gap:
@@ -375,7 +332,7 @@ def print_test_pass(
         # The presenter may open a section first; it reuses a failed case's
         # gap.
         presentation = presentation or present_case(description, True)
-        _take_fail_gap()
+        take_fail_gap()
         _case_printed()
         view = presentation or CasePresentation(
             description.removesuffix(' as expected')
@@ -399,7 +356,7 @@ def print_test_pass(
                 prefix, Text(view.title, style='sea_green2'), 'sea_green2'
             )
         return
-    _take_fail_gap()
+    take_fail_gap()
     _print_wrapped(prefix, Text(description, style='sea_green2'), 'sea_green2')
 
 
@@ -506,57 +463,3 @@ def print_test_unknown(
     staged = staged_report()
     if staged is not None:
         staged.case_open = False
-
-
-# Messages of TestInconclusive entries, printed after the status (main.py).
-SUMMARIES_PRINTED = 0
-
-
-def print_exercise_result(
-    exercise_name: str,
-    passed: int,
-    total: int,
-    failed: bool = False,
-    inconclusive: bool = False,
-) -> None:
-    """Print an exercise's result line, unless a group sums it."""
-    global SUMMARIES_PRINTED
-    if record_summary(exercise_name, passed, total):
-        return
-    SUMMARIES_PRINTED += 1
-    presenter = current_presenter()
-    if presenter is not None:
-        exercise_name = presenter.summary_name(exercise_name)
-    staged = staged_report()
-    if staged is not None:
-        # The summary already ends with the gap the next block needs.
-        staged.blank_pending = staged.case_open = False
-        staged.stage_fresh = True
-    if not _take_fail_gap() and concise_cases():
-        console.print()
-    exercise_name = escape(exercise_name)
-    if total == 0:
-        console.print(
-            "[bold black on deep_pink2] FAIL [/bold black on deep_pink2]"
-            f" {exercise_name} (0 tests executed)\n"
-        )
-        return
-
-    percent = (passed / total) * 100
-
-    if percent == 100 and not failed and inconclusive:
-        console.print(
-            "[bold black on yellow] UNKNOWN [/bold black on yellow]"
-            f" {exercise_name} ({passed}/{total}) — one check inconclusive\n"
-        )
-    elif percent == 100 and not failed:
-        console.print(
-            "[bold black on sea_green2] PASS [/bold black on sea_green2]"
-            f" {exercise_name} ({passed}/{total})\n"
-        )
-    else:
-        note = " — additional checks failed" if passed == total else ""
-        console.print(
-            "[bold black on deep_pink2] FAIL [/bold black on deep_pink2]"
-            f" {exercise_name} ({passed}/{total}){note}\n"
-        )

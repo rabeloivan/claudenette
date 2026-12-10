@@ -16,10 +16,10 @@ from utils.runner import run_test_case
 from utils.ui import (
     CasePresentation,
     print_command_execution,
-    print_exercise_result,
     print_test_section,
     print_test_stage,
 )
+from utils.result_lines import print_exercise_result
 from . import bench
 from .build import (
     check_build,
@@ -28,8 +28,8 @@ from .build import (
     external_calls,
     globals_check,
 )
-from .cases import (INVALID, STRATEGIES, Case, shown, sorting_cases,
-                    checker_cases)
+from .cases import (INVALID, STRATEGIES, Case, conflicting, shown,
+                    sorting_cases, checker_cases)
 from . import heuristics
 from .memory import check_memory
 from .model import replay
@@ -316,7 +316,8 @@ def _run(root: Path, bonus: bool, check_symbols: bool, name: str,
                 heuristics.collect(binary)
             print_test_section('Invalid input')
             for strategy in (('default',) if bonus else STRATEGIES):
-                for description, tokens in INVALID:
+                for description, tokens in (
+                        INVALID + conflicting(strategy, bonus)):
                     prefix = [] if strategy == 'default' else ['--' + strategy]
                     output, error, code = run_test_case(
                         str(binary),

@@ -22,7 +22,8 @@ from utils.ui import print_command_execution
 from . import build, data, gitflow
 from .details import exit_detail, show_bytes
 from .harness import SHUTDOWN, SHUTDOWN_GRACE, WAIT, Session
-from .protocol_cases import grade_protocol, wait_info
+from .protocol_cases import grade_protocol
+from .shutdown_cases import wait_info
 
 
 # ---------------------------------------------------------------- git workflow

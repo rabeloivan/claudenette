@@ -3,7 +3,7 @@ import shutil
 import tempfile
 
 from tests.case_kit import expected_check_factory
-from utils.ui import print_exercise_result
+from utils.result_lines import print_exercise_result
 
 from ...shell_utils import run_sh
 

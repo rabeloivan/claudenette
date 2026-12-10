@@ -14,12 +14,13 @@ from utils.ui import (
     CasePresentation,
     home_path,
     print_command_execution,
-    print_exercise_result,
     print_test_fail,
     print_test_pass,
 )
+from utils.result_lines import print_exercise_result
 
-from .model import Board, LevelError, Simulation, describe_goal, parse_level
+from .model import Board, LevelError, parse_level
+from .simulation import Simulation, describe_goal
 
 HERE = Path(__file__).resolve().parent
 LEVELS = HERE / 'levels'

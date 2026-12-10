@@ -4,12 +4,8 @@ import os
 from utils.compiler import compile_source
 from utils.functions import check_allowed_functions
 from utils.runner import run_test_case
-from utils.ui import (
-    print_command_execution,
-    print_exercise_result,
-    print_test_fail,
-    print_test_pass,
-)
+from utils.ui import print_command_execution, print_test_fail, print_test_pass
+from utils.result_lines import print_exercise_result
 
 from ..skyscraper import is_valid_solution, parse_grid, wire
 

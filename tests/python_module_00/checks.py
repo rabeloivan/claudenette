@@ -6,7 +6,8 @@ import tokenize
 from typing import Union
 
 from tests.python_tools import run_tool
-from utils.ui import print_check_result, print_command_execution
+from utils.ui import print_command_execution
+from utils.result_lines import print_check_result
 
 __all__ = [
     'run_tool',

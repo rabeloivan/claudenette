@@ -11,10 +11,10 @@ from utils.reporting import case_section
 from utils.ui import (
     display_str,
     print_command_execution,
-    print_exercise_result,
     print_test_fail,
     print_test_pass,
 )
+from utils.result_lines import print_exercise_result
 from utils.summary import Summary, print_rush00_summary
 
 INT_MIN = -2147483648

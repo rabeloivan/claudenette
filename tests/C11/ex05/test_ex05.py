@@ -5,12 +5,8 @@ from tests.case_kit import expected_check_factory
 from utils.functions import check_allowed_functions
 from utils.norminette import check_norminette
 from utils.runner import run_test_case
-from utils.ui import (
-    display_str,
-    print_command_execution,
-    print_exercise_result,
-    print_test_fail,
-)
+from utils.ui import display_str, print_command_execution, print_test_fail
+from utils.result_lines import print_exercise_result
 
 from ...make_utils import check_makefile_rules, run_make, scratch_exercise
 

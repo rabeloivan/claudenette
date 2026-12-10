@@ -10,7 +10,9 @@ from .checks import (
     readme_section_notes,
     tree_paths,
 )
-from .runner import run_answers, run_retrieval, run_static
+from .runner import run_retrieval
+from .answers import run_answers
+from .static import run_static
 
 __all__ = ['get_mapping', 'check_prechecks', 'get_advisories']
 PRESERVE_ORDER = True

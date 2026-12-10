@@ -15,11 +15,11 @@ from tests.python_verdicts import record_mypy, skip_mypy
 from utils.ui import (
     CasePresentation,
     print_command_execution,
-    print_exercise_result,
     print_test_fail,
     print_test_pass,
     print_test_section,
 )
+from utils.result_lines import print_exercise_result
 from utils.runner import run_capped
 
 

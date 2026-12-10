@@ -3,7 +3,7 @@ import subprocess
 import tempfile
 
 from tests.case_kit import expected_check_factory
-from utils.ui import print_exercise_result
+from utils.result_lines import print_exercise_result
 
 # Verified empirically against the real `file` command: a magic file's
 # offset field is 0-indexed, so "at the 42nd byte" means 42 bytes of

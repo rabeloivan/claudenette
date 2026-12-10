@@ -6,12 +6,8 @@ from typing import Optional
 
 from tests.case_kit import expected_check_factory
 from utils.runner import run_test_case
-from utils.ui import (
-    display_str,
-    print_command_execution,
-    print_exercise_result,
-    print_test_fail,
-)
+from utils.ui import display_str, print_command_execution, print_test_fail
+from utils.result_lines import print_exercise_result
 
 from ..build_utils import (
     build_via_makefile,

@@ -1,11 +1,8 @@
 from typing import Optional
 
 from tests.case_kit import expected_check_factory
-from utils.ui import (
-    print_command_execution,
-    print_exercise_result,
-    print_test_fail,
-)
+from utils.ui import print_command_execution, print_test_fail
+from utils.result_lines import print_exercise_result
 
 from ...shell_utils import run_sh
 from ..chelou import expected_output

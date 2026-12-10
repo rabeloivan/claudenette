@@ -1,6 +1,7 @@
 from tests.case_kit import expected_check_factory
 from utils.runner import run_test_case
-from utils.ui import display_str, print_exercise_result
+from utils.ui import display_str
+from utils.result_lines import print_exercise_result
 
 
 def run_shell00_ex00(student_file: str) -> bool:

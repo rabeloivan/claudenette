@@ -14,15 +14,9 @@ from rich.console import Console
 from tests import python_verdicts
 from tests.piscine_presentation import PiscinePresentation
 from utils.compiler import set_linked_sources
-from utils.entry_checks import (
-    Entry,
-    RunnerChecks,
-    Verdicts,
-    entry_status,
-    extra_files_verdict,
-    run_prechecks,
-    run_tests,
-)
+from utils.entry_checks import RunnerChecks, Verdicts, entry_status, run_tests
+from utils.entry_types import Entry
+from utils.prechecks import extra_files_verdict, run_prechecks
 from utils.projects import output_layout
 from utils.reporting import (
     exercise_report,

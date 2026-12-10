@@ -8,8 +8,14 @@ import xml.etree.ElementTree as ET
 
 from utils.reporting import function_report
 from utils.runner import TestUnavailable
-from utils.ui import (CasePresentation, console, print_command_execution,
-                      print_exercise_result, print_test_fail, print_test_pass)
+from utils.ui import (
+    CasePresentation,
+    console,
+    print_command_execution,
+    print_test_fail,
+    print_test_pass,
+)
+from utils.result_lines import print_exercise_result
 
 DISK_SUFFIXES = ('.vdi', '.qcow2')
 VM_SUFFIXES = (

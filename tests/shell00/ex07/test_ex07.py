@@ -2,12 +2,8 @@ import hashlib
 import os
 from typing import Optional
 
-from utils.ui import (
-    print_command_execution,
-    print_exercise_result,
-    print_test_fail,
-    print_test_pass,
-)
+from utils.ui import print_command_execution, print_test_fail, print_test_pass
+from utils.result_lines import print_exercise_result
 
 # a.txt and sw.diff are 42's own resources for this exercise and are not
 # shipped. The expected b is known by the SHA-256 of each of its lines

@@ -1,7 +1,8 @@
 import os
 
 from tests.case_kit import expected_check_factory
-from utils.ui import display_str, print_exercise_result
+from utils.ui import display_str
+from utils.result_lines import print_exercise_result
 
 # The exact filename from the subject, transcribed character-by-character
 # (join, not a literal, to avoid any Python-string-escaping ambiguity):

@@ -6,7 +6,8 @@ import subprocess
 from tests.python_project import python_files, readme_notes, tree_paths
 from tests.python_tree import run_tree_tool
 from utils.spec import TestMap
-from utils.ui import print_check_result, print_command_execution
+from utils.ui import print_command_execution
+from utils.result_lines import print_check_result
 
 from .runner import run_bonus, run_mandatory
 
@@ -40,6 +41,9 @@ def get_mapping() -> TestMap:
     allowed = ['.git'] + tree_paths()
     options = {
         'python_precheck': True,
+        # check_prechecks runs no call check: the subject forbids no import,
+        # so --skip-fn has nothing to skip (refused, 2026-12-09).
+        'no_function_check': True,
         'source_files': [str(p) for p in python_files(Path('.'))],
         'allowed_files': allowed,
         'turn_in_files': [

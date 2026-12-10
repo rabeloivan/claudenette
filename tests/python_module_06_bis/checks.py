@@ -11,7 +11,8 @@ from tests.python_module_05.checks import (
 )
 from tests.python_tools import hint_errors, read_tree, run_prechecks
 from tests.python_tree import run_tree_tool as shared_tree_tool
-from utils.ui import print_check_result, print_command_execution
+from utils.ui import print_command_execution
+from utils.result_lines import print_check_result
 
 __all__ = [
     'FILES',

@@ -10,10 +10,10 @@ from utils.runner import run_test_case
 from utils.ui import (
     display_str,
     print_command_execution,
-    print_exercise_result,
     print_test_fail,
     print_test_pass,
 )
+from utils.result_lines import print_exercise_result
 
 from ...make_utils import run_make
 from ..bsq_solver import solve_map

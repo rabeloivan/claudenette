@@ -4,7 +4,8 @@ from pathlib import Path
 from utils.spec import TestMap
 
 from ..libft import get_advisories as readme_advisories
-from .runner import BUFFER_SIZES, run_mandatory, run_bonus
+from .runner import run_mandatory, run_bonus
+from .session import BUFFER_SIZES
 
 PRESERVE_ORDER = True
 

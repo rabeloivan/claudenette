@@ -9,11 +9,11 @@ from utils.functions import get_defined_functions
 from utils.ui import (
     CasePresentation,
     print_command_execution,
-    print_exercise_result,
     print_test_fail,
     print_test_pass,
     print_test_section,
 )
+from utils.result_lines import print_exercise_result
 
 from ..harness_runner import uses_restrict
 

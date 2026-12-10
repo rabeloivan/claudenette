@@ -2,12 +2,8 @@ import os
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
-from utils.ui import (
-    print_command_execution,
-    print_exercise_result,
-    print_test_fail,
-    print_test_pass,
-)
+from utils.ui import print_command_execution, print_test_fail, print_test_pass
+from utils.result_lines import print_exercise_result
 
 C12_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C12_DIR, "harness_utils.c")

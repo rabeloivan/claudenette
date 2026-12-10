@@ -5,10 +5,10 @@ from utils.runner import run_test_case
 from utils.ui import (
     display_str,
     print_command_execution,
-    print_exercise_result,
     print_test_fail,
     print_test_pass,
 )
+from utils.result_lines import print_exercise_result
 
 EVEN_TEXT = "I have an even number of arguments.\n"
 ODD_TEXT = "I have an odd number of arguments.\n"

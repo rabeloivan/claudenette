@@ -23,17 +23,15 @@ def errors(text: str, case: Case, counts: Counter[str]) -> list[str]:
     percentages = re.findall(r'(?<![\d.,])(\d+[.,]\d{2})\s*%', text)
     exact = disorder(case.values) * 100
     expected = float(exact)
+    # The subject asks for two decimals only: rounding or truncating the
+    # exact value are both accepted (maintainer, 2026-12-10).
+    truncated = int(exact * 100) / 100
     if not any(abs(float(value.replace(',', '.')) - expected) <= 0.00501
+               or abs(float(value.replace(',', '.')) - truncated) < 1e-9
                for value in percentages):
         problem = f'initial disorder must be {expected:.2f}% (two decimals)'
         if percentages:
-            printed = percentages[0]
-            truncated = f'{int(exact)}.{int(exact * 100) % 100:02d}'
-            problem += f'; printed {printed}%' + (
-                ' (truncated)'
-                if printed.replace(',', '.') == truncated
-                else ''
-            )
+            problem += f'; printed {percentages[0]}%'
         problems.append(problem)
     normalized = text.lower().replace('²', '^2').replace('√', 'sqrt')
     normalized = re.sub(r'[\s*·]', '', normalized)

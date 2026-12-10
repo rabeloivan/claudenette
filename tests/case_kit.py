@@ -10,11 +10,11 @@ from utils.runner import TestInconclusive, TestUnavailable
 from utils.ui import (
     CasePresentation,
     display_str,
-    print_exercise_result,
     print_test_fail,
     print_test_pass,
     print_test_unknown,
 )
+from utils.result_lines import print_exercise_result
 
 
 def check_factory(counter: list[Any]) -> Callable[..., bool]:
@@ -186,6 +186,10 @@ def report_entry(name: str, body: Callable[[Path], 'Cases']) -> bool:
         cases = body(root)
         passed, total = cases.counter
         decided = total - len(cases.notes)
+        if decided == 0 and cases.notes:
+            # Nothing could be decided (no git repository, say): UNKNOWN
+            # with the reasons, never a KO of "0 tests executed".
+            raise TestUnavailable(' '.join(cases.notes))
         print_exercise_result(name, passed, decided)
         success = decided > 0 and passed == decided
         if group is not None:

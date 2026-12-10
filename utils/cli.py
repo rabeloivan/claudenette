@@ -28,10 +28,12 @@ from utils.spec import (
     is_bonus,
     root_turn_in_of,
     uses_flake8,
+    uses_function_check,
     uses_mypy,
     uses_norminette,
 )
-from utils.ui import BANNER_WIDTH, print_header
+from utils.ui import BANNER_WIDTH
+from utils.banner import print_header
 
 console = Console(width=BANNER_WIDTH)
 
@@ -345,6 +347,12 @@ def main(argv: list[str]) -> NoReturn:
             "flake8",
         ),
         ("--skip-mypy", skip_mypy, lambda k: uses_mypy(test_map[k]), "mypy"),
+        (
+            "--skip-fn",
+            skip_fn,
+            lambda k: uses_function_check(test_map[k]),
+            "allowed-functions",
+        ),
         (
             "--skip-extra",
             skip_extra,

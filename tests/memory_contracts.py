@@ -5,7 +5,8 @@ from typing import Optional
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
-from utils.ui import print_exercise_result, print_test_pass, print_test_fail
+from utils.ui import print_test_pass, print_test_fail
+from utils.result_lines import print_exercise_result
 
 ROOT = Path(__file__).resolve().parent
 # C07/ex05 and C09/ex02 permit only malloc, and specify neither per-word

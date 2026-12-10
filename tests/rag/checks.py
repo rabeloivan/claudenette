@@ -12,7 +12,8 @@ from tests.python_project import (
 )
 from tests.python_tools import expression_base, read_tree
 from tests.python_tree import run_tree_tool
-from utils.ui import print_check_result, print_command_execution
+from utils.ui import print_command_execution
+from utils.result_lines import print_check_result
 
 # Written by the pipeline or provided by the subject: never the student's code,
 # and allowed in the working tree ("Do not include large data files, model
