@@ -63,7 +63,7 @@ def _shell(source: str) -> dict[str, Any]:
 
 def run_reloaded_ex16(student_file: str) -> bool:
     """Grade ex16 with C01's ft_strlen test, without the NULL probe."""
-    # "Reproduce the behavior of the function strlen (man strlen)": NULL is
+    # It reproduces strlen(3): NULL is
     # outside that domain, unlike C01's self-defined ft_strlen.
     return run_C01_ex06(student_file, null_probe=False)
 

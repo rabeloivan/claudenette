@@ -11,8 +11,8 @@ from ..skyscraper import is_valid_solution, parse_grid, wire
 
 # (clues, valid) - "valid" clue sets are checked by verifying the program's
 # own output satisfies every constraint (Latin square + all 16 visibility
-# clues), not by exact-match against one specific grid: the subject only
-# requires "the first solution you encounter", and clue sets can have more
+# clues), not by exact-match against one specific grid: any first solution
+# found is accepted, and clue sets can have more
 # than one valid solution, so a compliant solver using a different search
 # order may legitimately produce a different (but equally valid) grid.
 VALID_CASES = [
@@ -26,8 +26,8 @@ VALID_CASES = [
 # clues simultaneously - confirmed via exhaustive search, not guessed.
 UNSOLVABLE_CASE = [1, 3, 2, 1, 1, 2, 2, 2, 4, 3, 2, 1, 1, 2, 2, 2]
 
-# Bonus: "you may try to handle other map sizes (up to 9x9)". The subject
-# gives no separate invocation convention for a non-4x4 size - the
+# Bonus: other map sizes, up to 9x9. There is no separate invocation
+# convention for a non-4x4 size - the
 # mandatory format already infers N purely from the clue count (16 = 4*4),
 # so the only spec-consistent way to invoke a bonus NxN case is the same
 # single-quoted-argv-string format with 4*N numbers, letting the student's
@@ -42,14 +42,13 @@ UNSOLVABLE_CASE = [1, 3, 2, 1, 1, 2, 2, 2, 4, 3, 2, 1, 1, 2, 2, 2]
 # randomly shuffled NxN grid took over 15s to solve at 7x7 even against a
 # scratch reference with real row/column incremental pruning (a naive
 # backtracking search's runtime is highly instance-dependent at this size,
-# not just a function of N) - the subject states no performance
-# requirement for the bonus, so picking clues this constraining (a top
+# not just a function of N) - the bonus has no performance
+# requirement, so picking clues this constraining (a top
 # clue of N pins that entire column immediately) keeps the check testing
 # "does it handle bigger N correctly" without accidentally penalizing a
 # correct-but-not-heavily-optimized bonus attempt with a needlessly hard
 # search instance. Verified by satisfying every clue, not exact-match,
-# same reasoning as the mandatory VALID_CASES above (the subject only ever
-# requires "the first solution you encounter").
+# same reasoning as the mandatory VALID_CASES above.
 BONUS_CASES = [
     (5, [5, 4, 3, 2, 1, 1, 2, 2, 2, 2, 5, 4, 3, 2, 1, 1, 2, 2, 2, 2]),
     (
@@ -146,7 +145,7 @@ ERROR_CASES = [
 def run_C_rush01(student_dir: str) -> bool:
     """Grade ex00: the skyscraper solver on valid and invalid clues."""
     # student_dir is "ex00" itself (the directory), not a file inside it -
-    # "Files to turn in: All the necessary files (*.c)" gives no fixed
+    # the turn-in is any *.c files, so there is no fixed
     # filename to key the mapping off. main.py's automatic norminette
     # pre-check already recurses correctly over a directory path (verified
     # empirically); check_allowed_functions does not (a directory can't be

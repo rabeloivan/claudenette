@@ -169,8 +169,8 @@ def _run_agent(space: Any, replies: Any, name: str) -> Any:
     }
 
 
-# The MBPP limits the evaluation checks against solution.json's own figures
-# (subject VI.1.1): iterations, cumulative input and output tokens, time.
+# The MBPP limits, checked against solution.json's own figures:
+# iterations, cumulative input and output tokens, time.
 LIMITS = {
     'iterations': 10,
     'total_input_tokens': 6000,

@@ -407,7 +407,7 @@ class Checks:
             if not ok:
                 continue
             made = [o for o in self.instances(kind) if type(o) is kind]
-            # "Create at least one instance of each plant type" is ex5's rule;
+            # One instance of each plant type is ex5's rule;
             # ex6's example creates a Flower, a Tree and a Seed but no
             # Vegetable.
             if not made and self.exercise == 6 and name == 'Vegetable':

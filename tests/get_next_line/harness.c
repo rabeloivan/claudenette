@@ -44,7 +44,7 @@ static void	fail(const char *message)
 ssize_t	gnl_read(int fd, void *buffer, size_t count)
 {
 #ifdef BUFFER_SIZE
-	/* The subject: BUFFER_SIZE "will define the buffer size for read()".
+	/* BUFFER_SIZE is the buffer size given to read().
 	Zero-count probes stay allowed; any other count must be BUFFER_SIZE. */
 	if (count && count != (size_t)BUFFER_SIZE)
 	{

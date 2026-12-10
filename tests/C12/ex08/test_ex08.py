@@ -16,10 +16,10 @@ def run_C12_ex08(student_file: str) -> bool:
     harness_path = os.path.join(test_dir, "ex08_harness.c")
     exe_path = "./list_reverse"
 
-    # ex08 is the one exercise whose "Files to Submit" list omits ft_list.h -
-    # the subject explicitly says "we will use our own ft_list.h" here, so
-    # this test provides its own copy (in this directory) instead of trusting
-    # or even looking at whatever the student's directory might contain.
+    # ex08 is the one exercise whose turn-in list omits ft_list.h: the grader's
+    # own ft_list.h is used, so this test provides its own copy (in this
+    # directory) instead of trusting or even looking at whatever the student's
+    # directory might contain.
     flags = ["-Wall", "-Wextra", "-Werror", "-I", test_dir]
     if not compile_source(
         [student_file, harness_path, HARNESS_UTILS], exe_path, flags=flags

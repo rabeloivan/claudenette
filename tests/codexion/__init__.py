@@ -16,8 +16,7 @@ def get_mapping() -> TestMap:
         for path in sorted(Path('.').rglob('*'))
         if path.suffix in ('.c', '.h') and '.git' not in path.parts
     ]
-    # "Makefile at the root, *.c and *.h in the folder of your choice". No
-    # libft.
+    # A Makefile at the root, *.c and *.h anywhere. No libft.
     allowed = ['Makefile', '*.c', '*.h', 'README.md', '.git']
     allowed += [path.as_posix() for path in Path('.').rglob('*')
                 if '.git' not in path.parts and path.is_dir()

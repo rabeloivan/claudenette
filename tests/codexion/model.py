@@ -336,7 +336,7 @@ def replay(output: str, rules: Rules) -> Replay:
             f'coders {who} and {other} are neighbours and compile at the same '
             f'time from {stamp} ms: they share a dongle',
         )
-    # "Compiled at least N times": a compile counts once it started, so a
-    # program that stops at the Nth start is complete too.
+    # Each coder compiles at least N times: a compile counts once it started,
+    # so a program that stops at the Nth start is complete too.
     result.compiles = {who: state.started for who, state in coders.items()}
     return result

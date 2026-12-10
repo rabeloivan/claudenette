@@ -307,7 +307,7 @@ class Checks:
         self.add(
             'a regular file is displayed as cat would',
             run.error is None and FRAGMENT in run.output,
-            'the file content verbatim',
+            'the file content, unchanged',
             run.describe(),
         )
         self.closes('the file is closed', run)

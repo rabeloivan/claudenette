@@ -88,7 +88,7 @@ connection: s-e
     ),
 ]
 
-# (description, map, line the error is on). Subject VII.4.
+# (description, map, line the error is on).
 INVALID = [
     (
         'first line is not nb_drones',

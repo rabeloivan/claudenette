@@ -1,6 +1,4 @@
-# Public release: only the grader runtime, usage README and license.
-# Everything else stays local, including docs/, tools/, fixtures/, subjects/,
-# Graphify outputs/config, upstream copies, dependencies and AI configuration.
+# Only the grader runtime, its README and the license are tracked.
 /*
 !/.gitignore
 !/README.md
@@ -34,26 +32,11 @@
 /assets/**
 !/assets/*.png
 
-# Never publish generated artifacts, reference submissions or AI metadata,
-# even when they appear inside an otherwise permitted source directory.
+# Generated files, even inside a tracked directory.
 __pycache__/
 *.py[cod]
 .DS_Store
-fixtures/
-fixture/
-.agents/
-.claude/
-.codex/
-.cursor/
-.idea/
-.vscode/
-AGENTS.md
-CLAUDE.md
-GEMINI.md
-SKILL.md
-/.local/
-/graphify-out/
 
-# Local data read by the RAG and treenity tests; never distributed.
+# Data read by the RAG and treenity tests at run time.
 /tests/rag/data/
 /tests/treenity/data/

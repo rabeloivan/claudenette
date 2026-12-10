@@ -76,11 +76,10 @@ def check_makefile_rules(
 ) -> list[tuple[bool, str, str, str]]:
     """Run the rules a subject names and check each one does its job.
 
-    C10 ("a Makefile with the following rules: all, clean, fclean"), rush02
-    ("compile your project using the rules $NAME, clean and fclean") and
-    C11 ex05 (whose moulinette transcript starts with `make clean`) all state
-    rules that the behaviour tests never invoke, so a Makefile missing them
-    built, ran, passed every case and still omitted a stated deliverable.
+    C10 (all, clean, fclean), rush02 ($NAME, clean, fclean) and C11 ex05
+    (clean) all require rules that the behaviour tests never invoke, so a
+    Makefile missing them built, ran, passed every case and still omitted a
+    stated deliverable.
 
     Rules are checked by behaviour, never by grepping the Makefile - a rule can
     come from a variable or a pattern - and the behaviour has to be real:

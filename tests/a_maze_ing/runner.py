@@ -93,8 +93,7 @@ def _archive_sources(path: Path) -> dict[str, str]:
 
 
 def package_problems(root: Path) -> list[str]:
-    """The reusable module (subject VI), checked without installing it (ruling
-    5)."""
+    """The reusable module, checked without installing it."""
     root = Path(root)
     archives = sorted(
         p
@@ -344,7 +343,7 @@ def _mandatory(root: Path) -> list[Any]:
                 _generate(check_case, program, case, unavailable=unavailable)
 
         if not unavailable:
-            # Ruling 1: the subject names no seed key. Use the one of the
+            # The subject names no seed key. Use the one of the
             # default configuration file; without one, SEED, and only a hint if
             # it fails.
             declared = seed_key(root)

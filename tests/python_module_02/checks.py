@@ -31,7 +31,7 @@ __all__ = [
 FILES = ('ft_first_exception', 'ft_raise_exception', 'ft_different_errors',
          'ft_custom_errors', 'ft_finally_block')
 # ex3/ex4 also allow super(): creating exception subclasses is the subject, and
-# calling the parent constructor is part of it (maintainer, 2026-12-01).
+# calling the parent constructor is part of it.
 AUTHORIZED = ({'int', 'print'}, {'int', 'print'}, {'print', 'open', 'int'},
               {'print', 'super'}, {'print', 'super'})
 # ex4 lists str.capitalize(); no other exercise authorizes a method.
@@ -96,7 +96,7 @@ def structure_errors(path: Union[str, Path]) -> list[str]:
     if operations and any(
         isinstance(n, ast.Raise) for n in ast.walk(operations)
     ):
-        # "contains faulty code … a different piece of faulty code will raise":
+        # Each error comes from a different piece of faulty code:
         # the errors come from the faulty code itself, not from a raise
         # statement.
         errors.append(

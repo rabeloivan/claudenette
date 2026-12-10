@@ -17,9 +17,9 @@ from utils.result_lines import print_exercise_result
 
 from ..harness_runner import uses_restrict
 
-# The 43 mandatory prototypes, spelled the way the subject spells them. Part 1
-# is "the same prototypes and behaviors as the originals", minus `restrict`,
-# which the subject forbids in your own prototypes; Part 2 is copied from each
+# The 43 mandatory prototypes, spelled as required. Part 1 keeps the
+# originals' prototypes and behavior, minus `restrict`, which is forbidden
+# in your own prototypes; Part 2 is copied from each
 # function's own table (hence `char const *`).
 #
 # (name, return type, parameter list)
@@ -259,7 +259,7 @@ def run_libft_libft_h(student_file: str) -> bool:
                 ),
             )
 
-        # 3. "it is forbidden to include [restrict] in your own prototypes" -
+        # 3. `restrict` is forbidden in your own prototypes -
         #    the typed pointers above ignore qualifiers, so this is separate.
         if uses_restrict(student_file):
             print_test_fail(

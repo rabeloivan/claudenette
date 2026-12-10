@@ -3,8 +3,8 @@
 
 The shared probe (tests/python_creatures.py) does the work; this file names the
 ex0, ex1 and ex2 packages and the scenarios of each exercise. Unlike Code Nexus
-1.0, the subject says capability methods return strings "just like the attack
-method".
+1.0, capability methods return strings, the same way the attack method
+does.
 """
 import importlib
 import inspect

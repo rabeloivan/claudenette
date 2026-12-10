@@ -24,7 +24,7 @@ def errors(text: str, case: Case, counts: Counter[str]) -> list[str]:
     exact = disorder(case.values) * 100
     expected = float(exact)
     # The subject asks for two decimals only: rounding or truncating the
-    # exact value are both accepted (maintainer, 2026-12-10).
+    # exact value are both accepted.
     truncated = int(exact * 100) / 100
     if not any(abs(float(value.replace(',', '.')) - expected) <= 0.00501
                or abs(float(value.replace(',', '.')) - truncated) < 1e-9

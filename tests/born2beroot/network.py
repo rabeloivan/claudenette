@@ -166,7 +166,7 @@ def check_firewall(system: System) -> list[Case]:
         default = re.search(r'Default:\s*(\w+)\s*\(incoming\)', status)
         default_deny = default is not None and default.group(1) in (
             'deny', 'reject')
-    # Ruling R4: a port beyond 4242 is accepted only for a service listening on
+    # A port beyond 4242 is accepted only for a service listening on
     # it (bonus).
     extra = sorted(p for p in ports - {4242} if p not in listening or p == 22)
     return [

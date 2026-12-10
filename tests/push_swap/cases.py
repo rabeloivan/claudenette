@@ -28,7 +28,7 @@ class Case:
 
     def argv(self) -> list[str]:
         """Return the case's command-line arguments."""
-        # The subject's examples write --bench before the selector (p.16).
+        # --bench goes before the selector.
         prefix = ['--bench'] if self.bench else []
         if self.strategy != 'default':
             prefix.append('--' + self.strategy)
@@ -252,7 +252,7 @@ INVALID = [
     ('error after valid values', ('3', '1', '2', 'bad')),
 ]
 
-# Only one algorithm selector is allowed (maintainer, 2026-12-10).
+# Only one algorithm selector is allowed.
 CONFLICTING = [
     ('two algorithm selectors', ('--simple', '--complex', '3', '2', '1')),
     (

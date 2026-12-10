@@ -23,7 +23,7 @@ def get_mapping() -> TestMap:
                 ]
             },
         ),
-        # "We'll only fetch your Makefile": the Makefile is the whole turn-in,
+        # Only the Makefile is collected: it is the whole turn-in,
         # and the test builds it against its own srcs/ and includes/ in a
         # scratch dir.
         "ex01/Makefile": (

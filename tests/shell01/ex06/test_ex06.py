@@ -28,7 +28,7 @@ def run_shell01_ex06(student_file: str) -> bool:
             text=True,
             timeout=5,
         ).stdout.splitlines()
-        # "Every second line, starting from the first" - 1st, 3rd, 5th...,
+        # Every other line, starting from the first - 1st, 3rd, 5th...,
         # i.e. even 0-indexed positions.
         expected = "\n".join(real_ls[0::2]) + "\n"
 

@@ -31,8 +31,8 @@ def get_mapping() -> TestMap:
     # exercise except ex08 can only resolve that header from the student's
     # own directory, so a correct submission legitimately includes it
     # alongside the .c file. ex08 is the sole documented exception: its
-    # subject explicitly omits ft_list.h from "Files to Submit" and this
-    # test compiles against its own fixture copy (-I tests/C12/ex08/)
+    # turn-in omits ft_list.h, and this
+    # test compiles against its own copy (-I tests/C12/ex08/)
     # instead of the student's directory, so ex08 deliberately keeps the
     # default (no allowed_files override) rather than allowing it too.
     HEADER = {"allowed_files": ["ft_list.h"]}

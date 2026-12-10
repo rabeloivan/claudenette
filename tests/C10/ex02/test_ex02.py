@@ -102,7 +102,7 @@ def _run_C10_ex02(student_file: str) -> bool:
                 show_value=actual,
             )
 
-        # "performs the same function as the system command tail" - with
+        # It behaves like the system's tail - with
         # several files that means a "==> name <==" header before each, and a
         # file that cannot be opened named on stderr, with a non-zero exit,
         # the others still printed. BSD and GNU tail write byte-identical

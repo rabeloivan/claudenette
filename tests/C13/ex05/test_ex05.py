@@ -74,8 +74,8 @@ def run_C13_ex05(student_file: str) -> bool:
                 actual=actual,
             )
 
-    # "returns the first element related to the reference data", browsing
-    # "using infix traversal" - with every match equal, no case could tell
+    # It returns the first element matching the reference data, browsing
+    # in infix order - with every match equal, no case could tell
     # which match came back. Compared on the last digit, 15, 25, 35 and 45
     # all match 5, so the value returned names the node. The first case sets
     # infix apart from prefix order (it answers 25, prefix 15), the second

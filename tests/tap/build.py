@@ -10,7 +10,7 @@ from typing import Any
 
 from tests.treenity.build import make, tail, tracked_files
 
-# "Language: C, C++, Rust, Go, or Zig only."
+# The allowed languages: C, C++, Rust, Go and Zig.
 LANGUAGES = {
     '.c': 'C',
     '.h': 'C',

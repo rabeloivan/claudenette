@@ -28,7 +28,7 @@ def config_text(
         f'PERFECT={perfect}',
     ]
     if seed is not None:
-        # Ruling 1 (2026-12-02): the key is the one of the student's default
+        # The key is the one of the student's default
         # configuration file whose name contains "seed"; SEED when it has none.
         lines.append(f'{seed_key}={seed}')
     return '\n'.join(lines) + '\n'
@@ -44,7 +44,7 @@ class Generation:
     entry: tuple
     exit: tuple
     perfect: bool
-    # Ruling 3: the "42" is graded from the subject's example size (20x15) up;
+    # The "42" is graded from 20x15 up;
     # on 5x5 it cannot fit and is not required (the console message is a note).
     pattern: bool
 
@@ -73,7 +73,8 @@ class Generation:
 
 PERFECT = [
     Generation(
-        'the subject\'s example, 20x15', 20, 15, (0, 0), (19, 14), True, True
+        '20x15, entry and exit in opposite corners', 20, 15, (0, 0), (19, 14),
+        True, True
     ),
     Generation(
         '30x20, entry and exit on the edges',
@@ -93,7 +94,8 @@ PERFECT = [
 ]
 PLAYABLE = [
     Generation(
-        'the subject\'s example, 20x15', 20, 15, (0, 0), (19, 14), False, True
+        '20x15, entry and exit in opposite corners', 20, 15, (0, 0), (19, 14),
+        False, True
     ),
     Generation('31x21, odd sides', 31, 21, (0, 0), (30, 20), False, True),
     Generation(

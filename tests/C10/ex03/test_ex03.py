@@ -125,7 +125,7 @@ def _run_C10_ex03(student_file: str) -> bool:
                 show_value=actual,
             )
 
-        # "performs the same function as the system's hexdump" - which reads
+        # It behaves like the system's hexdump - which reads
         # several files as ONE stream: the offset carries on, and a row is
         # filled across the boundary rather than cut short at the end of each
         # file. A file that cannot be opened is skipped, with a non-zero exit

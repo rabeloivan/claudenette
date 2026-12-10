@@ -68,7 +68,7 @@ def _start(cases: Cases, directory: Path) -> Any:
             )
         if busy:
             # Another program holds the server's port: the machine's state, not
-            # the submission's (maintainer ruling 2026-12-09).
+            # the submission's.
             raise TestUnavailable(
                 'the server could not take its port, which another program '
                 'already uses: ' + busy + '. Free the port (or stop the '

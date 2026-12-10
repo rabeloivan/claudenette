@@ -95,7 +95,7 @@ def _run_C10_ex01(student_file: str) -> bool:
             actual=actual,
         )
 
-        # "performs the same function as the system's cat": a file that cannot
+        # It behaves like the system's cat: a file that cannot
         # be read adds nothing to stdout and makes the exit status non-zero
         # (">0", cat(1)), while every other file is still printed; stderr gets
         # "cat: name: reason" - the same line from BSD and GNU cat, and what

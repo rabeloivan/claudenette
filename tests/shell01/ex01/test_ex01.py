@@ -6,9 +6,9 @@ from utils.result_lines import print_exercise_result
 
 from ...shell_utils import run_sh
 
-# Real macOS accounts guaranteed to exist locally, rather than the
-# subject's own Debian/Ubuntu-flavored example groups (adm, cdrom, sudo,
-# dip, plugdev, lxd, lpadmin, libvirt) which don't exist on this machine.
+# Real accounts guaranteed to exist locally, rather than Debian/Ubuntu
+# groups (adm, cdrom, sudo, dip, plugdev, lxd, lpadmin, libvirt) that may
+# not exist on this machine.
 TEST_USERS = [
     "daemon",
     os.environ.get("USER") or os.environ.get("LOGNAME") or "nobody",

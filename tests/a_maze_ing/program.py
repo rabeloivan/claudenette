@@ -18,7 +18,7 @@ MAIN = 'a_maze_ing.py'
 TIMEOUT = 30          # seconds for one run to write its maze
 SETTLE = 0.5          # the output file must stop changing for this long
 CAPTURE = 200_000     # bytes of stdout/stderr kept per run
-# The program is interactive after it writes the maze (ruling 4): Claudenette
+# The program is interactive after it writes the maze: Claudenette
 # closes stdin, keeps any display off the screen where it can, and stops the
 # program once the maze file is complete.
 HEADLESS = {
@@ -182,7 +182,7 @@ def crash(run: Run) -> str:
     if run.timed_out and run.maze_bytes is None:
         return f'no maze was written within {TIMEOUT} s'
     # A display that cannot start after a complete maze was written is this
-    # machine's limit, not a crash of the generator (ruling 4).
+    # machine's limit, not a crash of the generator.
     if run.traceback and not (
         run.maze_bytes is not None and run.display_failure
     ):

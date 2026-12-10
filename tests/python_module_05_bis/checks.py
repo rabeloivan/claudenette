@@ -151,7 +151,7 @@ def forbidden_errors(path: Union[str, Path]) -> list[str]:
             errors.append(
                 f'line {node.lineno}: {node.func.id}() is not authorized'
             )
-        # "It is forbidden to modify sys.path anywhere in this project."
+        # sys.path must never be modified.
         elif isinstance(node, ast.Call) and isinstance(
             node.func, ast.Attribute
         ):

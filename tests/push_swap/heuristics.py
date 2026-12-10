@@ -1,10 +1,10 @@
-"""Peer-review hint about the four strategies: a note only, never a verdict.
+"""Hint about the four strategies: a note only, never a verdict.
 
 The subject requires four distinct algorithms (simple O(n^2), medium O(n*sqrt
 n), complex O(n log n), adaptive) without a way to measure the difference. A
 finite measurement cannot prove a complexity class, and two legitimate
 strategies may agree on some input, so these observations are printed as notes
-(maintainer decision, 2026-11-28) and never change a case or the score.
+and never change a case or the score.
 
 Operation growth from 100 to 500 values was measured and rejected as a hint:
 the control's O(n*sqrt n) chunk sort grows 8.67x, the O(n log n)/O(n*sqrt n)

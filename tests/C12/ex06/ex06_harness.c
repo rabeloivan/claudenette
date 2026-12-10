@@ -65,8 +65,8 @@ int	main(int argc, char **argv)
 	}
 	ft_list_clear(list, &record_free);
 	/*
-	** The subject states two obligations - "removes and frees all links"
-	** AND "free_fct is used to free each data". The comma-separated values
+	** Two obligations: every link is removed and freed, AND free_fct frees
+	** each data. The comma-separated values
 	** above cover only the second; without this line an implementation
 	** that calls free_fct on every element and never frees a node scores
 	** 100/100 while leaking the entire list.

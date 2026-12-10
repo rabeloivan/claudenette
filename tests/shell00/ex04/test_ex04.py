@@ -35,10 +35,9 @@ def _build_fixture(scratch: str) -> list[tuple[str, str]]:
 
 def _expected_midls(scratch: str, entries: list[tuple[str, str]]) -> str:
     """Return midLS's expected output, newest first."""
-    # Newest-first, matching bare `ls -t` semantics - the subject says only
-    # "sorted by modification date" with no explicit direction, so this is
-    # a judgment call (documented here, not silently assumed) rather than
-    # something the subject pins down exactly.
+    # Newest-first, matching bare `ls -t` semantics: the order is by
+    # modification date with no explicit direction, so this is a judgment
+    # call (documented here, not silently assumed).
     visible = [
         (name, kind) for name, kind in entries if not name.startswith(".")
     ]

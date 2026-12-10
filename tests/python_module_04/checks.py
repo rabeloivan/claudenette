@@ -24,7 +24,7 @@ __all__ = [
 
 FILES = ('ft_ancient_text', 'ft_archive_creation', 'ft_stream_management',
          'ft_vault_security')
-# "str, int, float, list, dict, set, tuple" with all their methods and
+# str, int, float, list, dict, set and tuple, with all their methods and
 # constructors.
 TYPES = (str, int, float, list, dict, set, tuple)
 ALWAYS = {kind.__name__ for kind in TYPES}
@@ -44,9 +44,9 @@ FILE_METHODS = (
     {'read', 'readline', 'write', 'flush', 'close'},
     {'read', 'write'},
 )
-# The plain run is the subject's example command: ex0-ex2 read
-# ancient_fragment.txt (ex1/ex2 then get an empty file name: "Not saving
-# data"); ex3 takes no argument. Running ex0-ex2 without an argument would make
+# The plain run: ex0-ex2 read
+# ancient_fragment.txt (ex1/ex2 then get an empty file name and do not
+# save); ex3 takes no argument. Running ex0-ex2 without an argument would make
 # a usage message on stderr fail.
 FRAGMENT = ('[FRAGMENT 001] Digital preservation protocols established 2087\n'
             '[FRAGMENT 002] Knowledge must survive the entropy wars\n'
@@ -104,7 +104,7 @@ def structure_errors(path: Union[str, Path]) -> list[str]:
             args = archive.args
             positional = args.posonlyargs + args.args
             # The two optional parameters may be positional or keyword-only:
-            # "optional" does not fix their kind (maintainer, 2026-12-01).
+            # "optional" does not fix their kind.
             defaults = len(args.defaults) + sum(
                 d is not None for d in args.kw_defaults
             )

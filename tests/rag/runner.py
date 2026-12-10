@@ -15,9 +15,9 @@ from .validator import load_questions, load_truth, problems, recall_at
 from .workspace import Workspace, workspace
 
 SHOWN = 'uv run python -m src'
-# "Indexing time: at most 5 minutes for the whole corpus"
+# Indexing the whole corpus: at most 5 minutes.
 INDEX_LIMIT = 300
-# "at most 90 seconds for 200 questions" (both sets: 199)
+# Searching: at most 90 seconds for 200 questions (both sets: 199).
 SEARCH_LIMIT = 90
 ERROR_TIMEOUT = 120
 K = 10
@@ -201,7 +201,7 @@ def _retrieval(root: Union[str, Path]) -> list[int]:
     )
 
     print_test_section(
-        'Public datasets (recall@5 computed as the moulinette does)'
+        'Public datasets (recall@5)'
     )
     runs = [_search_set(check, space, scope) for scope in ('docs', 'code')]
     total = sum(seconds for seconds, _ in runs)

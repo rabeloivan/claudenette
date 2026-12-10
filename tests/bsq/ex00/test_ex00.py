@@ -25,8 +25,8 @@ def _grid_map(rows: int, cols: int, empty_c: str, obstacle_c: str,
               full_c: str, is_obstacle: Callable[[int, int], bool]) -> str:
     """Return a well-formed map whose obstacles a predicate places."""
     # Builds a well-formed map string from a per-cell predicate, for maps too
-    # large/regular to spell out as a literal - used by the large-map
-    # Feature Test cases below (Test 04 onward).
+    # large/regular to spell out as a literal - used by the large feature
+    # maps below.
     header = f"{rows}{empty_c}{obstacle_c}{full_c}\n"
     body = "\n".join(
         "".join(
@@ -58,7 +58,7 @@ def _two_block_map(rows: int, cols: int, block_size: int,
 
 # (label, map text) - all expected to solve() to a real grid (not "map error").
 VALID_MAPS = {
-    "subject's own worked example": (
+    "27x9 map with sparse obstacles": (
         "9.ox\n"
         "...........................\n"
         "....o......................\n"
@@ -137,8 +137,8 @@ ERROR_MAPS = {
     "unrecognized character in body": "2.ox\n.z\n..\n",
     # A pre-existing "full" character in the *input* body (e.g. hand-edited
     # into a generated map with vim) must be rejected, not silently treated
-    # as if it were just another obstacle - the subject says the body is
-    # made of "empty" and "obstacle" characters only; "full" is output-only.
+    # as if it were just another obstacle - the body holds only the
+    # "empty" and "obstacle" characters; "full" is output-only.
     "full character already present in body": "3.ox\n.x.\n...\no..\n",
     "a body line with zero cells": "1.ox\n\n",
 }
@@ -256,7 +256,7 @@ def run_C_bsq(student_dir: str) -> bool:
         )
 
     # stdin must behave identically to a file argument for the same map.
-    example = VALID_MAPS["subject's own worked example"]
+    example = VALID_MAPS["27x9 map with sparse obstacles"]
     expected = solve_map(example)
     actual, err, code = run_test_case(exe_path, input_data=example)
     check(

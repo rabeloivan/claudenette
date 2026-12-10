@@ -47,7 +47,7 @@ def extra_files_verdict(
 
 def _extra_files_scope(entry: Entry) -> tuple[str, Optional[list]]:
     """(directory checked, allowed patterns) for entry's extra-file check."""
-    # "You must not leave any additional files..." applies regardless
+    # The no-additional-files rule applies regardless
     # of whether this exercise is C at all, so this check is entirely
     # independent of skip_precheck. Directory-keyed mappings (rush01's
     # "ex00", bsq's ".") have no single "the primary file" to default

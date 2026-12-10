@@ -53,5 +53,5 @@ def get_mapping() -> TestMap:
 
 def get_advisories() -> list[str]:
     """Return the README notes."""
-    # Chapter V: the same README rules as Libft and ft_printf.
+    # The same README rules as Libft and ft_printf.
     return readme_advisories()

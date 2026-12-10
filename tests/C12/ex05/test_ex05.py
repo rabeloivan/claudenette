@@ -51,7 +51,7 @@ def run_C12_ex05(student_file: str) -> bool:
     total_count = len(test_cases)
 
     for i, strs in enumerate(test_cases, 1):
-        # "the first element should be at the end of the list"
+        # The first element ends up last.
         expected = list(reversed(strs))
         input_str = f"{len(strs)}\n" + "\n".join(strs)
         actual, err, code = run_test_case(exe_path, input_data=input_str)

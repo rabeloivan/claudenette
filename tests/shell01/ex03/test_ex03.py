@@ -16,8 +16,8 @@ def _build_fixture(scratch: str) -> int:
     for rel in files:
         with open(os.path.join(scratch, rel), "w") as f:
             f.write("x\n")
-    # A symlink - the subject says "regular files and directories"
-    # specifically, which excludes symlinks. A `find . | wc -l`-style
+    # A symlink - only regular files and directories count, which
+    # excludes symlinks. A `find . | wc -l`-style
     # implementation (every directory entry, not just regular
     # files/dirs) would include this and over-count by one.
     os.symlink(
@@ -42,7 +42,7 @@ def run_shell01_ex03(student_file: str) -> bool:
         # .strip(), not just .rstrip("\n"): BSD wc (macOS) right-justifies
         # its count in a padded field ("       8"), unlike GNU wc (real 42
         # campus Linux) piped from a single stream, which prints the bare
-        # number - confirmed by Ivan running the identical script on both.
+        # number - the same script prints both forms.
         # The padding is a local-machine tool-formatting artifact having
         # nothing to do with whether the student's script is correct.
         actual_stripped = actual.strip()

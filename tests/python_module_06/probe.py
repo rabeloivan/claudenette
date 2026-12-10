@@ -402,7 +402,7 @@ class Checks:
                 f'Fantasy {word}',
                 error or repr(value),
             )
-        # "Each file needs the other": swap one side's function body for a
+        # The two files depend on each other: swap one side's body for a
         # stand-in (its __code__, so every reference sees it) and the other
         # side must follow.
         swap = ('[setattr(f, "__code__", s.__code__) for f, s in '

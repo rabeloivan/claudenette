@@ -14,7 +14,7 @@ from .stack import (ENV_FILE, REQUIREMENTS, Compose, Verdict, dockerfile_of,
                     roles)
 
 
-# "built either from the penultimate stable version of Alpine or Debian".
+# Images are built from the penultimate stable Alpine or Debian.
 # Checked on 2026-12-03 against debian.org (13 "trixie" stable since
 # 2025-08-09, 13.8 on 2026-11-21) and alpinelinux.org (3.24.0 on 2026-06-09 the
 # newest stable branch, 3.25 not yet released; Alpine branches every May-June

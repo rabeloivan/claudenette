@@ -128,7 +128,7 @@ def _protocol_cases(session: Session, cases: Cases) -> None:
         value='exit 1',
     )
 
-    print_test_section("The subject's example")
+    print_test_section("An example session")
     consumer, process = session.subscribe(
         ipc, 'user_events', 'client0', '--prefix', 'user.create'
     )

@@ -106,7 +106,7 @@ def run_libft_makefile(student_file: str) -> bool:
             detail=dry_output.strip()[:300],
             title='Compilation flags', result='-Wall -Wextra -Werror',
         )
-        # "it is forbidden [...] to compile your code with the -std=c99 flag"
+        # Compiling with -std=c99 is forbidden.
         check(
             "-std=c99" not in dry_tokens,
             "compile commands do not use -std=c99, which the subject forbids",
@@ -233,7 +233,7 @@ def run_libft_makefile(student_file: str) -> bool:
             title='Library target', result=NAME + ' created',
         )
 
-        # Subject 19.3: "Declaring global variables is strictly forbidden."
+        # Libft (subject 19.3): global variables are forbidden.
         # Imported here to avoid a cycle: tests.source_globals imports
         # tests.libft.build_utils.
         from tests.source_globals import globals_check

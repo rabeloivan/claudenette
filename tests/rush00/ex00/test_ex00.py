@@ -197,22 +197,20 @@ def run_variant(student_file: str, variant: int, variant_file: str) -> bool:
 
 def compute_rush00_score(variant_results: list[tuple[int, bool]]) -> int:
     """Return the rush00 score from the variants that passed."""
-    # Real grading anchors "the actual exercise" at whichever variant a
-    # team was actually assigned, then walks onward through the others in
-    # order - "if you don't get the actual exercise, the next one won't
-    # be corrected." A local tester can't know which variant is really
-    # assigned (see discover_variants above), so the best available proxy
-    # is: whichever variant the student attempted *first* (lowest number
-    # among the files they actually submitted) stands in for "their own
-    # question," and each subsequent *attempted* variant either extends
-    # the streak (correct) or ends it (wrong) - a variant that was never
-    # submitted at all is simply skipped, not treated as a failure, since
-    # nothing was there to grade. This is what makes "submit only your
-    # one assigned variant and get it right -> 100" hold regardless of
-    # which numeric variant that happens to be, while still matching
-    # "the next one won't be corrected" once a genuinely wrong attempt is
-    # hit. Streak maxes out at 5 (every variant attempted and correct),
-    # so 100 + (streak - 1) * 6.25 naturally tops out at exactly 125.
+    # Grading starts at whichever variant a team was actually assigned, then
+    # walks onward through the others in order, stopping at the first one that
+    # fails. A local tester can't know which variant is really assigned (see
+    # discover_variants above), so the best available proxy is: whichever
+    # variant the student attempted *first* (lowest number among the files they
+    # actually submitted) stands in for "their own question," and each
+    # subsequent *attempted* variant either extends the streak (correct) or
+    # ends it (wrong) - a variant that was never submitted at all is simply
+    # skipped, not treated as a failure, since nothing was there to grade. This
+    # is what makes "submit only your one assigned variant and get it right ->
+    # 100" hold regardless of which numeric variant that happens to be, while
+    # grading stops at the first genuinely wrong attempt. Streak maxes out at 5
+    # (every variant attempted and correct), so 100 + (streak - 1) * 6.25
+    # naturally tops out at exactly 125.
     streak = 0
     for _, passed in variant_results:
         if not passed:

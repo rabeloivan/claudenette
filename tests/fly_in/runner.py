@@ -27,7 +27,7 @@ from .model import MAP_SHA256, OPTIMA, parse_map, replay, turn_lines
 
 HERE = Path(__file__).resolve().parent
 MAPS = HERE / 'maps'
-# "a solution within 25% of the optimum is acceptable" (performance)
+# A solution within 25% of the optimum is accepted (performance).
 SLACK = 1.25
 TIMEOUT = 60
 # The subject asks for visual feedback; a window must not block a grading run.
@@ -82,7 +82,7 @@ def subject_maps(root: Union[str, Path], names: list[str]) -> dict[str, str]:
 
 
 def entry_point(root: Path) -> Optional[list[str]]:
-    """The command that runs the program: python3 <main> <map> (ruling 1)."""
+    """The command that runs the program: python3 <main> <map>."""
     for name in ENTRY_POINTS:
         if (root / name).is_file():
             return [name]

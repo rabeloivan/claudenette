@@ -317,7 +317,7 @@ def replay(network: Network, output: str) -> Replay:
     return result
 
 
-# Subject VII.6: the optimum of each shipped map.
+# The optimum of each shipped map.
 OPTIMA = {
     'easy/01_linear_path.txt': 4,
     'easy/02_simple_fork.txt': 4,

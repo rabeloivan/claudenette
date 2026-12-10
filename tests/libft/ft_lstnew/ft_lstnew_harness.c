@@ -3,9 +3,8 @@
 
 #include "../../free_tracker.h"
 
-/* t_list comes from the student's own libft.h - the subject says to "add the
- * following structure declaration to your libft.h file", so a
- * submission whose header lacks it fails to compile here, which is the
+/* t_list comes from the student's own libft.h, where it must be declared,
+ * so a submission whose header lacks it fails to compile here, which is the
  * correct verdict. The standalone header test checks all 43 prototypes. */
 #include "libft.h"
 

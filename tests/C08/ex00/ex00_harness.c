@@ -1,8 +1,7 @@
 /*
 ** Calls the five functions but defines none of them - they live in
 ** ex00_impl.c, a separate translation unit. That separation IS the test:
-** with nothing but ft.h in scope here, every prototype the subject requires
-** ("It should contain the prototypes of all the following functions") must
+** with nothing but ft.h in scope here, every required prototype must
 ** actually be present in the student's header or this file will not compile
 ** under -Werror. Merging the definitions back into this file would make the
 ** prototypes unnecessary again and silently un-test the entire exercise.

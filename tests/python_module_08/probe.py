@@ -56,7 +56,7 @@ try:
     import numpy.random as random
 except ImportError:
     numpy = random = None
-# numpy building the values itself (maintainer ruling, 2026-11-29).
+# Calls where numpy builds the values itself.
 # array/asarray/fromiter are left out: wrapping a hand-written list or
 # range() still hardcodes it.
 BUILDERS = ('arange', 'linspace', 'logspace', 'geomspace', 'meshgrid',

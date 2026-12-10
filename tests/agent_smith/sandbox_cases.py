@@ -272,7 +272,7 @@ def grade_sandbox(root: Path) -> Any:
         title='raise SystemExit',
         value='ended',
     )
-    # "KeyboardInterrupt and SystemExit must not be silently caught".
+    # KeyboardInterrupt and SystemExit must not be swallowed.
     text, code, _ = probe('raise KeyboardInterrupt')
     cases.check(
         'CN_ALIVE' not in text,
@@ -341,7 +341,7 @@ def grade_sandbox(root: Path) -> Any:
         title='--mcp-stdio (unknown server)',
         value='CN<fedcba>',
     )
-    # "Both stdio and streamable HTTP transports must be supported".
+    # Both transports are required: stdio and streamable HTTP.
     with HttpServer() as http:
         text, _, _ = probe(
             'print("CN" + "_M", claudenette_mirror("abc" + "def"))\n'

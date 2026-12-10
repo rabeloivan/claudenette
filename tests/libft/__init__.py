@@ -52,9 +52,8 @@ from .ft_tolower.test_ft_tolower import run_libft_ft_tolower
 from .ft_toupper.test_ft_toupper import run_libft_ft_toupper
 
 # Unlike every Piscine module, libft is graded at the root of the student's git
-# REPOSITORY, not in an exercise subdirectory - the subject says so twice
-# ("All files must be placed at the root of your repository", and again in a
-# red warning box). Two consequences for the extra-files check:
+# REPOSITORY, not in an exercise subdirectory. Two consequences for the
+# extra-files check:
 #
 #   1. .git is repository metadata. It is accepted explicitly but omitted from
 #      the displayed deliverables. Other dotfiles are checked normally.
@@ -63,9 +62,9 @@ from .ft_toupper.test_ft_toupper import run_libft_ft_toupper
 #      list or it would report its 40-odd siblings as extras - hence one
 #      constant applied to all of them.
 #
-# "ft_*.c" rather than "*.c" is deliberate: the subject's file list is
-# "Makefile, libft.h, ft_*.c" and "submitting unused files is not allowed", so
-# a stray main.c or test.c is a real finding, not noise.
+# "ft_*.c" rather than "*.c" is deliberate: the turn-in is the Makefile,
+# libft.h and ft_*.c, and unused files are not allowed, so a stray main.c or
+# test.c is a real finding, not noise.
 ALLOWED_FILES = [
     "Makefile",
     "libft.h",
@@ -77,11 +76,9 @@ TURN_IN_FILES = [name for name in ALLOWED_FILES if name != '.git']
 
 # (function name, run_func, allowed external functions, extra options)
 #
-# "Allowed external functions" comes from each function's own "External
-# Function" row in the subject. Part 1 says the reimplementations "must not
-# rely on any external functions", so those are empty except calloc and
-# strdup, which the subject introduces with "In order to implement the two
-# following functions, you will use malloc()".
+# The allowed external functions are each function's own list. Part 1
+# reimplementations use none, so those are empty except calloc and
+# strdup, which use malloc().
 #
 # strict_symbols re-enables checking for a name that COMPILER_ARTIFACTS
 # normally excuses. Those four exclusions exist because the compiler can

@@ -1,12 +1,10 @@
-"""NetPractice's training interface (net_practice 1.10), ported from its
-JavaScript.
+"""The NetPractice board a login sees, built from the subject's level files.
 
-A level is rebuilt exactly as the browser built it for a login: the level
-file's fields, then show.js's seeded generator (hash_login + level, xorshift)
-filling the "[a-b]x" placeholders in display order. The goals are run by
-simulation.py, a port of sim.js. JavaScript's number conversions are
-reproduced where student text reaches them (Number() in ip_to_int, parseInt()
-for "/n").
+A level is rebuilt from its file's fields, then a generator seeded by the
+login and the level (hash_login + level, xorshift) fills the "[a-b]x"
+placeholders in display order. The goals are checked by simulation.py.
+JavaScript's number conversions are followed where student text reaches them
+(Number() in ip_to_int, parseInt() for "/n").
 """
 import math
 import re
@@ -180,7 +178,7 @@ def parse_level(text: str) -> Any:
     return found
 
 
-# --- show.js: the board a login sees
+# --- the board a login sees
 # --------------------------------------------
 
 class _Generator:
@@ -320,5 +318,5 @@ class Board:
         return config
 
 
-# --- sim.js: the goals
+# --- the goals
 # ---------------------------------------------------------

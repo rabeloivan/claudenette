@@ -4,7 +4,7 @@ from tests.case_kit import expected_check_factory
 from utils.ui import display_str
 from utils.result_lines import print_exercise_result
 
-# The exact filename from the subject, transcribed character-by-character
+# The exact filename, character by character
 # (join, not a literal, to avoid any Python-string-escaping ambiguity):
 # " \ ? $ * ' M a R V i N ' * $ ? \ "
 FILENAME = "".join(
@@ -46,9 +46,9 @@ def run_shell01_ex05(student_file: str) -> bool:
     if exists:
         with open(student_file, "rb") as f:
             content = f.read()
-        # "Create a file containing only '42', and nothing else" - read
-        # literally as exactly those 2 bytes, no trailing newline. A
-        # judgment call (the subject never mentions a newline either way),
+        # The file holds only '42' - read literally as exactly those 2
+        # bytes, no trailing newline. A judgment call (no newline is
+        # mentioned either way),
         # documented rather than silently assumed.
         check(
             content == b"42",

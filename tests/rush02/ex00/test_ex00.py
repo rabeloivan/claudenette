@@ -31,10 +31,10 @@ _BOILERPLATE_VALUES = ("Error\n", "Dict Error\n")
 BINARY = "rush-02"
 ALLOWED_FNS = ["write", "malloc", "free", "open", "read", "close"]
 
-# Numbers spanning every scale the default dictionary covers, plus the
-# subject's own worked examples (42, 0, 100000). 4294967295/4294967296
-# straddle UINT_MAX (4294967295) specifically, since the subject requires
-# "numbers beyond the range of unsigned int" - a plain unsigned int
+# Numbers spanning every scale the default dictionary covers, plus 42, 0
+# and 100000. 4294967295/4294967296 straddle UINT_MAX (4294967295)
+# specifically, since numbers beyond unsigned int must work - a plain
+# unsigned int
 # accumulator would silently wrap exactly at that boundary.
 NUMBER_CASES = [
     0, 1, 9, 13, 19, 20, 42, 99, 100, 300, 142, 999,
@@ -46,7 +46,7 @@ NUMBER_CASES = [
 # Each must produce exactly "Error\n" - no partial output, no other text.
 ERROR_CASES = [
     ("negative number", "-5"),
-    ("decimal (subject's own example)", "10.4"),
+    ("decimal", "10.4"),
     ("non-numeric", "abc"),
     ("empty string", ""),
 ]
@@ -69,10 +69,9 @@ def _run_rush02_ex00(student_file: str) -> bool:
     """Grade ex00 from the student's directory: build, numbers,
     dictionaries.
     """
-    # student_file is "ex00/Makefile" - "Files to turn in: Makefile and all
-    # the necessary files" gives no fixed name for the .c/.h sources, only
-    # the Makefile and the resulting binary name (rush-02) are pinned down
-    # by the subject - the same shape as C11's do-op, inlined directly here
+    # student_file is "ex00/Makefile": the .c/.h sources have no fixed
+    # name, only the Makefile and the resulting binary name (rush-02) are
+    # fixed - the same shape as C11's do-op, inlined directly here
     # since (like do-op) this is the only own-Makefile exercise in this
     # project, not a whole day repeating the pattern.
     student_dir = os.path.dirname(student_file)
@@ -151,9 +150,8 @@ def _run_rush02_ex00(student_file: str) -> bool:
             f.write("0 : zero\nNOTANUMBER : oops\n1 : one\n")
 
         # Same entries as the default dictionary, but reordered and with
-        # blank lines interspersed - both explicitly allowed by the
-        # subject ("entries can be stored in any order", "there can be
-        # empty lines"), so a parser that assumes a fixed layout must
+        # blank lines interspersed - entries may come in any order and
+        # empty lines are allowed, so a parser that assumes a fixed layout must
         # still get this right.
         shuffled_items = list(base_dict.items())
         shuffled_items = shuffled_items[1::2] + shuffled_items[0::2]
@@ -166,13 +164,12 @@ def _run_rush02_ex00(student_file: str) -> bool:
         with open(shuffled_path, "w") as f:
             f.write("\n".join(shuffled_lines) + "\n")
 
-        # Deliberately over-padded whitespace around one value, mirroring
-        # the subject's own worked example exactly ("20   :      hey
-        # everybody ! " in the dict -> "hey everybody !" in the output,
+        # Deliberately over-padded whitespace around one value ("20   :
+        # hey everybody ! " in the dict -> "hey everybody !" in the output,
         # both the internal double-space before "hey" and the single
-        # trailing space after "!" trimmed) - "You will trim the spaces
-        # before and after the values" is a stated requirement, not just
-        # a side effect of this test's other, cleanly-formatted fixtures.
+        # trailing space after "!" trimmed): spaces around values are
+        # trimmed, a requirement of its own, not just a side effect of
+        # this test's other, cleanly-formatted dictionaries.
         whitespace_dict_path = os.path.join(fixture_dir, "whitespace.dict")
         with open(whitespace_dict_path, "w") as f:
             f.write("20   :      hey everybody ! \n")
@@ -180,9 +177,8 @@ def _run_rush02_ex00(student_file: str) -> bool:
         # --- functional: 2-argument form (own dictionary, own numbers) ---
         # The real reference dictionary students are handed isn't available
         # here, so exact-output assertions are only possible against a
-        # dictionary this test fully controls - the subject explicitly
-        # supports this invocation ("if there are two arguments, the
-        # first argument is the new reference dictionary"). The 1-argument
+        # dictionary this test fully controls: with two arguments, the
+        # first one is the reference dictionary. The 1-argument
         # form is covered further down, from a numbers.dict written here.
         for n in NUMBER_CASES:
             expected = expected_line(n, base_dict)
@@ -222,7 +218,7 @@ def _run_rush02_ex00(student_file: str) -> bool:
             actual=actual,
         )
 
-        # --- dictionary override (subject's own "20 -> hey everybody !") ---
+        # --- dictionary override ("20 -> hey everybody !") ---
         actual, err, code = run_test_case(
             binary_path, args=[override_dict_path, "20"]
         )
@@ -234,7 +230,7 @@ def _run_rush02_ex00(student_file: str) -> bool:
             actual=actual,
         )
 
-        # --- dictionary whitespace trimming (subject's exact worked example)
+        # --- dictionary whitespace trimming
         # ---
         actual, err, code = run_test_case(
             binary_path, args=[whitespace_dict_path, "20"]
@@ -302,19 +298,11 @@ def _run_rush02_ex00(student_file: str) -> bool:
         )
 
         # --- 1-argument form ---
-        # "Your program must parse the dictionary given as a resource to the
-        # project" - numbers.dict, which the subject's own example edits and
-        # then reads back through the 1-argument form:
-        #     $> grep "20" numbers.dict | cat -e
-        #     20    :     hey everybody ! $
-        #     $> ./rush-02 20 | cat -e
-        #     hey everybody !$
-        # so the program opens numbers.dict in the directory it runs from.
+        # The program parses numbers.dict, the dictionary handed with the
+        # project, from the directory it runs from.
         # Run from a directory holding a copy edited the same way, the
         # edited value shows the program read that file - not one bundled
-        # under another name, nor a dictionary compiled in. It used to be
-        # checked only for not crashing, and the known-good fixture, which
-        # opened default.dict, printed "Error" for `./rush-02 42`.
+        # under another name, nor a dictionary compiled in.
         run_dir = os.path.join(fixture_dir, "run")
         os.mkdir(run_dir)
         _write_dict(os.path.join(run_dir, "numbers.dict"), override_dict)
@@ -333,10 +321,9 @@ def _run_rush02_ex00(student_file: str) -> bool:
     finally:
         shutil.rmtree(fixture_dir, ignore_errors=True)
 
-    # "You must submit a Makefile, which will compile your project using the
-    # rules $NAME, clean and fclean." Everything above only ran `make fclean`
-    # (ignoring its result) and `make`, so a Makefile missing any of the three
-    # passed. Last, because it ends on fclean.
+    # The Makefile has the rules $NAME, clean and fclean. Everything above only
+    # ran `make fclean` (ignoring its result) and `make`, so a Makefile missing
+    # any of the three passed. Last, because it ends on fclean.
     for rule_ok, rule_desc, rule_exp, rule_act in check_makefile_rules(
         student_dir, BINARY, build_rule=BINARY
     ):
@@ -376,20 +363,20 @@ def _run_rush02_bonus(student_file: str) -> bool:
         base_dict = default_dictionary()
         default_dict_path = os.path.join(fixture_dir, "default.dict")
         _write_dict(default_dict_path, base_dict)
-        # A separate entry: "if a bonus works but the mandatory one fails the
-        # tests, you will receive a score of 0", so main.py runs it only after
+        # A separate entry: a bonus counts only with a working mandatory
+        # part, so main.py runs it only after
         # a complete mandatory part, and a failed bonus never costs that part.
         #
-        # Only 2 of the 3 stated bonuses are testable. "Using '-', ',',
-        # 'and' to be closer to the correct written syntax" has neither an
+        # Only 2 of the 3 bonuses are testable. The written-syntax bonus
+        # ('-', ',' and 'and') has neither an
         # invocation convention (no argument/flag distinguishes "give me
         # the refined format" from the mandatory plain one - and the
         # mandatory format must still be reachable, since a program that
         # always emits refined syntax would fail the mandatory tests
         # outright) nor an exact punctuation convention (English usage
         # genuinely disagrees on hyphen/comma/"and" placement, e.g.
-        # American vs. British "one hundred (and) one"), and the subject
-        # gives no worked example for it. Same class of genuine spec gap
+        # American vs. British "one hundred (and) one"), and no example
+        # fixes it. Same class of genuine spec gap
         # as shell01's add_chelou.sh or shell00's diff - flagged here
         # rather than guessed at, not tested.
         bonus_passed = 0
@@ -423,15 +410,14 @@ def _run_rush02_bonus(student_file: str) -> bool:
                     actual=actual,
                 )
 
-        # Bonus: "doing the same exercise in a different language, using
-        # another dictionary which will contain the translated entries."
-        # Already well-supported by the mandatory design as long as it's
-        # genuinely dictionary-driven - this exercises every building
-        # block via a full placeholder vocabulary (see numbers.py for why
-        # it's a placeholder, not a real language), not just the single
-        # overridden key the mandatory-section override test already
-        # covers, so a program with some hardcoded-English fallback logic
-        # beyond that one key would still be caught.
+        # Bonus: the same exercise in another language, from a dictionary of
+        # translated entries. Already well-supported by the mandatory design as
+        # long as it's genuinely dictionary-driven - this exercises every
+        # building block via a full placeholder vocabulary (see numbers.py for
+        # why it's a placeholder, not a real language), not just the single
+        # overridden key the mandatory-section override test already covers, so
+        # a program with some hardcoded-English fallback logic beyond that one
+        # key would still be caught.
         placeholder_dict = placeholder_dictionary()
         placeholder_path = os.path.join(fixture_dir, "placeholder.dict")
         _write_dict(placeholder_path, placeholder_dict)
@@ -447,15 +433,14 @@ def _run_rush02_bonus(student_file: str) -> bool:
                 actual=actual,
             )
 
-        # Bonus: "Using read to read numbers from the standard input (one
-        # per line) when the command line argument for the number is '-'."
-        # Precisely specified, with a worked example - unlike the syntax
+        # Bonus: with '-' as the number, numbers are read from standard
+        # input, one per line. Precisely specified - unlike the syntax
         # bonus above, this is fully testable. Each line is checked
         # independently (an invalid line prints its own "Error" without
         # aborting the remaining lines), matching how the mandatory
         # single-shot invocation already handles one number at a time -
-        # "one per line" is the natural extension of that, not a new
-        # all-or-nothing contract the subject never actually states.
+        # one per line is the natural extension of that, not a new
+        # all-or-nothing contract.
         stdin_cases = [42, 0, 100000]
         stdin_input = "".join(f"{n}\n" for n in stdin_cases)
         stdin_expected = "".join(

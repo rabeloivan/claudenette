@@ -170,7 +170,7 @@ def sha1(path: Any) -> Any:
 
 
 def signature_problem(text: str) -> Any:
-    """'' when the text is one SHA-1 alone, as the subject's example shows."""
+    """'' when the text is one SHA-1 alone."""
     stripped = text.strip()
     if re.fullmatch(r'[0-9a-fA-F]{40}', stripped):
         return ''
@@ -230,7 +230,7 @@ def _grade(path: Any, counter: Any) -> Any:
         counter,
         not problem,
         'signature.txt holds only the disk\'s SHA-1',
-        'one SHA-1, as in the subject\'s example',
+        'one SHA-1 and nothing else',
         problem,
         value=text.strip()[:12] + '…',
     )

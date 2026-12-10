@@ -2,12 +2,12 @@
 # define FREE_TRACKER_H
 
 /*
-** Ownership tracking for harnesses that must assert a student freed what the
-** subject says they own.
+** Ownership tracking for harnesses that must assert a student freed what
+** they own.
 **
-** Why this exists: several subjects state two separate obligations - e.g.
-** C12 ex06's ft_list_clear "removes and frees all links" AND "free_fct is
-** used to free each data". A harness that only records which `data` pointers
+** Why this exists: several exercises carry two separate obligations - e.g.
+** C12 ex06's ft_list_clear removes and frees every link AND frees each data
+** with free_fct. A harness that only records which `data` pointers
 ** free_fct saw will happily pass an implementation that walks the list
 ** calling free_fct and never frees a single node. That's a real leak the
 ** grader used to report as 100/100.
@@ -31,8 +31,8 @@
 ** promised zeroed memory, so any correct program already has to initialise
 ** what it allocates. It matters because the real allocator hands back
 ** freshly-zeroed pages, which silently masks a whole class of bug: a
-** ft_split that never writes the NULL terminator the subject requires
-** ("The last element of the array should be NULL") passed 5 runs out of 5,
+** ft_split that never writes the required NULL terminator after the last
+** word passed 5 runs out of 5,
 ** because the slot it forgot to set happened to already be zero. Under
 ** poison it fails, deterministically, as it should.
 */

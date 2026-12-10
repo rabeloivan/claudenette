@@ -10,7 +10,7 @@ from ...shell_utils import run_sh
 MATCHING = ["foo~", "#bar#", "dir/nested~"]
 NON_MATCHING = ["baz.txt", "#nomatch", "nomatch#", "keep~me.txt"]
 # Directories (not files) whose own names match the ~ / #...# pattern -
-# the subject says "searches for all files", so a `find` without
+# the exercise searches for files only, so a `find` without
 # `-type f` that also matches directories must leave these alone
 # entirely: never displayed, never removed. Left empty specifically so
 # an over-broad `-delete` would actually succeed in removing them - a

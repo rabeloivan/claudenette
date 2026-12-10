@@ -93,11 +93,9 @@ def check_student_definition(student_file: str, symbol: str) -> bool:
 def reference_archive() -> Optional[str]:
     """Build (once) an archive of reference libft implementations to link last.
 
-    libft's functions legitimately call each other - the subject says so
-    outright ("Some of the functions from Part 1 may be useful for
-    implementing the functions below") - so a harness that compiles only the
-    one file under test fails to link as soon as, say, ft_strrchr calls
-    ft_strlen.
+    libft's functions legitimately call each other, so a harness that compiles
+    only the one file under test fails to link as soon as, say, ft_strrchr
+    calls ft_strlen.
 
     Linking a static ARCHIVE rather than the object files solves this without
     any per-function configuration, and without letting the grader's code mask
@@ -233,9 +231,8 @@ def run_harness_cases(
 
         if flags is None:
             # -I at the student's own directory so a harness can include their
-            # libft.h. The list harnesses need it for t_list, which the
-            # subject says to declare there ("add the following structure
-            # declaration to your libft.h file"), and the libft.h key needs it
+            # libft.h. The list harnesses need it for t_list, which is
+            # declared there, and the libft.h key needs it
             # for everything. Harmless for the harnesses that declare their
             # own prototype and include nothing.
             # "." rather than the absolute directory: main.py always runs

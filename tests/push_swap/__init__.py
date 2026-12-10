@@ -57,7 +57,7 @@ def get_advisories() -> list[str]:
     """Return the README notes and what the run noticed about the
     strategies.
     """
-    # Chapter VII: the same README rules as Libft and ft_printf, plus what the
+    # The same README rules as Libft and ft_printf, plus what the
     # run itself noticed about the strategies.
     return readme_advisories() + heuristics.NOTES
 

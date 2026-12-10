@@ -14,7 +14,7 @@ from .runner import run_aquarium, run_git, run_makefile, run_protocol
 __all__ = ['get_mapping', 'get_advisories']
 PRESERVE_ORDER = True
 
-# "Your README.md must also contain the following sections".
+# The README sections this project requires.
 README_SECTIONS = ('Architecture', 'IPC Choice', 'Data Structures', 'Testing')
 
 

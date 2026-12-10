@@ -50,11 +50,9 @@ def get_mapping() -> TestMap:
             [],
             SKIP_PRECHECK,
         ),
-        # The subject only says "Create a file named b, so that: diff a b >
-        # sw.diff" - b's content is defined entirely by 42's own `a` and
-        # `sw.diff`, which the PDF never prints. Claudenette keeps only the
-        # SHA-256 of each expected line (see ex07/test_ex07.py), never the
-        # files.
+        # b's content is defined entirely by the files attached to the
+        # exercise. Claudenette keeps only the SHA-256 of each expected line
+        # (see ex07/test_ex07.py), never the files.
         "ex07/b": ("diff", run_shell00_ex07, [], SKIP_PRECHECK),
         "ex08/clean": ("clean", run_shell00_ex08, [], SKIP_PRECHECK),
         "ex09/ft_magic": ("ft_magic", run_shell00_ex09, [], SKIP_PRECHECK),

@@ -55,7 +55,7 @@ def run_C13_ex04(student_file: str) -> bool:
     # (cmp_selector, values inserted in order) - "M" uses a mod-10 comparator
     # so 10 and 20 (and 5 and 15) tie under it despite being visibly
     # different values, discriminating a solution that sends ties left
-    # instead of the subject's mandated "higher or equal -> right".
+    # instead of the required higher-or-equal-goes-right.
     test_cases = [
         ("A", [1, 2, 3, 4, 5]),
         ("A", [5, 4, 3, 2, 1]),

@@ -141,10 +141,8 @@ def _run_C11_ex05(student_file: str) -> bool:
             show_value=actual,
         )
 
-    # "Here is an example of tests the Moulinette will run: $> make clean
-    # $> make ..." - the transcript starts with `make clean`, which nothing
-    # above ever ran, so a Makefile without that rule passed. The subject
-    # names no other rule.
+    # The Makefile must have a clean rule, which nothing above ever ran, so
+    # a Makefile without that rule passed. No other rule is required.
     for rule_ok, rule_desc, rule_exp, rule_act in check_makefile_rules(
         student_dir, BINARY, build_rule=None, fclean=False
     ):

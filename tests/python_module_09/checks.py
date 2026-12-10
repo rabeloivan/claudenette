@@ -38,8 +38,8 @@ TREE = tuple(path for _, _, files in ENTRIES for path in files)
 CLASSES = (('SpaceStation',), ('ContactType', 'AlienContact'),
            ('Rank', 'CrewMember', 'SpaceMission'))
 VALIDATED = (None, 'AlienContact', 'SpaceMission')
-# "Pydantic 2.x for every exercise"; "Standard library modules (json, csv,
-# datetime, etc.) are allowed". Any other third-party module is not.
+# Pydantic 2.x and the standard library (json, csv, datetime...) are
+# allowed. Any other third-party module is not.
 STANDARD = set(sys.stdlib_module_names)
 V1 = ('validator', 'root_validator')
 
@@ -144,8 +144,8 @@ def _after_validator(decorator: ast.AST, modules: set[str],
 
 def _v1_references(tree: ast.AST, modules: set[str],
                    names: dict[str, str]) -> list[str]:
-    """Pydantic v1 decorators, imported or used: the subject says to avoid
-    them. A local variable that merely happens to be called validator is not
+    """Pydantic v1 decorators, imported or used: they are to be avoided.
+    A local variable that merely happens to be called validator is not
     one."""
     found = {original for original in names.values() if original in V1}
     for node in ast.walk(tree):

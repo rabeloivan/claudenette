@@ -1,9 +1,8 @@
 """The output file of A-Maze-ing, read and measured by Claudenette's own code.
 
-Wall bits (subject IV.5): 1 North, 2 East, 4 South, 8 West; a set bit is a
+Wall bits: 1 North, 2 East, 4 South, 8 West; a set bit is a
 closed wall. Cells are (x, y): x is the column, y the row, as in ENTRY/EXIT.
-The measures follow the subject's definitions, the same ones its provided
-analysis script uses: loops are edges - cells + 1 over the region reachable
+The measures: loops are edges - cells + 1 over the region reachable
 from the entry, and a dead end counts only when one of its closed walls faces
 an ordinary cell (dead ends boxed in by the border or the "42" are tolerated).
 """
@@ -228,8 +227,7 @@ def groups(cells: Iterable[Cell]) -> list[list[Cell]]:
 
 
 def pattern_problem(maze: Maze) -> str:
-    """'' when the fully closed cells draw a "42" by ruling 3, else what is
-    missing."""
+    """'' when the fully closed cells draw a "42", else what is missing."""
     cells = closed_cells(maze)
     if len(cells) < 10:
         return (

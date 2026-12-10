@@ -254,7 +254,7 @@ def check_user(system: System) -> list[Case]:
         ]
     code, group_text, _ = system.run('id', '-nG', user)
     groups = group_text.split() if code == 0 else []
-    # Ruling R5: Rocky's administrators group is wheel.
+    # Rocky's administrators group is wheel.
     admin = (
         'wheel'
         if distribution(system) == 'rocky' and 'wheel' in groups

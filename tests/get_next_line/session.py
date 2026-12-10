@@ -186,7 +186,7 @@ class GnlSession(CaseRecorder):
                    f'{type(exc).__name__}: {exc}')
         # The subject puts every helper in the utils file, but whether the
         # main file may also hold static helpers is not read the same way
-        # everywhere (maintainer, 2026-12-10): extra functions are UNKNOWN,
+        # everywhere: extra functions are UNKNOWN,
         # not KO. Norminette caps the utils file at five.
         main_file = Path(self.sources[0]).name
         utils_file = Path(self.sources[1]).name
@@ -212,8 +212,8 @@ class GnlSession(CaseRecorder):
                 self.inconclusive(
                     description,
                     presentation,
-                    f'{main_file} defines {found}. The subject says "Add all'
-                    f' the helper functions you need in {utils_file}", but'
+                    f'{main_file} defines {found}. Helper functions belong'
+                    f' in {utils_file}, but'
                     ' whether the main file may also hold helpers is not'
                     ' read the same way everywhere, so the result is'
                     ' UNKNOWN, not KO.',

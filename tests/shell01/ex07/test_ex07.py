@@ -8,8 +8,8 @@ from ...shell_utils import run_sh
 
 def _expected_r_dwssap(passwd_text: str, line1: int, line2: int) -> str:
     """Return r_dwssap.sh's expected output for lines line1 to line2."""
-    # Verified character-by-character against the subject's own worked
-    # example ("for lines 7 to 15"): reversed login names like
+    # Verified character by character for lines 7 to 15: reversed login
+    # names like
     # "sorebrek_brk_" decode back to real account names ("_krb_kerberos"),
     # and the shown order is descending-alphabetical on the *reversed*
     # strings themselves, confirming FT_LINE1/FT_LINE2 are a 1-indexed
@@ -32,7 +32,7 @@ def run_shell01_ex07(student_file: str) -> bool:
     with open("/etc/passwd", "r") as f:
         passwd_text = f.read()
 
-    # Two different ranges - not just the subject's own "7 to 15" example -
+    # Three different ranges, not just 7 to 15,
     # to confirm the positional-slice logic generalizes rather than being
     # coincidentally right for one range.
     for line1, line2 in [(7, 15), (1, 5), (20, 20)]:

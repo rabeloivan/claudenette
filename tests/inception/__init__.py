@@ -26,9 +26,8 @@ def get_mapping() -> TestMap:
     """Return the Inception mapping: Makefile, compose file, requirements,
     documentation.
     """
-    # "All the files required for the configuration of your project must be
-    # placed in a srcs folder"; the root holds the Makefile, the README and the
-    # two docs, plus secrets/ in the subject's example (and .gitignore, which
+    # Every configuration file goes in srcs/; the root holds the Makefile, the
+    # README and the two docs, plus secrets/ (and .gitignore, which
     # keeps them out of git). Under srcs/ the layout is the student's.
     # srcs/.env and secrets/ are local by design (ignored by git, checked
     # there).

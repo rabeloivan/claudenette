@@ -15,7 +15,7 @@ from tests.python_tree import run_tree_tool
 from tests.python_verdicts import record_mypy, skip_mypy
 from utils.runner import TestUnavailable
 from utils.ui import print_command_execution, running, print_test_section
-from .cases import (ACCURACY, BROKEN, OWN, SETS, SUBJECT, TIME_LIMIT,
+from .cases import (ACCURACY, BROKEN, EXAMPLE, OWN, SETS, TIME_LIMIT,
                     PromptSet)
 from .checks import (IGNORED, decoding_errors, project_errors, source_files,
                      structure_errors)
@@ -328,23 +328,23 @@ def _behaviour(root: Path) -> list[Any]:
             )
 
         print_command_execution(
-            'uv run python -m src (default paths, the subject\'s inputs)'
+            'uv run python -m src (default paths, the default inputs)'
         )
         print_test_section('Default paths: data/input to data/output')
-        _write_inputs(project / 'data' / 'input', SUBJECT)
+        _write_inputs(project / 'data' / 'input', EXAMPLE)
         output = project / 'data' / 'output' / 'function_calls.json'
         stdout, stderr, code, seconds = run_program(
             project, [], TIME_LIMIT + 60, TIME_LIMIT
         )
-        _judge(check, SUBJECT, output, stdout, stderr, code, seconds,
-               shlex.join(RUN[:2] + RUN[4:]), 'subject inputs')
+        _judge(check, EXAMPLE, output, stdout, stderr, code, seconds,
+               shlex.join(RUN[:2] + RUN[4:]), 'default inputs')
 
         print_test_section(
             'Other prompts and functions (--functions_definition, --input, '
             '--output)'
         )
         for prompt_set in SETS:
-            if prompt_set is SUBJECT:
+            if prompt_set is EXAMPLE:
                 continue
             functions, prompts = _write_inputs(
                 temp / 'inputs' / 'own', prompt_set

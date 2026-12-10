@@ -25,8 +25,7 @@ from .simulation import Simulation, describe_goal
 HERE = Path(__file__).resolve().parent
 LEVELS = HERE / 'levels'
 LEVEL_COUNT = 10
-# js/levelN.js of net_practice.1.10.tgz, the training interface attached to the
-# subject.
+# Checksums of js/levelN.js in the subject's net_practice.1.10.tgz.
 LEVEL_SHA256 = {
     1: '175a07fec25bcd47ebb1dc8b5399583dcb767b5427622e741740102a9c9692e9',
     2: 'f34923a4c7916dd21cb891180616aa1015a29b5345e0f97de78377c2ec92e001',

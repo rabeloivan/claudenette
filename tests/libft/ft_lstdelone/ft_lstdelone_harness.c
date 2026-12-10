@@ -26,8 +26,8 @@ static void	put_int(int n)
 
 /* Prints "<del calls>|<node frees>|<content frees>|<next frees>".
  *
- * The last field is the point: the subject says "Free the node itself but
- * does NOT free the next node." An implementation that walks the rest of the
+ * The last field is the point: the node itself is freed, but never the
+ * next node. An implementation that walks the rest of the
  * list produces identical visible behaviour in every other respect, so only
  * counting frees per pointer can tell them apart - which is what
  * h_free_count_of exists for. */

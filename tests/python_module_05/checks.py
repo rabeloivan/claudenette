@@ -18,7 +18,7 @@ __all__ = [
 ]
 
 FILES = ('data_processor', 'data_stream', 'data_pipeline')
-# "Authorized imports: abc and typing"; every builtin and standard type is
+# Only abc and typing may be imported; every builtin and standard type is
 # allowed.
 IMPORTS = {'abc', 'typing'}
 SUBCLASSES = {'NumericProcessor': {'int', 'float', 'list'},

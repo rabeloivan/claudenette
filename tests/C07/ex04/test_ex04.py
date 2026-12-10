@@ -117,7 +117,7 @@ def run_C07_ex04(student_file: str) -> bool:
         ("0", "0123456789", "0123456789"),
         ("2147483647", "0123456789", "0123456789ABCDEF"),
         ("-2147483647", "0123456789", "0123456789ABCDEF"),
-        # "The number represented by nbr must fit inside an int" - and INT_MIN
+        # The number must fit in an int - and INT_MIN
         # does, but its magnitude does not: `n = -n` in an int overflows and
         # stays negative, and the digits come out of base[negative index].
         ("-2147483648", "0123456789", "0123456789ABCDEF"),

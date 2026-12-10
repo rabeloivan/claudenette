@@ -16,7 +16,7 @@ from utils.runner import run_capped
 MAKE_TIMEOUT = 900          # gtest and Go builds are slow on emulated machines
 EXECUTABLES = ('server', 'client')
 CXX_SOURCES = ('.cpp', '.cc', '.cxx', '.hpp', '.hh', '.hxx', '.h')
-# -std values older than C++17: "Compile with C++17 or later".
+# -std values older than C++17, the minimum standard.
 OLD_STANDARDS = {'98', '03', '0x', '11', '14', '1y'}
 STD_RE = re.compile(r'-std=(?:c|gnu)\+\+(\w+)')
 _scratch: list[Path] = []

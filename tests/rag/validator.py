@@ -1,12 +1,9 @@
-"""Validity and recall of search results, as the subject's moulinette computes
-them.
+"""Validity and recall of search results.
 
-Measured on the provided moulinette (Ubuntu 22.04 amd64): width is last - first
-and may reach 2000; more than k sources invalidates the file; a source is found
-when its file_path is identical and IoU > 0.05 (strictly), with union = len_a +
-len_b - inter. Where the moulinette crashes or coerces (unknown question_id,
-first > last, missing fields, string indexes), Claudenette reports the output
-as invalid instead.
+Width is last - first and may reach 2000; more than k sources invalidates the
+file; a source is found when its file_path is identical and IoU > 0.05
+(strictly), with union = len_a + len_b - inter. An unknown question_id,
+first > last, missing fields or string indexes make the output invalid.
 """
 import json
 from typing import Any, Collection, Optional, Sequence
@@ -43,7 +40,7 @@ def _source_problems(where: str, source: Any,
     elif corpus is not None and path not in corpus:
         problems.append(
             f'{where}: file_path {path!r} is not a corpus file (paths are '
-            'compared verbatim: data/raw/vllm-0.10.1/...)'
+            'compared exactly: data/raw/vllm-0.10.1/...)'
         )
     if not _integer(first) or not _integer(last):
         problems.append(

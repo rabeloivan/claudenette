@@ -254,7 +254,7 @@ class Checks:
         self.contains('invalid scores are reported and discarded', mixed,
                       ['x', 'y2', '[100, 300]', '400', '200'])
         # Whether a negative score is valid is left open by the subject
-        # (maintainer, 2026-12-01): either choice passes, a crash does not.
+        # either choice passes, a crash does not.
         self.clean(
             'a negative score does not crash it (accepting or rejecting is'
             ' free)',
@@ -382,7 +382,7 @@ class Checks:
             repr(common) if common else 'set()',
             f'printed sets: {shown!r}',
         )
-        # "For each player, spot the achievements no one else has": exact sets;
+        # Each player's achievements no one else has: exact sets;
         # an empty one prints as set(), so empty ones are counted instead.
         only = [p - set().union(*(o for j, o in enumerate(players) if j != i))
                 for i, p in enumerate(players)]
@@ -397,7 +397,7 @@ class Checks:
             f'printed sets: {shown!r}, set() printed'
             f' {run.output.count("set()")} times',
         )
-        # "For each player, list the missing achievements to have them all":
+        # Each player's missing achievements, to have them all:
         # against the full fixed list (the example) or every achievement handed
         # out; either way the set holds everything other players have and
         # nothing the player has.

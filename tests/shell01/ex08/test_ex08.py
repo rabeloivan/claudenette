@@ -7,11 +7,11 @@ from utils.result_lines import print_exercise_result
 from ...shell_utils import run_sh
 from ..chelou import expected_output
 
-# The subject's two worked examples, verbatim. They are graded like any other
+# Two inputs with known answers. They are graded like any other
 # case AND used as a self-check on tests/shell01/chelou.py below - if a future
 # edit to those base strings breaks them, this test must fail loudly rather
 # than quietly grade everyone against a wrong oracle.
-SUBJECT_EXAMPLES: list[tuple[str, str, Optional[str]]] = [
+KNOWN_ANSWERS: list[tuple[str, str, Optional[str]]] = [
     ("\\'?\"\\\"'\\", "rcrdmddd", "Salut"),
     (
         '\\"\\"!\\"\\"!\\"\\"!\\"\\"!\\"\\"!\\"\\"',
@@ -20,7 +20,7 @@ SUBJECT_EXAMPLES: list[tuple[str, str, Optional[str]]] = [
     ),
 ]
 
-# (FT_NBR1, FT_NBR2) pairs beyond the subject's own examples. The expected
+# More (FT_NBR1, FT_NBR2) pairs. The expected
 # output is computed by the oracle, never hardcoded.
 EXTRA_CASES = [
     ("'", "m"),                     # zero + zero
@@ -31,9 +31,9 @@ EXTRA_CASES = [
     ("\\\"?!", "mrdoc"),            # every digit of each base, once
 ]
 
-# Inputs the subject gives no defined output for. It never specifies an error
-# message, so the only thing that can fairly be required is that the script
-# doesn't print something that looks like a valid answer.
+# Inputs with no defined output. No error message is specified, so the only
+# thing that can fairly be required is that the script doesn't print
+# something that looks like a valid answer.
 INVALID_CASES = [
     ("z", "m"),                     # character outside base 1
     ("'", "z"),                     # character outside base 2
@@ -50,12 +50,12 @@ def run_shell01_ex08(student_file: str) -> bool:
     check = expected_check_factory(counter)
 
     # Guard the oracle before grading anything with it.
-    for nbr1, nbr2, want in SUBJECT_EXAMPLES:
+    for nbr1, nbr2, want in KNOWN_ANSWERS:
         if expected_output(nbr1, nbr2) != want:
             print_test_fail(
                 1,
-                "claudenette's own add_chelou oracle disagrees with the"
-                " subject's worked example - this is a bug in the grader, not"
+                "claudenette's own add_chelou oracle disagrees with a"
+                " known answer - this is a bug in the grader, not"
                 " your script",
                 expected=want,
                 actual=expected_output(nbr1, nbr2),
@@ -67,7 +67,7 @@ def run_shell01_ex08(student_file: str) -> bool:
         f"sh {student_file} (with FT_NBR1/FT_NBR2 in the environment)"
     )
 
-    cases = [(n1, n2) for n1, n2, _ in SUBJECT_EXAMPLES] + EXTRA_CASES
+    cases = [(n1, n2) for n1, n2, _ in KNOWN_ANSWERS] + EXTRA_CASES
     total = len(cases) + len(INVALID_CASES)
 
     for nbr1, nbr2 in cases:

@@ -51,8 +51,8 @@ FUNCTIONS = (
     ),
     ('spell_timer', 'power_validator', 'retry_spell'),
 )
-# ex0: "Use sorted() with a lambda", "Use filter() with a lambda", "Use map()
-# with a lambda", "Use lambdas with max(), min()".
+# ex0: sorted(), filter() and map() each with a lambda, and lambdas with
+# max() and min().
 LAMBDA_CALLS = {'artifact_sorter': ('sorted',), 'power_filter': ('filter',),
                 'spell_transformer': ('map',), 'mage_stats': ('max', 'min')}
 STANDARD = set(sys.stdlib_module_names)
@@ -181,9 +181,8 @@ def _module_level(statements: list[ast.stmt]) -> Iterator[ast.stmt]:
 
 
 def global_errors(tree: ast.Module) -> list[str]:
-    """Maintainer decision (2026-11-30, option A): every module-level variable
-    is a global variable, UPPER_CASE constants and __main__-block data
-    included."""
+    """Every module-level variable is a global variable, UPPER_CASE
+    constants and __main__-block data included."""
     names: list[str] = []
     node: Any
     for node in _module_level(tree.body):

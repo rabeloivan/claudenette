@@ -13,7 +13,7 @@ PRESERVE_ORDER = True
 
 def get_mapping() -> TestMap:
     """Return the Fly-in mapping: the mandatory part, then the bonus."""
-    # "You are free to organise your source files as you see fit": everything
+    # Source files may be organised freely: everything
     # is a turn-in file except Python caches and virtual environments (EXTRA
     # FILES).
     options = {

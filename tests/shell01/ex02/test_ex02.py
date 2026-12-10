@@ -21,8 +21,8 @@ def _build_fixture(scratch: str) -> list[str]:
     for rel in sh_files + non_sh_files:
         with open(os.path.join(scratch, rel), "w") as f:
             f.write("x\n")
-    # A directory (not a file) whose own name ends in .sh - the subject
-    # says "searches for all files ending with .sh", so a `find` without
+    # A directory (not a file) whose own name ends in .sh - only files
+    # ending with .sh are searched, so a `find` without
     # `-type f` that also matches directories must not report this one.
     os.mkdir(os.path.join(scratch, "dir_trap.sh"))
     return sh_files

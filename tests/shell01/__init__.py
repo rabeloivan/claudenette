@@ -43,15 +43,7 @@ def get_mapping() -> TestMap:
         ),
         "ex06/skip.sh": ("Skip", run_shell01_ex06, [], SKIP_PRECHECK),
         "ex07/r_dwssap.sh": ("r_dwssap", run_shell01_ex07, [], SKIP_PRECHECK),
-        # An earlier attempt searched 24x120x2x2 base orderings and found no
-        # decode consistent with either worked example, and left this a TODO.
-        # That search was looking for a 4-digit first base (24 = 4!), but the
-        # subject's is five digits - '\"?! - and with that reading the first
-        # worked example (+ rcrdmddd -> "Salut") reproduces exactly, from the
-        # base strings as printed. See tests/shell01/chelou.py, which also
-        # records how the *second* example's input had to be recovered: its
-        # dense run of escaped quotes really is unreadable from the rendered
-        # PDF, and was solved for rather than transcribed.
+        # The first base has five digits ('\"?!); see tests/shell01/chelou.py.
         "ex08/add_chelou.sh": (
             "add_chelou",
             run_shell01_ex08,

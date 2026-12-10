@@ -132,7 +132,7 @@ def numbers(
 
 def required(model: Any, base: Any, fields: Any) -> None:
     """Check that every field without a stated default is required."""
-    # The subject gives a default only where it states one; every other field
+    # A field has a default only where one is specified; every other field
     # must be supplied.
     for field in fields:
         rejected(
@@ -143,7 +143,7 @@ def required(model: Any, base: Any, fields: Any) -> None:
 
 
 def defaults(model: Any, base: Any, expected: Any) -> None:
-    """Check the defaults the subject states."""
+    """Check the specified defaults."""
     kind, value = attempt(model, base)
     for field, default in expected.items():
         got = (
@@ -266,7 +266,7 @@ def ex0(module: Any) -> None:
     model = getattr(module, 'SpaceStation', None)
     if not is_model(model, 'SpaceStation'):
         return
-    accepted("the subject's example station", model, STATION)
+    accepted("a valid station", model, STATION)
     strings(model, STATION, 'station_id', 3, 10)
     strings(model, STATION, 'name', 1, 50)
     numbers(model, STATION, 'crew_size', 1, 20, 1)
@@ -289,7 +289,7 @@ def ex1(module: Any) -> None:
     )
     if not is_model(model, 'AlienContact'):
         return
-    accepted("the subject's example contact", model, CONTACT)
+    accepted("a valid contact", model, CONTACT)
     strings(model, CONTACT, 'contact_id', 5, 15, 'AC')
     strings(model, CONTACT, 'location', 3, 100)
     numbers(model, CONTACT, 'signal_strength', 0.0, 10.0, 0.1)
@@ -354,7 +354,7 @@ def ex2(module: Any) -> None:
     ):
         return
     first = CREW[0]
-    accepted("the subject's example crew member", member, first)
+    accepted("a valid crew member", member, first)
     strings(member, first, 'member_id', 3, 10)
     strings(member, first, 'name', 2, 50)
     strings(member, first, 'specialization', 3, 30)
@@ -363,7 +363,7 @@ def ex2(module: Any) -> None:
     defaults(member, first, {'is_active': True})
     required(member, first, list(first))
     rejected("rank 'admiral'", member, {**first, 'rank': 'admiral'})
-    built = accepted("the subject's example mission", mission, MISSION)
+    built = accepted("a valid mission", mission, MISSION)
     crew = getattr(built, 'crew', None) if built is not None else None
     add(
         'crew entries become CrewMember instances',

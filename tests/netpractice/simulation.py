@@ -1,6 +1,5 @@
-"""NetPractice's goals, run as the training interface's sim.js runs them on the
-student's exported values (routing, private ranges, reachability), and their
-descriptions."""
+"""NetPractice's goals, checked on the student's exported values (routing,
+private ranges, reachability), and their descriptions."""
 import math
 from typing import Any
 
@@ -26,8 +25,8 @@ PRIVATE = [
 
 
 class Simulation:
-    """sim.js run on a board with the student's values for the editable
-    fields."""
+    """The goals checked on a board with the student's values for the
+    editable fields."""
 
     def __init__(self, board: Any, config: Any) -> None:
         """Simulate the board with the student's configuration."""

@@ -21,13 +21,14 @@ LAUNCHER = 'pac-man.py'
 # the run entry cannot prepare its display and simply runs the program.
 GRAPHICS = ('mlx', 'pygame')
 STDLIB = set(getattr(sys, 'stdlib_module_names', ())) | {'__future__'}
-# "the packaging script/spec at the root": a root file naming a packaging tool.
+# The packaging script or spec at the root: a root file naming a packaging
+# tool.
 PACKAGERS = re.compile(
     r'\b(pyinstaller|nuitka|cx_freeze|cxfreeze|py2app|py2exe|briefcase|'
     r'pygbag|butler|zipapp|shiv|pex|pynsist)\b',
     re.IGNORECASE,
 )
-# "In a dedicated subdirectory of your repository": a directory with one of
+# Project management lives in its own subdirectory: a directory with one of
 # these words in its name, or one the README names.
 MANAGEMENT = re.compile(
     r'manag|plan|kanban|gantt|roadmap|^pm$|^project', re.IGNORECASE

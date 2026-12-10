@@ -1,10 +1,9 @@
 """Prompt sets with expected calls, and broken input files.
 
-SUBJECT is the subject's own example (data/input). The other sets are
-Claudenette's: "your solution will be tested with different prompts and
-function sets", so they use other names, an integer, booleans, several
-parameters, an empty string, special characters and a large number (subject
-V.6).
+EXAMPLE is the default data/input set. The others are Claudenette's: the
+solution must work with other prompts and function sets, so they use other
+names, an integer, booleans, several parameters, an empty string, special
+characters and a large number.
 """
 from dataclasses import dataclass
 from typing import Any, Dict, List, Tuple
@@ -15,7 +14,7 @@ from .validator import Expected, substitutes
 def _fn(
     fn_name: str, description: str, returns: str, **parameters: str
 ) -> Dict[str, Any]:
-    """Return a function definition in the subject's format."""
+    """Return a function definition in the required format."""
     return {
         'name': fn_name,
         'description': description,
@@ -44,7 +43,7 @@ class PromptSet:
         return [{'prompt': prompt} for prompt in self.prompts]
 
 
-SUBJECT_FUNCTIONS = [
+EXAMPLE_FUNCTIONS = [
     _fn(
         'fn_add_numbers',
         'Add two numbers together and return their sum.',
@@ -79,9 +78,9 @@ SUBJECT_FUNCTIONS = [
         replacement='string',
     ),
 ]
-SUBJECT = PromptSet(
-    'the subject\'s example inputs',
-    SUBJECT_FUNCTIONS,
+EXAMPLE = PromptSet(
+    'the default inputs',
+    EXAMPLE_FUNCTIONS,
     [
         (
             'What is the sum of 2 and 3?',
@@ -244,7 +243,7 @@ OWN = PromptSet(
         ),
     ],
 )
-SETS = [SUBJECT, OWN]
+SETS = [EXAMPLE, OWN]
 ACCURACY = 0.9  # "90%+ correct function selection and argument extraction"
 TIME_LIMIT = 300  # "Process all test prompts in under 5 minutes"
 
