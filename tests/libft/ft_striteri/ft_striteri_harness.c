@@ -5,10 +5,9 @@ void	ft_striteri(char *s, void (*f)(unsigned int, char *));
 
 size_t	ft_strlen(const char *s);
 
-/* The subject is explicit that each character is passed BY ADDRESS "so it can
-* be modified if necessary" - so f writes through the pointer and the test
-* inspects the original buffer afterwards. A student who passes a copy leaves
-* the string unchanged and fails here. */
+/* Each character is passed BY ADDRESS, which lets f change it - so f writes
+* through the pointer and the test inspects the original buffer afterwards. A
+* student who passes a copy leaves the string unchanged and fails here. */
 static int	g_mode;
 
 static void	alternate_case(unsigned int i, char *c)

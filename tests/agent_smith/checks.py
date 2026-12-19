@@ -61,9 +61,8 @@ MODELS = {
         'repo',
     ),
 }
-# "You must not use any library that re-implements agent orchestration logic
-# (e.g., llama-index, smolagents, langgraph, crewai, autogen)"; "No external
-# packages like RestrictedPython are allowed".
+# The agent loop and the sandbox are the student's own work: agent frameworks
+# and ready-made sandbox packages are refused.
 FORBIDDEN_IMPORTS = {
     'llama_index': 'llama-index',
     'smolagents': 'smolagents',

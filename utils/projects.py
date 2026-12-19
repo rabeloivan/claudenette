@@ -88,8 +88,8 @@ assert len(PROJECT_OF_DIRECTORY) == sum(
 )
 
 
-# Piscine subjects that say "Norminette must be launched with the -R
-# CheckForbiddenSourceHeader flag".
+# Piscine projects whose norm check also runs with -R
+# CheckForbiddenSourceHeader.
 SOURCE_HEADER_RULE_MODULES = frozenset(
     ['C00', 'C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C09']
 )

@@ -25,8 +25,7 @@ __all__ = [
 FILES = ('ft_command_quest', 'ft_score_analytics', 'ft_coordinate_system',
          'ft_achievement_tracker', 'ft_inventory_system', 'ft_data_stream',
          'ft_data_alchemist')
-# "The following standard types are allowed, along with all their associated
-# methods and constructors: str, int, float."
+# Allowed in every exercise, with their constructors and methods.
 ALWAYS = {'str', 'int', 'float'}
 BUILTINS = (
     {'len', 'print'},
@@ -139,8 +138,8 @@ def _single_line_errors(tree: ast.AST, source_lines: list[str]) -> list[str]:
     for node in ast.walk(tree):
         if isinstance(node, (ast.ListComp, ast.DictComp, ast.SetComp)) \
                 and node.end_lineno != node.lineno:
-            # "Each comprehension should be on a single line (unless it
-            # exceeds the line size)": flake8's 79 columns.
+            # A comprehension is split only when it would not fit in
+            # flake8's 79 columns.
             indent = len(source_lines[node.lineno - 1]) - len(
                 source_lines[node.lineno - 1].lstrip()
             )

@@ -162,15 +162,13 @@ README_SECTIONS = ("Description", "Instructions", "Resources")
 
 
 def get_advisories() -> list[str]:
-    """What README.md lacks, per the subject's "Readme Requirements" chapter.
+    """What README.md lacks of what the subject requires.
 
-    "A README.md file must be provided at the root of your Git repository",
-    its very first line italicised and reading "This project has been created
-    as part of the 42 curriculum by <login1>[, <login2>...]", with
-    "Description", "Instructions" and "Resources" sections. Claudenette
-    cannot judge its content, so it is reported as advice and never
-    changes the score. Like get_mapping(), runs with the student's directory
-    as cwd.
+    The file sits at the repository root, starts with the italic line that
+    README_FIRST_LINE matches, and has "Description", "Instructions" and
+    "Resources" sections. Claudenette cannot judge its content, so it is
+    reported as advice and never changes the score. Like get_mapping(), runs
+    with the student's directory as cwd.
     """
     if not os.path.isfile("README.md"):
         return [

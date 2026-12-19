@@ -18,8 +18,8 @@ def get_mapping() -> TestMap:
     """
     if in_vm():
         return vm_mapping()
-    # "You only need to submit the expected README.md file, and a signature.txt
-    # file at the root of your Git repository."
+    # The turn-in is two files at the repository root: README.md and
+    # signature.txt.
     return {
         'signature.txt': (
             'signature',

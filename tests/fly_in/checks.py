@@ -17,8 +17,7 @@ from tests.python_tree import run_tree_tool
 from utils.ui import print_command_execution
 from utils.result_lines import print_check_result
 
-# "Any library that helps with graph logic is forbidden (such as networkx,
-# graphlib, etc.)"
+# The path search is the exercise: no library may supply the graph algorithms.
 GRAPH_LIBRARIES = {
     'networkx',
     'graphlib',

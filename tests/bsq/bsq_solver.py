@@ -41,9 +41,9 @@ def parse_map(
         if len(row) != width:
             return None
         for c in row:
-            # The subject: "The map is made up of lines containing 'empty'
-            # characters and 'obstacle' characters" - full_c is introduced in
-            # the header but is output-only, never valid in the input body.
+            # A map line holds only empty and obstacle characters: full_c is
+            # introduced in the header but is output-only, never valid in the
+            # input body.
             if c not in (empty_c, obstacle_c):
                 return None
     grid = [[1 if c == empty_c else 0 for c in row] for row in body]

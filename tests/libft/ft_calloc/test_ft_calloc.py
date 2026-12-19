@@ -15,9 +15,9 @@ def run_libft_ft_calloc(student_file: str) -> bool:
             "16 bytes are actually zeroed, not merely allocated",
         ),
         (["1"], None, ZEROS, "count * size is the byte count (4 * 4 = 16)"),
-        # The subject overrides the man page here: "If nmemb or size is 0, then
-        # calloc() returns a unique pointer value that can be successfully
-        # passed to free()." Returning NULL is a real failure, not a variant.
+        # The man page lets a zero-size request return NULL; the subject does
+        # not: it requires a pointer that free() accepts. Returning NULL is a
+        # real failure, not a variant.
         (
             ["2"],
             None,

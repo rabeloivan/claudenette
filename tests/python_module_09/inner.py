@@ -1,7 +1,7 @@
 """Model probe for Cosmic Data, run as `python3 -S inner.py <file> <index>
 <out.json>` with only Pydantic on PYTHONPATH. It imports the student's file
-(its import-time output is discarded), builds each model from the subject's own
-example data and changes one value at a time. Accepted means the model was
+(its import-time output is discarded), builds each model from valid
+data and changes one value at a time. Accepted means the model was
 built; rejected means pydantic.ValidationError, and any other exception is a
 failure that is named. Standalone on purpose: Claudenette's own packages are
 not importable here."""

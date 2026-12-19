@@ -14,9 +14,8 @@ LEVEL_FILES = [f'level{n}.json' for n in range(1, LEVEL_COUNT + 1)]
 
 def get_mapping() -> TestMap:
     """Return the NetPractice mapping: one entry per level file."""
-    # "submit 10 files in your repository (one file per level). Place them at
-    # the root": the level files and the required README.md are the turn-in
-    # files.
+    # The turn-in is ten level files and README.md, all at the repository
+    # root.
     options = {
         'skip_precheck': True,
         'allowed_files': ['.git', 'README.md'] + LEVEL_FILES,

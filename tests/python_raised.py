@@ -1,8 +1,8 @@
 """Run a root script and report the exceptions raised inside it, caught or not.
 
-The Codex scripts that must "fail and raise an exception (you can choose to
-catch it or not)" can exit cleanly; a clean exit only counts when the expected
-exception was really raised on the way, not when the script never tried.
+A Codex script whose import must fail may catch the exception and exit cleanly;
+a clean exit only counts when the expected exception was really raised on the
+way, not when the script never tried.
 """
 import json
 

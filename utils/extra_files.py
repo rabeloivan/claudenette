@@ -21,10 +21,9 @@ def check_no_extra_files(
     turn-in list names.
     """
     # allowed: exact filenames and/or glob patterns (e.g. "*.c"). Every
-    # entry actually a subject's own "you must not leave any additional
-    # files" rule (present in every C0X/rush/bsq/shell subject's own
-    # Instructions chapter, checked ahead of norm/compile) - this
-    # was never enforced anywhere in the pipeline before.
+    # other file fails the entry: the Piscine, rush, bsq and shell subjects
+    # accept nothing beyond the requested files. Checked ahead of the norm
+    # and the build.
     if not os.path.isdir(directory):
         return True
     # The .git directory comes with the clone of the turn-in repository: it is

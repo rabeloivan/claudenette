@@ -105,8 +105,8 @@ def run_C09_ex01(student_file: str) -> bool:
             "compile commands show -Wall, -Wextra, -Werror in that order",
         )
 
-        # 2. no-op rebuild. "Your Makefile should not run any unnecessary
-        #    commands" covers `ar` as much as `cc`: a libft.a declared .PHONY
+        # 2. no-op rebuild. With nothing changed, neither `cc` nor `ar`
+        #    may run again: a libft.a declared .PHONY
         #    re-archives on every make while compiling nothing, and looking
         #    for compile commands alone passed it. The archive's own mtime
         #    (in ns) answers whether anything touched it.

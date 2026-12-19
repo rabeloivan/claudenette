@@ -102,8 +102,7 @@ def forbidden_errors(path: Union[str, Path]) -> list[str]:
         elif top not in STANDARD:
             errors.append(f'line {line}: {name} is not the standard library')
     callable_hint = (
-        'Callable comes from collections.abc, not typing '
-        '("When using Callable as a type hint, use collections.abc")'
+        'Callable comes from collections.abc, not typing'
     )
     functools_modules = set()
     typing_modules = set()

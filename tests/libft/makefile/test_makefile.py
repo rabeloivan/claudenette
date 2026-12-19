@@ -149,8 +149,7 @@ def run_libft_makefile(student_file: str) -> bool:
             result='submitted functions defined',
         )
 
-        # 3. no unnecessary relinking - "your Makefile must not perform
-        #    unnecessary relinking" is a Common Instruction, and a second
+        # 3. no unnecessary relinking - a second
         #    `make` on an unchanged tree must not rebuild the archive.
         before = os.path.getmtime(lib_path) if os.path.exists(lib_path) else 0
         second_output, _ = run_make(build_dir)
@@ -223,8 +222,8 @@ def run_libft_makefile(student_file: str) -> bool:
             result=NAME + ' created',
         )
 
-        # "Your Makefile must contain at least the rules $(NAME), all, clean,
-        # fclean and re" - $(NAME) is the one rule nothing above invokes.
+        # Of the five required rules, $(NAME) is the one nothing above
+        # invokes.
         run_make(build_dir, ["fclean"])
         _, code = run_make(build_dir, [NAME])
         check(

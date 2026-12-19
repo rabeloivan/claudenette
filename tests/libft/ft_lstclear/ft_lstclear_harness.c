@@ -28,8 +28,8 @@ static void	put_int(int n)
  *
  * Two separate obligations, and an implementation can satisfy one without the
  * other: calling del on every content while never freeing a node leaks three
- * nodes, and freeing everything while forgetting "set the pointer to the list
- * to NULL" leaves the caller with a dangling head. h_leaked_count covers the
+ * nodes, and freeing everything without resetting the caller's head
+ * to NULL leaves the caller with a dangling head. h_leaked_count covers the
  * first, the head check the second. */
 int	main(void)
 {

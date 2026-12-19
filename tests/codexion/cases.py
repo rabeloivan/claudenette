@@ -6,8 +6,8 @@ from .model import Rules
 
 GOOD = ['4', '800', '200', '100', '100', '3', '10', 'edf']
 
-# "All arguments are mandatory. Reject invalid inputs such as negative numbers,
-# non-integers, or a scheduler other than fifo or edf."
+# Eight arguments, always: the numbers are integers, none negative, and the
+# scheduler is fifo or edf. Anything else is an error.
 INVALID = [
     ('no arguments', []),
     ('seven arguments', GOOD[:7]),

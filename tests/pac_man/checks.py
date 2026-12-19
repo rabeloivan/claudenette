@@ -173,11 +173,10 @@ def maze_package(
     """(module, how it is provided) for the external maze package, or (None,
     reason).
 
-    "You must not write your own generator ... use their package as-is": the
-    maze comes from an imported module that is not part of the repository's own
-    code, shipped as a wheel or sdist in the repository or declared as a
-    dependency, and that names a maze (a MazeGenerator-like class, or "maze" in
-    its name).
+    Another group's generator is used unchanged: the maze comes from an
+    imported module that is not part of the repository's own code, shipped as a
+    wheel or sdist in the repository or declared as a dependency, and that
+    names a maze (a MazeGenerator-like class, or "maze" in its name).
     """
     local = local_modules(root)
     external = [

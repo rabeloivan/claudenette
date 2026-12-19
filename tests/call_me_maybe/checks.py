@@ -30,9 +30,8 @@ IGNORED = {
     'build',
     'dist',
 }
-# "dspy (or any similar package) is completely forbidden including pytorch,
-# huggingface package, transformers, outlines, etc." Constrained-decoding and
-# inference libraries.
+# Constrained decoding is the exercise: libraries that provide it, or run the
+# model themselves, are refused.
 FORBIDDEN = {
     'dspy',
     'torch',
@@ -340,8 +339,8 @@ def project_errors(root: Union[str, Path]) -> List[str]:
             if not any(part in IGNORED for part in p.relative_to(root).parts)]
     if not sdks:
         errors.append(
-            'llm_sdk/ is missing ("copy it in the same directory as the one'
-            ' src is in")'
+            'llm_sdk/ is missing: it belongs beside src/, in the same'
+            ' directory'
         )
     for sdk in sdks:
         if hashlib.sha256(sdk.read_bytes()).hexdigest() != SDK_INIT_SHA256:

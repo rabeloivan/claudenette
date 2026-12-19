@@ -38,9 +38,8 @@ from tests.shell01.ex05.test_ex05 import FILENAME as MARVIN, run_shell01_ex05
 from utils.spec import TestMap
 from .ex26.test_ex26 import run_reloaded_ex26
 
-# "If ft_putchar() is an authorized function, we will compile your code with
-# our ft_putchar.c": the student neither submits it nor may call write
-# directly.
+# Where ft_putchar is allowed, the grader supplies its source: the student
+# neither submits it nor may call write directly.
 REFERENCE_PUTCHAR = Path(__file__).resolve().parent / 'ft_putchar.c'
 
 

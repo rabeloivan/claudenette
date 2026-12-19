@@ -2,10 +2,10 @@
 ** The five functions ft.h is required to declare, defined in a translation
 ** unit of their own.
 **
-** This file deliberately does NOT include ft.h. The whole exercise is "your
-** header should contain the prototypes of all the following functions", so
-** the only way to test that is to make the *caller* depend on those
-** prototypes and nothing else. When the definitions lived alongside main() in
+** This file deliberately does NOT include ft.h. What the exercise
+** asks for is a header that declares five functions, so the only way to test
+** that is to make the *caller* depend on those declarations and nothing else.
+** When the definitions lived alongside main() in
 ** ex00_harness.c they were declared before use by virtue of being defined
 ** above it, the prototypes were never needed, and a student could turn in an
 ** ft.h holding nothing but an include guard and still score 100/100 - which

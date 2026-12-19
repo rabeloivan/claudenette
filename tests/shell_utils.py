@@ -19,12 +19,10 @@ def run_sh(
 ) -> tuple[str, str, int]:
     """Run a shell exercise through an explicit interpreter."""
     # Every shell00/01 exercise turns in a single command line or short
-    # script - not necessarily +x or shebang'd, since several are described
-    # as "write a command line", not "write a script". Invoked via an
-    # explicit interpreter rather than direct exec so a missing chmod +x
-    # doesn't fail a test that isn't about chmod - the subject's own worked
-    # examples do exactly this for git_commit.sh/git_ignore.sh ("bash
-    # git_commit.sh"), so this isn't a guessed convention.
+    # script - not necessarily +x or shebang'd, since several ask for a
+    # command line, not a script. Invoked via an explicit interpreter rather
+    # than direct exec so a missing chmod +x doesn't fail a test that isn't
+    # about chmod.
     return run_test_case(
         interpreter,
         args=[file_path] + (args or []),
@@ -51,10 +49,10 @@ def ls_date(mtime: float, now: Optional[float] = None) -> str:
 def ls_date_matches(mtime: float, wanted: str) -> tuple[bool, str]:
     """Whether ls -l shows mtime as the subject's date, e.g. "Jun  1 23:42".
 
-    The subjects give dates as ls -l prints them and add: "A year will be
-    accepted instead of the time in the file's timestamp". So the month and
-    day must match, and the time must too whenever ls would print it; a
-    timestamp old enough to be shown with its year is accepted with any.
+    Dates are given as ls -l prints them, and a year may stand in place of the
+    time. So the month and day must match, and the time must too whenever ls
+    would print it; a timestamp old enough to be shown with its year is
+    accepted with any.
     """
     shown = ls_date(mtime)
     if shown == wanted:

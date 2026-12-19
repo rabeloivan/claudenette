@@ -244,8 +244,8 @@ OWN = PromptSet(
     ],
 )
 SETS = [EXAMPLE, OWN]
-ACCURACY = 0.9  # "90%+ correct function selection and argument extraction"
-TIME_LIMIT = 300  # "Process all test prompts in under 5 minutes"
+ACCURACY = 0.9  # share of prompts with the right function and arguments
+TIME_LIMIT = 300  # seconds for the whole prompt set
 
 # Broken inputs: (description, which file is broken, its content or None if
 # missing)

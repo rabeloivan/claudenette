@@ -106,8 +106,8 @@ def same_task_set(
     need_hosts: Any = 2,
 ) -> Any:
     """(tasks, models) where every model ran every task, with enough models and
-    hosts; or None. The subject: "at least 5 models across at least 2 providers
-    on the same set of at least 3 SWE-bench tasks"."""
+    hosts; or None. Comparing models needs them all on one task set, hence the
+    minimums of 3 tasks, 5 models and 2 providers."""
     every = sorted({task for runs in ran.values() for task in runs})[:60]
     for chosen in itertools.combinations(every, need_tasks):
         models = sorted(

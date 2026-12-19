@@ -502,10 +502,10 @@ class Checks:
         )
 
     def follows_elements(self) -> None:
-        """potions.py and recipes.py reach the four elements ("two of them live
-        outside the package"): with each create_* swapped for a stand-in (its
-        __code__, so every reference sees it) their strings must change with
-        it."""
+        """potions.py and recipes.py reach the four elements, two of which are
+        defined outside the package: with each create_* swapped for a stand-in
+        (its __code__, so every reference sees it) their strings must change
+        with it."""
         stand_ins = {'elements': ('create_fire', 'create_water'),
                      'alchemy.elements': ('create_earth', 'create_air')}
         swaps = ', '.join(

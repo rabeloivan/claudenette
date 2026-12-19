@@ -111,8 +111,8 @@ def structure_errors(path: Union[str, Path]) -> list[str]:
 
 def root_errors(root: Union[str, Path] = '.') -> list[str]:
     """The repository root holds the three exercise directories only: each
-    entry's extra-file check covers its own directory, and "do not submit your
-    virtual environment in your repository" covers the root too."""
+    entry's extra-file check covers its own directory, and a virtual
+    environment must not be turned in at the root either."""
     allowed = {'.git'} | {key for _, key, _ in ENTRIES}
     try:
         names = sorted(p.name for p in Path(root).iterdir())
@@ -130,10 +130,9 @@ def run_tree_tool(module: str, files: list[str],
 
 def mypy_verdict(ok: bool, diagnostic: str, index: int,
                  root: Union[str, Path] = '.') -> tuple[bool, str]:
-    """ex1 may report its third-party libraries as not found or untyped
-    ("flake8 and mypy errors are allowed for this exercise, only for import
-    errors"); mypy never sees those libraries. Every other error stays a
-    failure."""
+    """ex1 may report its third-party libraries as not found or untyped, since
+    only import errors are excused there; mypy never sees those libraries.
+    Every other error stays a failure."""
     if ok:
         return ok, diagnostic
     errors = [
@@ -160,12 +159,11 @@ LIBRARY_IMPORT = re.compile(rf'^(?:import|from)\s+{LIBRARIES}\b')
 
 def flake8_verdict(ok: bool, diagnostic: str, index: int,
                    root: Union[str, Path] = '.') -> tuple[bool, str]:
-    """ex1 may keep flake8's import errors ("flake8 and mypy errors are allowed
-    for this exercise, only for import errors"). flake8 never reports a missing
-    library, so the sentence can only mean its import codes: F401 (unused
-    import, as in a try/except availability check) and E402 (import after code,
-    as after matplotlib.use()), and only on an import of the exercise's
-    libraries. Every other error stays a failure."""
+    """ex1 may keep flake8's import errors, the only ones excused there. flake8
+    never reports a missing library, so that covers its import codes: F401
+    (unused import, as in a try/except availability check) and E402 (import
+    after code, as after matplotlib.use()), and only on an import of the
+    exercise's libraries. Every other error stays a failure."""
     if ok:
         return True, diagnostic
     lines = [line for line in diagnostic.splitlines() if line.strip()]

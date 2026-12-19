@@ -137,8 +137,8 @@ def run_variant(student_file: str, variant: int, variant_file: str) -> bool:
         (7, 7),
     ]
     # Never specified by the subject what a non-positive or extreme
-    # dimension should print - only that rush() "must never crash or enter
-    # an infinite loop" - so these are checked for robustness only, not
+    # dimension should print - only that rush() neither crashes nor
+    # loops forever - so these are checked for robustness only, not
     # exact output. INT_MIN/INT_MAX specifically: a guard against one
     # extreme (e.g. an abs()-style negation that only overflows at
     # INT_MIN) does not imply a guard against the other exists too - a real

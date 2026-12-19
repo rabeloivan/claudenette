@@ -10,8 +10,8 @@ from utils.result_lines import print_exercise_result
 from ...shell_utils import ls_date_matches
 
 # Everything the subject's `ls -l` output fixes: type, permissions, link
-# count, size (except a directory's) and date - "A year will be accepted
-# instead of the time in the file's timestamp".
+# count, size (except a directory's) and date, where ls may show a year in
+# place of the time.
 EXPECTED: dict[str, dict[str, Any]] = {
     "test0": {
         "type": "dir",

@@ -39,10 +39,10 @@ def harness_path(function_name: str) -> str:
 def uses_restrict(path: str) -> bool:
     """True when the C file uses the `restrict` keyword outside comments.
 
-    "Some of the function prototypes you need to reimplement use the
-    'restrict' qualifier [...] it is forbidden to include it in your own
-    prototypes." It compiles either way, so nothing else would notice.
-    Comments are stripped first: a remark mentioning the word is not a use.
+    The man pages declare some of these functions with restrict, which the
+    student's prototypes must leave out. It compiles either way, so nothing
+    else would notice. Comments are stripped first: a remark mentioning the
+    word is not a use.
     """
     try:
         with open(path, errors="replace") as handle:

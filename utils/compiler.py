@@ -74,9 +74,8 @@ def _harness_flags() -> list[str]:
 
 
 # Sources the grader itself supplies to every build of the current entry, such
-# as the ft_putchar.c Piscine Reloaded promises: "we will compile your code
-# with our ft_putchar.c". main.py sets them per entry, so no other entry
-# inherits them.
+# as Piscine Reloaded's ft_putchar.c. main.py sets them per entry, so no other
+# entry inherits them.
 _LINKED_SOURCES: list[str] = []
 
 

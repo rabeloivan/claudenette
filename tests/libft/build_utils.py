@@ -45,9 +45,8 @@ def seeded_copy(student_dir: Any) -> Any:
 def archive_is_ar(archive_path: Any) -> Any:
     """True when the file is a real ar archive whose members can be listed.
 
-    The subject is explicit: "You must use the ar command to create your
-    library. The use of libtool is strictly forbidden." An archive built by
-    libtool still links, so nothing else in the pipeline would notice.
+    The library must come from ar, and libtool is forbidden. An archive built
+    by libtool still links, so nothing else in the pipeline would notice.
     """
     try:
         with open(archive_path, "rb") as handle:

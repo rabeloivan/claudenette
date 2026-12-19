@@ -74,8 +74,7 @@ def forbidden_errors(path: Union[str, Path]) -> list[str]:
         TYPE_METHODS | FILE_METHODS[exercise],
     )
     if exercise < 3:
-        # "The use of the with statement will be introduced in exercise 3.
-        # You must not use it before then."
+        # ex3 introduces the with statement: earlier exercises may not use it.
         errors += [
             f'line {node.lineno}: the with statement is not authorized'
             ' before ex3'

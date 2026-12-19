@@ -16,9 +16,8 @@ from utils.ui import print_command_execution
 from utils.result_lines import print_check_result
 
 # Written by the pipeline or provided by the subject: never the student's code,
-# and allowed in the working tree ("Do not include large data files, model
-# weights, or generated outputs" is about the git repository, which Claudenette
-# cannot see).
+# and allowed in the working tree (they must stay out of the git repository,
+# which Claudenette cannot see).
 LOCAL_DATA = ('raw', 'processed', 'output', 'datasets')
 MOULINETTE = ('moulinette', 'moulinette-ubuntu', 'moulinette-fedora')
 # The subject's models: name -> (base, fields). Extra fields and models are
@@ -119,7 +118,7 @@ MOULINETTE_WORD = re.compile(r'(^|[/\s])moulinette(-ubuntu|-fedora)?(\s|$)')
 
 
 def moulinette_errors(path: Union[str, Path]) -> List[str]:
-    """'Your solution must never import or call the moulinette'.
+    """The places where the code imports or runs the moulinette.
 
     An import of a moulinette module, or the moulinette named in the arguments
     of a process launcher (subprocess, os.system, os.exec*, asyncio

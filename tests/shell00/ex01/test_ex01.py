@@ -11,8 +11,7 @@ from ...shell_utils import ls_date_matches
 # -r--r-xr-x
 EXPECTED_MODE = 0o455
 EXPECTED_SIZE = 40
-# "-r--r-xr-x 1 XX XX 40 Jun 1 23:42 testShell00", with "A year will be
-# accepted instead of the time in the file's timestamp".
+# As ls -l prints it; ls_date_matches also accepts a year in place of the time.
 EXPECTED_DATE = "Jun  1 23:42"
 
 

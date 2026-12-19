@@ -1,13 +1,11 @@
 from typing import Optional
-# Standard English number-to-words, dictionary-driven - matches the subject's
-# own worked examples exactly (42 -> "forty two", 0 -> "zero",
-# 100000 -> "one hundred thousand"), confirming plain space-joined output
-# with no hyphens/commas/"and" (those are explicitly a bonus: "Using '-',
-# ',', 'and' to be closer to the correct written syntax"). Dictionary keys
-# are the composable building blocks (0-19, the tens, and each scale word),
-# not a literal entry per possible number - the subject's own "20 : hey
-# everybody !" example overrides exactly the tens-building-block used when
-# the ones digit is 0, not a special-cased whole-number lookup.
+# Standard English number-to-words, dictionary-driven: 42 -> "forty two",
+# 0 -> "zero", 100000 -> "one hundred thousand", plain space-joined output with
+# no hyphens/commas/"and" (that punctuation is a bonus). Dictionary keys are
+# the composable building blocks (0-19, the tens, and each scale word), not a
+# literal entry per possible number: a dictionary that redefines 20 changes
+# exactly the tens building block used when the ones digit is 0, not a
+# special-cased whole-number lookup.
 ONES = [
     "zero",
     "one",
@@ -46,12 +44,12 @@ def default_dictionary() -> dict[int, str]:
     return d
 
 
-# Bonus: "doing the same exercise in a different language, using another
-# dictionary which will contain the translated entries." Deliberately a
-# placeholder vocabulary, not a real language: every real language checked
-# while designing this (Portuguese, Spanish, French) has some irregularity
-# that breaks the simple "one word per building block, concatenated with a
-# space" composition this test's algorithm (and the mandatory English
+# Bonus: the same conversion with a dictionary in another language.
+# Deliberately a placeholder vocabulary, not a real language: every real
+# language checked while designing this (Portuguese, Spanish, French) has some
+# irregularity that breaks the simple "one word per building block,
+# concatenated with a space" composition this test's algorithm (and the
+# mandatory English
 # examples) both use - a glue word between tens and ones (Portuguese
 # "vinte e dois", not "vinte dois"), fused/irregular hundreds
 # ("trezentos" for 300, not "três" + "cem"), or a non-decimal tens system

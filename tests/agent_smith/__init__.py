@@ -16,9 +16,8 @@ def get_mapping() -> TestMap:
     """Return the Agent Smith mapping: project, MCP tools, sandbox, agent,
     benchmark.
     """
-    # The subject leaves the layout to the student ("The internal architecture
-    # and directory structure of your submission are left to you"): no
-    # extra-file check. Entries reading the whole repository use '.', './' and
+    # The student chooses the layout of the repository: no extra-file check.
+    # Entries reading the whole repository use '.', './' and
     # './.' as distinct keys.
     common = {'skip_precheck': True}
     anything = {'allowed_files': ['*', '.*']}

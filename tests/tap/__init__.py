@@ -14,8 +14,7 @@ from .runner import run_build, run_server, run_world
 __all__ = ['get_mapping', 'get_advisories']
 PRESERVE_ORDER = True
 
-# "For this project, the following additional sections are required in your
-# README.md".
+# Required in README.md besides the sections every project needs.
 README_SECTIONS = (
     'Architecture',
     'Protocol Implementation',

@@ -244,9 +244,9 @@ def run_C_rush01_bonus(student_dir: str) -> bool:
         print_exercise_result("ex00/*.c [bonus: other map sizes]", 0, 1)
         return False
     print_command_execution(f'{exe_path} "<4N clues, N from 5 to 9>"')
-    # A separate entry: "if a bonus works but the mandatory one fails the
-    # tests, you will receive a score of 0", so main.py runs it only after a
-    # complete mandatory part, and a failed bonus never costs that part.
+    # A separate entry: the bonus counts only on top of a working mandatory
+    # part, so main.py runs it only after a complete mandatory part, and a
+    # failed bonus never costs that part.
     bonus_passed = 0
     bonus_total = len(BONUS_CASES)
     j = 0

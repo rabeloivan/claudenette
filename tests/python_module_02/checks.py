@@ -175,10 +175,9 @@ def typeerror_line(path: Union[str, Path]) -> Optional[int]:
 def mypy_verdict(ok: bool, diagnostic: str,
                  path: Union[str, Path]) -> tuple[bool, str]:
     """ex2 keeps the error mypy reports on the faulty code that raises the
-    TypeError ("mypy will display an error for the faulty code that raises the
-    TypeError"): errors are accepted only on the statement garden_operations(3)
-    really raises from, whatever their mypy code. Any other mypy error stays a
-    failure."""
+    TypeError, which the exercise needs: errors are accepted only on the
+    statement garden_operations(3) really raises from, whatever their mypy
+    code. Any other mypy error stays a failure."""
     if ok or exercise_of(path) != 2:
         return ok, diagnostic
     try:
