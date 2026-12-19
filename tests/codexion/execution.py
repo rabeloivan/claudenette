@@ -155,7 +155,12 @@ def judge(simulation: Simulation, output: str, error: str, code: int,
     rules, timings = list(result.rule_problems), list(result.timing_problems)
     if simulation.outcome == 'complete':
         if result.burned:
-            timings.append(
+            # A late machine also shows elsewhere in the log. With every
+            # other event on time the coder was starved, which depends on the
+            # order the threads reach the queues: a cleaner repeat would not
+            # disprove it.
+            starved = timing and not timings
+            (rules if starved else timings).append(
                 f'coder {result.burned[0]} burned out at {result.burned[1]}'
                 ' ms; with edf and these parameters no coder may burn out'
             )

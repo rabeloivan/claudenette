@@ -45,9 +45,10 @@ git clone https://github.com/rabeloivan/claudenette.git ~/claudenette
 python3 ~/claudenette/install.py
 ```
 
-The installer puts its Python dependencies (`rich`, `norminette`, `flake8`, `mypy`) in
-`~/claudenette/.deps/` and changes nothing else on your system. The C tools (`cc`,
-`make`, `ar`, `nm`) come from the campus machine.
+The installer puts its Python dependencies in `~/claudenette/.deps/` and changes nothing
+else on your system: `rich`, `norminette`, `flake8`, `mypy`, `python-dotenv` and `PyYAML`,
+plus the libraries the Python Modules use (`numpy`, `pandas`, `matplotlib`, `requests`
+and `pydantic`). The C tools (`cc`, `make`, `ar`, `nm`) come from the campus machine.
 
 Then add an alias, so you can type `claudenette` anywhere. Use the line for the
 shell you run (`echo $SHELL` tells you), on macOS and Ubuntu alike:
