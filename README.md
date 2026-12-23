@@ -1,7 +1,7 @@
 # Claudenette
 
 A local tester for 42 Piscine and Common Core projects: it checks the norm, forbidden functions, the
-files you turn in and how your code behaves, so you find the mistakes before you submit.
+files you turn in and how your code behaves, so you find the mistakes before you submit:
 
 - **Calls your code directly:** your C functions are compiled into its own test programs and tried with
   edge cases, NULL pointers, failed allocations and memory leaks. Python code is imported and called.
