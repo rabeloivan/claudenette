@@ -1,72 +1,83 @@
 # Claudenette
 
-A local tester for 42 projects. Run it inside your project directory and it checks
-what the Moulinette would look at: norminette, forbidden functions, the files you turn
-in, and how your code behaves.
+A local tester for 42 Piscine and Common Core projects: it checks the norm, forbidden functions, the
+files you turn in and how your code behaves, so you find the mistakes before you submit.
 
-Claudenette is a test harness, not just an output diff. For C projects it compiles
-your functions into its own test programs and calls them directly, edge cases, NULL
-pointers, failed allocations and memory leaks included. For the Python modules it
-imports your code and calls your functions and classes directly.
+- **Calls your code directly:** your C functions are compiled into its own test programs and tried with
+  edge cases, NULL pointers, failed allocations and memory leaks. Python code is imported and called.
+- **[Explains each failure](#reading-the-result):** what was called, what was expected and what your code
+  returned.
+- **[Covers the Piscine and the Common Core](#supported-projects):** from C00 to Agent Smith. The projects
+  marked *(preview)* are not validated yet.
+- **[Installs without sudo](#install):** its dependencies stay in its own folder.
 
-Made by a 42 student, for 42 students.
+> Unofficial, not affiliated with 42.
 
-> Claudenette is an unofficial study aid, not affiliated with 42. Its tests are its
-> own, not the Moulinette's, so passing here does not guarantee passing there.
+Its tests are its own, not the Moulinette's, so passing here does not guarantee passing there. Use it as a
+second opinion, not as a replacement for your own tests. Made by a 42 student, for 42 students.
 
 ![Claudenette --compact on a get_next_line submission: both parts OK, 125/100](assets/compact-get-next-line.png)
 
 ## Table of Contents
 
-1. [Why](#why)
-2. [Install](#install)
-3. [Usage](#usage)
-4. [Supported Projects](#supported-projects)
-5. [Reading the Result](#reading-the-result)
-6. [FAQ](#faq)
-7. [Update and Uninstall](#update-and-uninstall)
-8. [Acknowledgments](#acknowledgments)
-
-## Why
-
-Every failed evaluation costs a retry and a wait. Claudenette lets you catch the
-silly mistakes before you submit: a norm error, a missing file, a crash on an empty
-string, a leak when `malloc` fails.
-
-It is a second opinion, not a replacement for your own tests. Write a `main`, think
-about the corner cases, and then let Claudenette look for the ones you missed.
+- [Install](#install)
+- [Usage](#usage)
+- [Supported Projects](#supported-projects)
+- [Reading the Result](#reading-the-result)
+- [Limits](#limits)
+- [Update and Uninstall](#update-and-uninstall)
+- [Help](#help)
+- [Acknowledgments](#acknowledgments)
+- [License](#license)
 
 ## Install
-
-Target: **Ubuntu 22.04** (the campus machines), Python 3.10 or newer. No sudo needed.
 
 ```bash
 git clone https://github.com/rabeloivan/claudenette.git ~/claudenette
 python3 ~/claudenette/install.py
 ```
 
-The installer puts its Python dependencies in `~/claudenette/.deps/` and changes nothing
-else on your system: `rich`, `norminette`, `flake8`, `mypy`, `python-dotenv` and `PyYAML`,
-plus the libraries the Python Modules use (`numpy`, `pandas`, `matplotlib`, `requests`
-and `pydantic`). The C tools (`cc`, `make`, `ar`, `nm`) come from the campus machine.
+It needs Python 3.10 or newer, and it is made for Ubuntu 22.04, the system of the campus machines. It also
+runs on macOS. The C tools (`cc`, `make`, `ar`, `nm`) must already be installed, as they are on campus.
 
-Then add an alias, so you can type `claudenette` anywhere. Use the line for the
-shell you run (`echo $SHELL` tells you), on macOS and Ubuntu alike:
+Then add an alias, so you can type `claudenette` anywhere. Use the line for your shell (`echo $SHELL` shows
+which one it is).
+
+zsh:
 
 ```bash
-# zsh
 echo "alias claudenette='python3 ~/claudenette/main.py'" >> ~/.zshrc && source ~/.zshrc
-# bash
+```
+
+bash:
+
+```bash
 echo "alias claudenette='python3 ~/claudenette/main.py'" >> ~/.bashrc && source ~/.bashrc
-# fish
+```
+
+fish:
+
+```bash
 echo "alias claudenette='python3 ~/claudenette/main.py'" >> ~/.config/fish/config.fish && source ~/.config/fish/config.fish
 ```
 
-**Tab completion (optional).** To complete options with Tab (`claudenette --sk` →
-`--skip-`), add the lines for your shell:
+<details>
+<summary><b>What does it install?</b></summary>
+
+Only Python packages, all in `~/claudenette/.deps/`: `rich`, `norminette`, `flake8`, `mypy`,
+`python-dotenv` and `PyYAML`, plus the libraries the Python Modules use (`numpy`, `pandas`, `matplotlib`,
+`requests` and `pydantic`). Nothing else on your system changes. Norminette is pinned to 3.3.60.
+
+</details>
+
+<details>
+<summary><b>Can the options complete with Tab?</b></summary>
+
+Yes: `claudenette --sk` becomes `--skip-`. Add the lines for your shell.
+
+zsh (these lines replace the alias, so keep them after it):
 
 ```bash
-# zsh: these lines replace the alias, so keep them after it
 cat >> ~/.zshrc <<'EOF'
 unalias claudenette 2>/dev/null
 function claudenette { python3 ~/claudenette/main.py "$@"; }
@@ -74,31 +85,43 @@ function claudenette { python3 ~/claudenette/main.py "$@"; }
 compdef _gnu_generic claudenette
 EOF
 source ~/.zshrc
-# bash
+```
+
+bash:
+
+```bash
 echo 'complete -W "--compact --mandatory --bonus --skip-norm --skip-flake8 --skip-mypy --skip-fn --skip-extra --format --version --help" claudenette' >> ~/.bashrc && source ~/.bashrc
-# fish: first delete the alias line from ~/.config/fish/config.fish, then
+```
+
+fish (first delete the alias line from `~/.config/fish/config.fish`):
+
+```bash
 echo 'function claudenette; python3 ~/claudenette/main.py $argv; end' >> ~/.config/fish/config.fish
 echo 'complete -c claudenette -f -a "--compact --mandatory --bonus --skip-norm --skip-flake8 --skip-mypy --skip-fn --skip-extra --format --version --help"' >> ~/.config/fish/config.fish
 ```
 
+</details>
+
 ## Usage
 
-Run it **from inside the project directory**. The directory's name tells Claudenette
-which project to grade.
+Run it **from inside the project directory**. The directory's name tells Claudenette which project to grade.
 
+```bash
+cd ~/piscine/C01
+claudenette                     # every exercise in C01
+claudenette ex03                # only ex03
+claudenette ex00 ex03           # ex00 and ex03
+claudenette ft_swap.c           # the exercise that turns in this file
+
+cd ~/libft
+claudenette ft_strchr ft_split  # only these functions
+claudenette --compact           # one line per function, no details
 ```
-~/piscine/C01 $> claudenette                     # every exercise in C01
-~/piscine/C01 $> claudenette ex03                # only ex03
-~/piscine/C01 $> claudenette ex00 ex03           # ex00 and ex03
-~/piscine/C01 $> claudenette ft_swap.c           # the exercise that turns in this file
-~/libft       $> claudenette ft_strchr ft_split  # only these functions
-~/libft       $> claudenette --compact           # one line per function, no details
-```
 
-Arguments are substring filters, so `ex0` matches `ex00` to `ex09`. A filtered run
-scores only what it ran: run the whole project to know where you stand.
+Arguments are substring filters, so `ex0` matches `ex00` to `ex09`. A filtered run scores only what it ran:
+run the whole project to know where you stand.
 
-| Option | Effect |
+| Option | What it does |
 | --- | --- |
 | `--compact` | Show the summary table only, without the details of each case |
 | `--mandatory` | Grade only the mandatory part (projects with a bonus) |
@@ -112,17 +135,33 @@ scores only what it ran: run the whole project to know where you stand.
 | `--version` | Print the Claudenette version and exit |
 | `--help` | Show the options and exit |
 
-Without `--compact`, every case is shown with what was called, what was expected
-and what your code returned.
+A `--skip-` option marks the exercises it affects `SKIPPED` and the status `UNKNOWN`, never `PASSED`. An
+option that does not apply to the project, such as `--skip-mypy` on C00 or `--bonus` on a project without a
+bonus, stops the run with a message.
 
-A `--skip-` option marks the exercises it affects `SKIPPED` and the status `UNKNOWN`,
-never `PASSED`. An option that does not apply to the project, such as `--skip-mypy` on
-C00 or `--bonus` on a project without a bonus, stops the run with a message.
+<details>
+<summary><b>It says the current directory is not a supported project.</b></summary>
+
+You ran it from the wrong place. `cd` into the project directory itself (for example `~/piscine/C01`, not
+`~/piscine`), and check that its name matches [the tables below](#supported-projects).
+
+</details>
+
+<details>
+<summary><b>It says a tool is missing.</b></summary>
+
+Install the tool, or filter to exercises that do not use it. Claudenette refuses to grade without a tool it
+needs, rather than pass you without checking (C10 ex03, for example, needs `hexdump`).
+
+</details>
 
 ## Supported Projects
 
+The number after each name is the version of the subject. Directory names are case-insensitive, except `C00`
+to `C13`.
+
 <details>
-<summary>Piscine</summary>
+<summary><b>Piscine</b></summary>
 
 | Project | Run from | Good to know |
 | --- | --- | --- |
@@ -150,7 +189,7 @@ C00 or `--bonus` on a project without a bonus, stops the run with a message.
 </details>
 
 <details>
-<summary>Piscine Reloaded</summary>
+<summary><b>Piscine Reloaded</b></summary>
 
 | Project | Run from | Good to know |
 | --- | --- | --- |
@@ -159,7 +198,7 @@ C00 or `--bonus` on a project without a bonus, stops the run with a message.
 </details>
 
 <details>
-<summary>Milestone 0</summary>
+<summary><b>Milestone 0</b></summary>
 
 | Project | Run from | Good to know |
 | --- | --- | --- |
@@ -168,7 +207,7 @@ C00 or `--bonus` on a project without a bonus, stops the run with a message.
 </details>
 
 <details>
-<summary>Milestone 1</summary>
+<summary><b>Milestone 1</b></summary>
 
 | Project | Run from | Good to know |
 | --- | --- | --- |
@@ -179,7 +218,7 @@ C00 or `--bonus` on a project without a bonus, stops the run with a message.
 </details>
 
 <details>
-<summary>Milestone 2</summary>
+<summary><b>Milestone 2</b></summary>
 
 | Project | Run from | Good to know |
 | --- | --- | --- |
@@ -202,7 +241,7 @@ C00 or `--bonus` on a project without a bonus, stops the run with a message.
 </details>
 
 <details>
-<summary>Milestone 3</summary>
+<summary><b>Milestone 3</b></summary>
 
 | Project | Run from | Good to know |
 | --- | --- | --- |
@@ -213,7 +252,7 @@ C00 or `--bonus` on a project without a bonus, stops the run with a message.
 </details>
 
 <details>
-<summary>Milestone 4</summary>
+<summary><b>Milestone 4</b></summary>
 
 | Project | Run from | Good to know |
 | --- | --- | --- |
@@ -224,7 +263,7 @@ C00 or `--bonus` on a project without a bonus, stops the run with a message.
 </details>
 
 <details>
-<summary>Milestone 5</summary>
+<summary><b>Milestone 5</b></summary>
 
 | Project | Run from | Good to know |
 | --- | --- | --- |
@@ -234,8 +273,6 @@ C00 or `--bonus` on a project without a bonus, stops the run with a message.
 | Agent Smith (1.1) *(preview)* | `agent-smith`, `agent_smith` or `agentsmith` | Your `pyproject.toml`, the subject's models and the forbidden libraries are read; then your MCP tool servers are driven over stdio, your sandbox is probed (imports, paths, network, builtins, timeout, memory) and your MBPP agent runs against a local scripted model. Not checked: real LLM providers and the SWE-bench Docker images. Needs `uv`, `git` and your project run once with internet (`uv sync`) so its packages are cached; the memory limit is checked only on Linux |
 
 </details>
-
-Directory names are case-insensitive.
 
 Where a subject asks for a README.md (libft and every project after it), Claudenette
 only adds a note about it; the README never changes the result.
@@ -247,7 +284,27 @@ sometimes badly, and a KO there may be our mistake. If a result looks wrong,
 [open an issue](https://github.com/rabeloivan/claudenette/issues/new?template=bug_report.yml)
 with the case number and your reasoning, and we will check it and fix the module.
 
+<details>
+<summary><b>Where are the subjects?</b></summary>
+
+The PDFs are 42's material and are not included. Get them from the intranet.
+
+</details>
+
 ## Reading the Result
+
+Without `--compact`, every case is shown. When one fails, you see the call, what was expected and what your
+code did. Here, `ft_swap` loses the first value:
+
+```text
+ ✖ [1] a=13, b=23
+       Call:     ft_swap(a=13, b=23)
+       Expected: '23 13'
+       Got:      '23 23'
+       Reason:   set a and b
+```
+
+Each exercise ends with a status:
 
 | Status | Meaning |
 | --- | --- |
@@ -278,16 +335,6 @@ and the status is `UNKNOWN`.
 
 **Exit code.** `0` for `PASSED`, `1` for `FAILED`, `2` when there is no verdict.
 So `claudenette && git push` pushes only when you pass.
-
-## FAQ
-
-<details>
-<summary><b>"Current directory is not a supported project"</b></summary>
-
-You ran it from the wrong place. `cd` into the project directory itself (for example
-`~/piscine/C01`, not `~/piscine`), and check that its name matches the table above.
-
-</details>
 
 <details>
 <summary><b>Everything is <code>EXTRA FILES</code>.</b></summary>
@@ -326,31 +373,16 @@ The mandatory part is not 100% yet. Fix it first, then the bonus runs.
 
 </details>
 
-<details>
-<summary><b>It says a tool is missing.</b></summary>
+## Limits
 
-Claudenette refuses to grade without a tool it needs, rather than pass you without
-checking (C10 ex03, for example, needs `hexdump`). Filtering to other exercises
-avoids tools those exercises do not use.
-
-</details>
-
-<details>
-<summary><b>How reliable is it?</b></summary>
-
-Every exercise of every supported project is tested, on Ubuntu and macOS. Libft,
-ft_printf, get_next_line and C00–C13 had the most review; bsq, the rushes
-and the shell modules had less, so a gap is likelier there. Modules marked *(preview)*
-have not been checked against a real submission yet. Norminette is pinned to 3.3.60.
-
-</details>
-
-<details>
-<summary><b>Where are the subjects?</b></summary>
-
-The PDFs are 42's material and are not included. Get them from the intranet.
-
-</details>
+- **Not the Moulinette:** its tests are different, so either one can find a mistake the other misses.
+- **Preview modules:** they were never checked against a real submission, so a KO there may be Claudenette's
+  mistake.
+- **Uneven review:** every exercise of every supported project is tested, on Ubuntu and macOS. Libft,
+  ft_printf, get_next_line and C00–C13 had the most review; bsq, the rushes and the shell modules had less, so
+  a gap is likelier there.
+- **Not everything is checked:** some projects have parts it does not check or run. They are listed in
+  "Good to know", in [the tables](#supported-projects).
 
 ## Update and Uninstall
 
@@ -360,8 +392,12 @@ Update:
 cd ~/claudenette && git pull && python3 install.py
 ```
 
-Uninstall: delete `~/claudenette` and remove the `claudenette` alias line from your
-shell's config file (`~/.zshrc`, `~/.bashrc` or `~/.config/fish/config.fish`).
+Uninstall: delete `~/claudenette` and remove the `claudenette` lines you added to your shell's config file
+(`~/.zshrc`, `~/.bashrc` or `~/.config/fish/config.fish`).
+
+## Help
+
+Found a bug? [Open an issue](https://github.com/rabeloivan/claudenette/issues/new).
 
 ## Acknowledgments
 
