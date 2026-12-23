@@ -157,8 +157,8 @@ needs, rather than pass you without checking (C10 ex03, for example, needs `hexd
 
 ## Supported Projects
 
-The number after each name is the version of the subject. Directory names are case-insensitive, except `C00`
-to `C13`.
+The number after each name is the version of the subject. Directory names are case-insensitive, and
+`C00` to `C13` also accept a hyphen or an underscore (`c-00`, `c_00`).
 
 <details>
 <summary><b>Piscine</b></summary>

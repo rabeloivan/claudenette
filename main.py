@@ -43,7 +43,6 @@ from utils.grading import PREVIEW_NOTICE, REPORT_LINE  # noqa: E402,F401
 from utils.preflight import (  # noqa: E402,F401
     norminette_available, oracle_hint, preflight)
 from utils.projects import (  # noqa: E402,F401
-    PISCINE_DIRECTORY,
     PROJECTS,
     PROJECT_OF_DIRECTORY,
     get_current_exercise_mapping,

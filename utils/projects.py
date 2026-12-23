@@ -2,7 +2,6 @@
 package."""
 import importlib
 import os
-import re
 import sys
 from types import ModuleType
 from typing import Optional
@@ -19,10 +18,12 @@ console = Console(width=BANNER_WIDTH)
 # select it (compared lowercased) and its output layout. Projects of many
 # independent functions get one block per function ('blocks'); the rushes and
 # bsq get a delimiter between stages ('delimited'); one program with helpers
-# prints its stages in sequence, as ft_printf does (None). C00-C13 are matched
-# exactly by PISCINE_DIRECTORY instead, so a lowercase 'c00' is not a project.
+# prints its stages in sequence, as ft_printf does (None).
 PROJECTS = {
-    **{f'C{index:02}': ((), 'blocks') for index in range(14)},
+    **{
+        f'C{number}': ((f'c{number}', f'c-{number}', f'c_{number}'), 'blocks')
+        for number in (f'{index:02}' for index in range(14))
+    },
     'shell00': (('shell00',), 'blocks'),
     'shell01': (('shell01',), 'blocks'),
     'rush00': (('rush00',), 'delimited'),
@@ -77,9 +78,6 @@ PROJECTS = {
 }
 
 
-PISCINE_DIRECTORY = re.compile(r'^C(0[0-9]|1[0-3])$')
-
-
 PROJECT_OF_DIRECTORY = {
     name: package for package, (names, _) in PROJECTS.items() for name in names
 }
@@ -108,13 +106,10 @@ def get_current_exercise_mapping() -> (
     """
     current_dir = os.path.basename(os.getcwd())
 
-    # Project directories (unlike C00-C13) aren't consistently cased across
-    # campuses/students (e.g. "Rush00"): the package on disk is lowercase, so
-    # the name is normalized for the lookup while the user's actual directory
-    # name is reported everywhere else.
-    if PISCINE_DIRECTORY.match(current_dir):
-        package_name = current_dir
-    elif current_dir.lower() in PROJECT_OF_DIRECTORY:
+    # Project directories aren't consistently cased across campuses/students
+    # (e.g. "Rush00", "c00"): the name is normalized for the lookup while the
+    # user's actual directory name is reported everywhere else.
+    if current_dir.lower() in PROJECT_OF_DIRECTORY:
         package_name = PROJECT_OF_DIRECTORY[current_dir.lower()]
     else:
         return None, current_dir, None

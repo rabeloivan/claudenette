@@ -231,8 +231,10 @@ def main(argv: list[str]) -> NoReturn:
         else []
     )
 
-    if re.match(r"^C(0[0-9]|1[0-3])$", dir_name):
-        display_name = f"{dir_name[0]} {dir_name[1:]}"
+    # C00-C13 are titled "C 00" however the directory spells it.
+    package_name = test_module.__name__.split('.')[-1]
+    if re.match(r"^C\d\d$", package_name):
+        display_name = f"{package_name[0]} {package_name[1:]}"
     else:
         display_name = dir_name
     # Flags are pulled out by name rather than via argparse so the existing
