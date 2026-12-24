@@ -102,7 +102,8 @@ def _exchange(
     """Feed stdin and read stdout/stderr together, as communicate() does, but
     stop at the deadline or at `limit` bytes. Once the program itself exits,
     its group is killed, so a descendant holding a pipe open cannot keep the
-    read waiting.
+    read waiting. A program that closes its outputs is still running: the
+    deadline holds until it exits.
 
     Returns (stdout, stderr, why) where why is None, 'timeout' or 'limit'."""
     chunks: dict[IO[bytes], list[bytes]] = {}
@@ -153,7 +154,22 @@ def _exchange(
                 total += len(data)
                 if limit is not None and total > limit:
                     return _joined(chunks, process), "limit"
-    return _joined(chunks, process), None
+    why = None if _exits_by(process, deadline) else "timeout"
+    if not group_killed:
+        kill_group(process)
+    return _joined(chunks, process), why
+
+
+def _exits_by(process: subprocess.Popen, deadline: Optional[float]) -> bool:
+    """Wait for the program to exit; whether it did before the deadline."""
+    remaining = None
+    if deadline is not None:
+        remaining = max(0.0, deadline - time.monotonic())
+    try:
+        process.wait(remaining)
+    except subprocess.TimeoutExpired:
+        return False
+    return True
 
 
 def _joined(
