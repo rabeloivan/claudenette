@@ -1,7 +1,7 @@
 import os
 
 from utils.compiler import compile_source
-from utils.runner import run_test_case
+from utils.runner import run_test_case, signal_text
 from utils.ui import (
     display_str,
     print_command_execution,
@@ -81,7 +81,7 @@ def run_C13_ex07(student_file: str) -> bool:
         print_test_fail(
             total_count,
             "applyf=NULL on a non-empty tree: crashed",
-            actual=f"signal {-code}",
+            actual=signal_text(-code),
         )
     else:
         print_test_pass(

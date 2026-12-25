@@ -78,8 +78,7 @@ def run_C02_ex10(student_file: str) -> bool:
         elif not ret_ok:
             print_test_fail(
                 i,
-                f"{desc}: return value not as expected (should always be"
-                " strlen(src), regardless of truncation)",
+                f"{desc}: return value not as expected",
                 expected=expected_len,
                 actual=ret_val,
             )

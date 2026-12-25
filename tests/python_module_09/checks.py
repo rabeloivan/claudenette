@@ -87,11 +87,7 @@ def forbidden_errors(path: Union[str, Path]) -> list[str]:
                 ' authorized'
             )
     if any('typing_extensions' in e for e in errors):
-        errors.append(
-            'typing_extensions is not the standard library; to return the'
-            ' model from a validator, annotate it with the class name in'
-            ' quotes, e.g. -> "AlienContact"'
-        )
+        errors.append('typing_extensions is not the standard library')
     return errors
 
 
@@ -189,15 +185,14 @@ def structure_errors(path: Union[str, Path]) -> list[str]:
         errors.append(
             f"{model.name} needs a @model_validator(mode='after') method"
         )
-    errors += [f'{v} is the Pydantic v1 decorator: use model_validator'
+    errors += [f'{v} is a Pydantic v1 decorator'
                for v in _v1_references(tree, modules, names)]
     return [f'{name}: {e}' for e in errors]
 
 
 def root_errors(root: Union[str, Path] = '.') -> list[str]:
-    """The repository holds the three exercise directories only ("return only
-    the files requested"); each entry's extra-file check covers its own
-    directory."""
+    """The repository holds the three exercise directories only; each
+    entry's extra-file check covers its own directory."""
     allowed = {'.git'} | {key for _, key, _ in ENTRIES}
     try:
         names = sorted(p.name for p in Path(root).iterdir())

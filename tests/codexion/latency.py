@@ -21,8 +21,8 @@ from .model import Rules
 
 TRIES = 3       # a first miss, then 2 more beside an on-time probe, fail
 MOST_TRIES = 6  # runs at most, when the machine itself was late on some
-# The probe is 0 ms late on an idle machine (macOS and Linux, measured
-# 2026-12-09): beyond this it saw the machine late, and the run's miss is not
+# The probe is 0 ms late on an idle machine (measured on macOS and Linux):
+# beyond this it saw the machine late, and the run's miss is not
 # the program's.
 PROBE_ON_TIME = 1
 

@@ -283,9 +283,8 @@ def grade_agent(root: Path) -> Any:
     first = json.dumps(run['requests'][0].get('messages', []))
     if 'run_tests' not in first:
         cases.advise(
-            'The first prompt sent to the LLM does not name run_tests: the '
-            'sandbox manual should list the connected MCP server\'s tools (or '
-            'say how to reach them).'
+            'The first prompt sent to the LLM does not name run_tests, a '
+            'tool of the connected MCP server.'
         )
     system = [m.get('content') for m in run['requests'][0].get('messages', [])
               if m.get('role') == 'system']

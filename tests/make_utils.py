@@ -5,8 +5,16 @@ import shutil
 import stat
 import subprocess
 import tempfile
-from typing import Iterator, Optional
-from utils.runner import run_capped
+from pathlib import Path
+from typing import Callable, Container, Iterator, Optional, Union
+from utils.runner import OUTPUT_LIMIT, run_capped
+
+DRY_RUN_TIMEOUT = 30
+# A larger file is an empty stand-in in the copy: make -n needs its name and
+# its date, not its content.
+COPIED_SIZE = 1 << 20
+
+Make = Callable[..., subprocess.CompletedProcess]
 
 
 def _not_regular(directory: str, names: list[str]) -> list[str]:
@@ -58,6 +66,60 @@ def run_make(student_dir: str, *targets: str,
         return subprocess.CompletedProcess(
             ["make", *targets], -1, stdout="", stderr="TIMEOUT"
         )
+
+
+def _copy_or_stand_in(source: str, destination: str) -> None:
+    """Copy a small regular file; leave an empty one, with the same date, for
+    anything large, special or unreadable."""
+    status = os.stat(source)
+    if stat.S_ISREG(status.st_mode) and status.st_size <= COPIED_SIZE:
+        with contextlib.suppress(OSError):
+            shutil.copy2(source, destination)
+            return
+    Path(destination).touch()
+    os.utime(destination, (status.st_atime, status.st_mtime))
+
+
+@contextlib.contextmanager
+def dry_make(root: Union[str, Path],
+             skip: Container[str] = ()) -> Iterator[Make]:
+    """Yield a function that runs `make -n <arguments>` in a copy of root,
+    without .git and the names in skip.
+
+    make -n still runs every $(shell ...) and the lines marked +, so it needs
+    the copy as much as a build does. The paths it prints are given back as
+    root's. Raises TimeoutExpired, as run_capped.
+    """
+    root = Path(root).resolve()
+    with tempfile.TemporaryDirectory(prefix='claudenette-make-') as temp:
+        copy = Path(temp).resolve() / root.name
+        # What cannot be copied is missing from the copy, nothing more.
+        with contextlib.suppress(shutil.Error):
+            shutil.copytree(
+                root, copy, symlinks=True, copy_function=_copy_or_stand_in,
+                ignore=lambda _, names: [
+                    name for name in names if name == '.git' or name in skip
+                ],
+            )
+
+        def run(*arguments: str) -> subprocess.CompletedProcess:
+            """`make -n <arguments>` in the copy."""
+            result = run_capped(
+                ['make', '-n', *arguments], cwd=copy, capture_output=True,
+                text=True, errors='replace', timeout=DRY_RUN_TIMEOUT,
+                env={**os.environ, 'PWD': str(copy)},
+            )
+            result.stdout = result.stdout.replace(str(copy), str(root))
+            result.stderr = result.stderr.replace(str(copy), str(root))
+            return result
+
+        yield run
+
+
+def dry_run_unfinished() -> str:
+    """What to say of a `make -n` that raised TimeoutExpired."""
+    return (f'make -n did not end within {DRY_RUN_TIMEOUT} s and'
+            f' {OUTPUT_LIMIT >> 20} MiB of output')
 
 
 def _objects(student_dir: str) -> list[str]:

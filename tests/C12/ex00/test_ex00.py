@@ -65,15 +65,16 @@ def run_C12_ex00(student_file: str) -> bool:
 
         if actual_data == value and next_str == "1":
             print_test_pass(
-                i, f"{desc}: data={actual_data}, next==NULL as expected"
+                i, f"{desc}: data={actual_data}, next=NULL as expected"
             )
             passed_count += 1
         else:
+            pointer = "NULL" if next_str[:1] == "1" else "not NULL"
             print_test_fail(
                 i,
                 f"{desc}: data/next not as expected",
                 expected=f"data={value}, next=NULL",
-                actual=f"data={actual_data}, next==NULL:{next_str == '1'}",
+                actual=f"data={actual_data}, next={pointer}{next_str[1:]}",
             )
 
     print_exercise_result("ex00/ft_create_elem.c", passed_count, total_count)

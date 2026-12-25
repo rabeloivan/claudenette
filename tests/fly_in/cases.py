@@ -2,8 +2,7 @@
 unsolvable maps."""
 from dataclasses import dataclass
 
-# Maps that must be solved with valid moves ("evaluation maps may be
-# different").
+# Maps that must be solved with valid moves; the program never saw them.
 SOLVABLE = [
     (
         'a blocked zone on the shortest path',
@@ -174,8 +173,7 @@ INVALID = [
     ),
 ]
 
-# Valid maps without a way to the end (VII.4: "detect it and report it
-# clearly").
+# Valid maps without a way to the end : the program must say so.
 UNSOLVABLE = [
     (
         'start and end are disconnected',

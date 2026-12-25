@@ -42,7 +42,7 @@ def get_mapping() -> TestMap:
     options = {
         'python_precheck': True,
         # check_prechecks runs no call check: the subject forbids no import,
-        # so --skip-fn has nothing to skip (refused, 2026-12-09).
+        # so --skip-fn has nothing to skip and is refused.
         'no_function_check': True,
         'source_files': [str(p) for p in python_files(Path('.'))],
         'allowed_files': allowed,

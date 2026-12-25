@@ -44,11 +44,33 @@ static int				g_layout;
 		long long g_ = (long long)(got); \
 		if (w_ != g_) \
 		{ \
-			printf( \
-				"%s: length=%zu offset=%zu layout=%d; expected %lld, got %lld", \
-				what, g_length, g_offset, g_layout, w_, g_); \
+			printf("%s: expected %lld, got %lld", what, w_, g_); \
 			return 1; \
 		} \
+	} while (0)
+#define CHECK_TRUE(condition, what) \
+	do \
+	{ \
+		if (!(condition)) \
+		{ \
+			printf("%s: expected yes, got no", what); \
+			return 1; \
+		} \
+	} while (0)
+#define CHECK_BYTES(want, got, n, what) \
+	do \
+	{ \
+		if (bytes_differ(want, got, n, 0, what ":")) \
+			return 1; \
+	} while (0)
+/* A whole guarded page: positions are told relative to the buffer the
+* student's function received, never to the page around it. */
+#define CHECK_REGION(want, r) \
+	do \
+	{ \
+		if (bytes_differ(want, (r).map + (r).page, (r).page, \
+				(size_t)((r).data - (r).map) - (r).page, "destination")) \
+			return 1; \
 	} while (0)
 #define UNUSED __attribute__((unused))
 
@@ -57,7 +79,8 @@ static UNUSED int	signof(int n)
 	return ((n > 0) - (n < 0));
 }
 
-static UNUSED int	bytes_equal(const void *want, const void *got, size_t n)
+static UNUSED int	bytes_differ(
+	const void *want, const void *got, size_t n, size_t start, const char *what)
 {
 	const unsigned char	*a = want, *b = got;
 
@@ -65,14 +88,12 @@ static UNUSED int	bytes_equal(const void *want, const void *got, size_t n)
 	{
 		if (a[i] != b[i])
 		{
-			printf(
-				"buffer: length=%zu offset=%zu; byte %zu expected %02x, got "
-				"%02x",
-				g_length, g_offset, i, a[i], b[i]);
-			return (0);
+			printf("%s byte %lld: expected 0x%02X, got 0x%02X", what,
+				(long long)i - (long long)start, a[i], b[i]);
+			return (1);
 		}
 	}
-	return (1);
+	return (0);
 }
 struct s_region
 {
@@ -156,11 +177,11 @@ static int	large_campaign(void)
 		a.data[i] = (unsigned char)(i * 37);
 	readonly(a);
 #  if KIND == 1
-	CHECK(1, FT(b.data, 0x180, n) == b.data, "large fill destination");
+	CHECK_TRUE(FT(b.data, 0x180, n) == b.data, "large fill destination");
 #  elif KIND == 2
 	FT(b.data, n);
 #  else
-	CHECK(1, FT(b.data, a.data, n) == b.data, "large copy destination");
+	CHECK_TRUE(FT(b.data, a.data, n) == b.data, "large copy destination");
 #  endif
 	for (size_t i = 0; i < n; i++)
 	{
@@ -173,7 +194,7 @@ static int	large_campaign(void)
 #  endif
 		if (b.data[i] != want)
 		{
-			printf("large buffer: byte %zu expected %02x, got %02x", i, want,
+			printf("byte %zu: expected 0x%02X, got 0x%02X", i, want,
 				b.data[i]);
 			return (1);
 		}
@@ -227,20 +248,18 @@ static int	campaign(void)
 		memset(expected, 0x5a, b.page);
 #  if KIND == 1
 		memset(expected + at, fills[c], n);
-		CHECK(1, FT(dst, fills[c], n) == dst, "returned destination");
+		CHECK_TRUE(FT(dst, fills[c], n) == dst, "returned destination");
 #  else
 		memset(expected + at, 0, n);
 		FT(dst, n);
 #  endif
-		CHECK(1, bytes_equal(expected, b.map + b.page, b.page),
-			"untouched surrounding bytes");
+		CHECK_REGION(expected, b);
 	}
 # elif KIND == 3
 	readonly(a);
 	memcpy(expected + at, src, n);
-	CHECK(1, FT(dst, src, n) == dst, "returned destination");
-	CHECK(1, bytes_equal(expected, b.map + b.page, b.page),
-		"copy including byte guards");
+	CHECK_TRUE(FT(dst, src, n) == dst, "returned destination");
+	CHECK_REGION(expected, b);
 # elif KIND == 4
 	/* Both overlap directions, same address and zero length, at every shift. */
 	unsigned char	actual[131072];
@@ -255,21 +274,20 @@ static int	campaign(void)
 			size_t	d = 64 + g_offset + (direction ? shift : 0),
 				s = 64 + g_offset + (direction ? 0 : shift);
 			memmove(model + d, model + s, n);
-			CHECK(1, FT(actual + d, actual + s, n) == actual + d,
+			CHECK_TRUE(FT(actual + d, actual + s, n) == actual + d,
 				"overlap return pointer");
-			CHECK(1, bytes_equal(model, actual, sizeof(model)),
+			CHECK_BYTES(model, actual, sizeof(model),
 				"overlap and surrounding bytes");
 		}
 	}
 	readonly(a);
 	memcpy(expected + at, src, n);
-	CHECK(1, FT(dst, src, n) == dst, "non-overlap return pointer");
-	CHECK(
-		1, bytes_equal(expected, b.map + b.page, b.page), "non-overlap guards");
+	CHECK_TRUE(FT(dst, src, n) == dst, "non-overlap return pointer");
+	CHECK_REGION(expected, b);
 # elif KIND == 5
 	readonly(a);
 	for (int c = 0; c < 512; c++)
-		CHECK(1, FT(src, c, n) == memchr(src, c, n),
+		CHECK_TRUE(FT(src, c, n) == memchr(src, c, n),
 			"first byte match / unsigned conversion");
 # elif KIND == 6
 	memcpy(dst, src, n);
@@ -387,8 +405,7 @@ static int	campaign(void)
 #  endif
 		CHECK(answer, FT((char *)dst, (char *)src, capacity),
 			"attempted length including truncation");
-		CHECK(1, bytes_equal(expected, b.map + b.page, b.page),
-			"NUL placement and untouched destination bytes");
+		CHECK_REGION(expected, b);
 	}
 #  if KIND == 12
 	struct s_region	unterm = region(n ? n : 1);
@@ -411,8 +428,7 @@ static int	campaign(void)
 	size_t			limits[] = {0, n / 2, n, n + 1, SIZE_MAX};
 	for (size_t j = 0; j < 4; j++)
 		for (size_t k = 0; k < 5; k++)
-			CHECK(1,
-				FT((char *)src, needles[j], limits[k])
+			CHECK_TRUE(FT((char *)src, needles[j], limits[k])
 				== find_bounded((char *)src, needles[j], limits[k]),
 				"bounded first match / empty needle / stop at NUL");
 # elif KIND == 14
@@ -420,18 +436,17 @@ static int	campaign(void)
 	h_alloc_begin(-1);
 	char			*copy = FT((char *)src);
 	h_alloc_stop();
-	CHECK(1, copy != NULL, "allocated duplicate");
-	CHECK(1, h_alloc_owned(copy), "caller-owned duplicate");
-	CHECK(1, bytes_equal(src, copy, n + 1), "duplicate including NUL");
+	CHECK_TRUE(copy != NULL, "allocated duplicate");
+	CHECK_TRUE(h_alloc_owned(copy), "caller-owned duplicate");
+	CHECK_BYTES(src, copy, n + 1, "duplicate including NUL");
 	free(copy);
 	CHECK(0, h_alloc_live(), "no hidden allocations");
 # elif KIND == 37
 	readonly(a);
 	memcpy(expected + at, src, n + 1);
-	CHECK(
-		1, FT((char *)dst, (char *)src) == (char *)dst, "returned destination");
-	CHECK(1, bytes_equal(expected, b.map + b.page, b.page),
-		"string, terminator and byte guards");
+	CHECK_TRUE(FT((char *)dst, (char *)src) == (char *)dst,
+		"returned destination");
+	CHECK_REGION(expected, b);
 # elif KIND == 38 || KIND == 41
 	readonly(a);
 	size_t			counts[] = {0, 1, n / 2, n, n + 1, n + 16};
@@ -447,21 +462,19 @@ static int	campaign(void)
 #  else
 		strncat((char *)expected + at, (char *)src, counts[k]);
 #  endif
-		CHECK(1,
-			FT((char *)dst, (char *)src, (unsigned)counts[k]) == (char *)dst,
+		CHECK_TRUE(FT((char *)dst, (char *)src, (unsigned)counts[k])
+			== (char *)dst,
 			"returned destination");
-		CHECK(1, bytes_equal(expected, b.map + b.page, b.page),
-			"count boundary, NUL/padding and untouched bytes");
+		CHECK_REGION(expected, b);
 	}
 # elif KIND == 39
 	readonly(a);
 	strcpy((char *)dst, "abcde");
 	memcpy(expected, b.map + b.page, b.page);
 	strcat((char *)expected + at, (char *)src);
-	CHECK(
-		1, FT((char *)dst, (char *)src) == (char *)dst, "returned destination");
-	CHECK(1, bytes_equal(expected, b.map + b.page, b.page),
-		"append and terminator guards");
+	CHECK_TRUE(FT((char *)dst, (char *)src) == (char *)dst,
+		"returned destination");
+	CHECK_REGION(expected, b);
 # elif KIND == 40
 	readonly(a);
 	char			needle[8];
@@ -471,7 +484,8 @@ static int	campaign(void)
 	char			empty[] = "", missing[] = "XYZXYZ";
 	char			*needles[] = {empty, needle, missing};
 	for (size_t k = 0; k < 3; k++)
-		CHECK(1, FT((char *)src, needles[k]) == strstr((char *)src, needles[k]),
+		CHECK_TRUE(FT((char *)src, needles[k])
+			== strstr((char *)src, needles[k]),
 			"first match / empty needle / protected string boundary");
 # elif KIND == 42
 	memcpy(dst, src, n + 1);
@@ -545,20 +559,20 @@ static int	campaign(void)
 	h_alloc_begin(-1);
 	char	*result = FT(source, transform);
 	h_alloc_stop();
-	CHECK(1, result != NULL, "mapped string");
-	CHECK(1, h_alloc_owned(result), "independent mapped string");
-	CHECK(1, bytes_equal(snapshot, source, g_length + 1), "source preserved");
-	CHECK(1, bytes_equal(wanted, result, g_length + 1),
+	CHECK_TRUE(result != NULL, "mapped string");
+	CHECK_TRUE(h_alloc_owned(result), "independent mapped string");
+	CHECK_BYTES(snapshot, source, g_length + 1, "source preserved");
+	CHECK_BYTES(wanted, result, g_length + 1,
 		"mapped bytes including embedded NUL");
 	free(result);
 	CHECK(0, h_alloc_live(), "mapped string ownership");
 # else
 	FT(source, transform_at);
-	CHECK(1, bytes_equal(wanted, source, g_length + 1),
+	CHECK_BYTES(wanted, source, g_length + 1,
 		"characters modified at original addresses");
 # endif
 	CHECK(g_length, g_calls, "one callback per original character");
-	CHECK(0, g_bad_callback, "callback order/index/address");
+	CHECK_TRUE(!g_bad_callback, "callback order/index/address");
 	h_check_redzones();
 	return (0);
 }
@@ -626,10 +640,10 @@ static int	campaign(void)
 	(void)head;
 # if KIND == 17
 	t_list	*node = FT(g_length ? &g_values[0] : NULL);
-	CHECK(1, node != NULL, "new node");
-	CHECK(1, node->content == (g_length ? &g_values[0] : NULL),
+	CHECK_TRUE(node != NULL, "new node");
+	CHECK_TRUE(node->content == (g_length ? &g_values[0] : NULL),
 		"exact opaque content pointer");
-	CHECK(1, node->next == NULL, "next initialized");
+	CHECK_TRUE(node->next == NULL, "next initialized");
 	free(node);
 # elif KIND == 18 || KIND == 19
 	t_list	*node = malloc(sizeof(*node));
@@ -639,8 +653,8 @@ static int	campaign(void)
 	node->next = NULL;
 #  if KIND == 18
 	FT(&head, node);
-	CHECK(1, head == node, "new head pointer");
-	CHECK(1, node->next == (g_length ? g_nodes[0] : NULL),
+	CHECK_TRUE(head == node, "new head pointer");
+	CHECK_TRUE(node->next == (g_length ? g_nodes[0] : NULL),
 		"original list attached unchanged");
 #  else
 	t_list	*chain = malloc(sizeof(*chain));
@@ -650,10 +664,11 @@ static int	campaign(void)
 	chain->next = NULL;
 	node->next = chain;
 	FT(&head, node);
-	CHECK(1, head == (g_length ? g_nodes[0] : node), "head preserved");
-	CHECK(1, !g_length || g_nodes[g_length - 1]->next == node,
+	CHECK_TRUE(head == (g_length ? g_nodes[0] : node), "head preserved");
+	CHECK_TRUE(!g_length || g_nodes[g_length - 1]->next == node,
 		"new chain appended");
-	CHECK(1, node->next == chain && chain->next == NULL, "new chain preserved");
+	CHECK_TRUE(node->next == chain && chain->next == NULL,
+		"new chain preserved");
 	free(chain);
 	if (g_length)
 		g_nodes[g_length - 1]->next = NULL;
@@ -662,24 +677,24 @@ static int	campaign(void)
 # elif KIND == 20
 	CHECK(g_length, FT(head), "unsigned list size");
 # elif KIND == 21
-	CHECK(1, FT(head) == (g_length ? g_nodes[g_length - 1] : NULL),
+	CHECK_TRUE(FT(head) == (g_length ? g_nodes[g_length - 1] : NULL),
 		"exact final node pointer");
 # elif KIND == 22
 	if (g_length)
 	{
 		FT(g_nodes[0], dispose);
-		CHECK(0, h_alloc_owned(g_nodes[0]), "only selected node freed");
+		CHECK_TRUE(!h_alloc_owned(g_nodes[0]), "only selected node freed");
 		CHECK(1, g_calls, "one delete callback");
 		for (size_t i = 1; i < g_length; i++)
-			CHECK(1, h_alloc_owned(g_nodes[i]), "following nodes retained");
+			CHECK_TRUE(h_alloc_owned(g_nodes[i]), "following nodes retained");
 		g_nodes[0] = NULL;
 	}
 # elif KIND == 23
 	FT(&head, dispose);
-	CHECK(1, head == NULL, "head reset");
+	CHECK_TRUE(head == NULL, "head reset");
 	CHECK(g_length, g_calls, "delete callback count");
 	for (size_t i = 0; i < g_length; i++)
-		CHECK(0, h_alloc_owned(g_nodes[i]), "every original node freed");
+		CHECK_TRUE(!h_alloc_owned(g_nodes[i]), "every original node freed");
 # elif KIND == 24
 	FT(head, visit);
 	CHECK(g_length, g_calls, "callback count");
@@ -692,11 +707,11 @@ static int	campaign(void)
 	CHECK(g_length, g_calls, "mapping callback count");
 	for (size_t i = 0; i < g_length; i++)
 	{
-		CHECK(1, walk != NULL, "mapped length");
-		CHECK(1, h_alloc_owned(walk), "owned result node");
+		CHECK_TRUE(walk != NULL, "mapped length");
+		CHECK_TRUE(h_alloc_owned(walk), "owned result node");
 		for (size_t j = 0; j < g_length; j++)
-			CHECK(1, walk != g_nodes[j], "independent result nodes");
-		CHECK(1, h_alloc_owned(walk->content), "callback result retained");
+			CHECK_TRUE(walk != g_nodes[j], "independent result nodes");
+		CHECK_TRUE(h_alloc_owned(walk->content), "callback result retained");
 		CHECK(g_nodes[i]->content ? (int)i + 10 : 10, *(int *)walk->content,
 			"exact mapped value");
 		t_list	*next = walk->next;
@@ -704,7 +719,7 @@ static int	campaign(void)
 		free(walk);
 		walk = next;
 	}
-	CHECK(1, walk == NULL, "mapped NULL termination");
+	CHECK_TRUE(walk == NULL, "mapped NULL termination");
 # endif
 # if KIND != 23
 	for (size_t i = 0; i < g_length; i++)
@@ -715,15 +730,15 @@ static int	campaign(void)
 			CHECK(i, g_values[i], "original content preserved");
 #  endif
 #  if KIND != 22
-			CHECK(1,
-				g_nodes[i]->next == (i + 1 < g_length ? g_nodes[i + 1] : NULL),
+			CHECK_TRUE(g_nodes[i]->next
+				== (i + 1 < g_length ? g_nodes[i + 1] : NULL),
 				"source links preserved");
 #  endif
 			free(g_nodes[i]);
 		}
 	}
 # endif
-	CHECK(0, g_bad_callback, "callback arguments and multiplicity");
+	CHECK_TRUE(!g_bad_callback, "callback arguments and multiplicity");
 	h_alloc_stop();
 	CHECK(0, h_alloc_live(), "all node ownership accounted for");
 	h_check_redzones();
@@ -774,7 +789,7 @@ static int	campaign(void)
 		return (2);
 	ssize_t			got = read(fd, actual, sizeof(actual));
 	CHECK(used, got, "bytes written to an arbitrary descriptor");
-	CHECK(1, bytes_equal(expected, actual, used),
+	CHECK_BYTES(expected, actual, used,
 		"binary descriptor contents / repeated calls");
 	fclose(file);
 	return (0);
@@ -802,9 +817,9 @@ static int	campaign(void)
 		h_alloc_begin(-1);
 		char	*actual = FT(number);
 		h_alloc_stop();
-		CHECK(1, actual != NULL, "formatted integer");
-		CHECK(1, h_alloc_owned(actual), "owned integer string");
-		CHECK(1, bytes_equal(expected, actual, strlen(expected) + 1),
+		CHECK_TRUE(actual != NULL, "formatted integer");
+		CHECK_TRUE(h_alloc_owned(actual), "owned integer string");
+		CHECK_BYTES(expected, actual, strlen(expected) + 1,
 			"integer digits, sign and NUL");
 		free(actual);
 		CHECK(0, h_alloc_live(), "integer result cleanup");
@@ -825,16 +840,16 @@ static int	campaign(void)
 			h_alloc_begin(-1);
 			unsigned char	*result = FT(counts[c], sizes[s]);
 			h_alloc_stop();
-			CHECK(1, result != NULL, "calloc including zero-sized requests");
-			CHECK(1, h_alloc_owned(result), "freeable calloc result");
+			CHECK_TRUE(result != NULL, "calloc including zero-sized requests");
+			CHECK_TRUE(h_alloc_owned(result), "freeable calloc result");
 			for (size_t i = 0; i < counts[c] * sizes[s]; i++)
 				CHECK(0, result[i], "all allocated bytes zero");
 			free(result);
 			CHECK(0, h_alloc_live(), "calloc ownership");
 		}
 	}
-	CHECK(1, FT(SIZE_MAX, 2) == NULL, "multiplication overflow");
-	CHECK(1, FT(SIZE_MAX / 2 + 1, 2) == NULL, "wrapped multiplication");
+	CHECK_TRUE(FT(SIZE_MAX, 2) == NULL, "multiplication overflow");
+	CHECK_TRUE(FT(SIZE_MAX / 2 + 1, 2) == NULL, "wrapped multiplication");
 	h_check_redzones();
 	return (0);
 }
@@ -868,9 +883,9 @@ static int	campaign(void)
 			h_alloc_begin(-1);
 			char	*out = FT(source, starts[i], counts[j]);
 			h_alloc_stop();
-			CHECK(1, out != NULL, "substring allocation");
-			CHECK(1, h_alloc_owned(out), "freeable substring");
-			CHECK(1, bytes_equal(wanted, out, amount + 1),
+			CHECK_TRUE(out != NULL, "substring allocation");
+			CHECK_TRUE(h_alloc_owned(out), "freeable substring");
+			CHECK_BYTES(wanted, out, amount + 1,
 				"clamped substring and terminator");
 			free(out);
 			CHECK(0, h_alloc_live(), "substring ownership");
@@ -886,9 +901,9 @@ static int	campaign(void)
 		h_alloc_begin(-1);
 		char	*out = FT(source, second[i]);
 		h_alloc_stop();
-		CHECK(1, out != NULL, "joined allocation");
-		CHECK(1, h_alloc_owned(out), "independent joined string");
-		CHECK(1, bytes_equal(wanted, out, n + right + 1),
+		CHECK_TRUE(out != NULL, "joined allocation");
+		CHECK_TRUE(h_alloc_owned(out), "independent joined string");
+		CHECK_BYTES(wanted, out, n + right + 1,
 			"joined bytes, aliased inputs and NUL");
 		free(out);
 		CHECK(0, h_alloc_live(), "join ownership");
@@ -910,9 +925,9 @@ static int	campaign(void)
 	h_alloc_begin(-1);
 	char			*out = FT(source, set);
 	h_alloc_stop();
-	CHECK(1, out != NULL, "trim allocation");
-	CHECK(1, h_alloc_owned(out), "independent trimmed string");
-	CHECK(1, bytes_equal(wanted, out, last - first + 1),
+	CHECK_TRUE(out != NULL, "trim allocation");
+	CHECK_TRUE(h_alloc_owned(out), "independent trimmed string");
+	CHECK_BYTES(wanted, out, last - first + 1,
 		"trimmed edges, high bytes and preserved middle");
 	free(out);
 	CHECK(0, h_alloc_live(), "trim ownership");
@@ -927,8 +942,8 @@ static int	campaign(void)
 		h_alloc_begin(-1);
 		char	**out = FT(source, separators[c]);
 		h_alloc_stop();
-		CHECK(1, out != NULL, "split allocation");
-		CHECK(1, h_alloc_owned(out), "freeable split array");
+		CHECK_TRUE(out != NULL, "split allocation");
+		CHECK_TRUE(h_alloc_owned(out), "freeable split array");
 		size_t	i = 0, word = 0;
 		while (i < n)
 		{
@@ -939,14 +954,14 @@ static int	campaign(void)
 			size_t	start = i;
 			while (i < n && source[i] != separators[c])
 				i++;
-			CHECK(1, out[word] != NULL, "all split words present");
-			CHECK(1, h_alloc_owned(out[word]), "separately freeable word");
-			CHECK(1, bytes_equal(source + start, out[word], i - start),
+			CHECK_TRUE(out[word] != NULL, "all split words present");
+			CHECK_TRUE(h_alloc_owned(out[word]), "separately freeable word");
+			CHECK_BYTES(source + start, out[word], i - start,
 				"split word bytes");
 			CHECK(0, out[word][i - start], "word terminator");
 			word++;
 		}
-		CHECK(1, out[word] == NULL, "array NULL terminator");
+		CHECK_TRUE(out[word] == NULL, "array NULL terminator");
 		for (size_t i = 0; i < word; i++)
 			free(out[i]);
 		free(out);

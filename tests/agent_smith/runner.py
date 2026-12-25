@@ -52,7 +52,7 @@ def _project(root: Path) -> Any:
     if spec is not None:
         cases.check(
             bool(spec) and checks.admits_310(spec),
-            'requires-python admits Python 3.10 ("You must use Python 3.10")',
+            'requires-python admits Python 3.10',
             'a requires-python that 3.10 satisfies',
             f'requires-python = "{spec}"' if spec else 'no requires-python',
             title='Python',

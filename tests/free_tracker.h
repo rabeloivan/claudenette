@@ -94,4 +94,14 @@ void			*h_alloc_base(void *ptr);
 */
 void			h_check_redzones(void);
 
+# define H_NOT_MALLOCED \
+	" is not a pointer returned by malloc, or it was already freed"
+
+/* Write a text or a number to stdout: how a harness states what it saw. */
+void			h_say(const char *text);
+void			h_say_number(long n);
+/* before, n, after on one line; both return 0 for the caller to return. */
+int				h_fact(const char *before, long n, const char *after);
+int				h_not_malloced(const char *before, long n, const char *after);
+
 #endif

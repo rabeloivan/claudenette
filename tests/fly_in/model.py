@@ -2,7 +2,7 @@
 
 The replay is Claudenette's own simulator: it rebuilds every drone's position
 turn by turn from the printed moves and checks each movement, occupancy and
-capacity rule of the subject (VII.2, VII.3, VII.5). It never trusts the
+capacity rule of the subject. It never trusts the
 program's own state.
 """
 from dataclasses import dataclass, field

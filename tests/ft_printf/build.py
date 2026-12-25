@@ -59,9 +59,9 @@ def has_bonus_rule(root: Path) -> bool:
     ) as directory:
         project = copy_project(root, Path(directory) / 'project')
         try:
-            result = subprocess.run(['make', '-qp', 'bonus'], cwd=project,
-                                    capture_output=True, text=True, timeout=10,
-                                    env={**os.environ, 'LC_ALL': 'C'})
+            result = run_capped(['make', '-qp', 'bonus'], cwd=project,
+                                capture_output=True, text=True, timeout=10,
+                                env={**os.environ, 'LC_ALL': 'C'})
         except subprocess.TimeoutExpired:
             return False
     # Recursive make prints child databases first. Only the final root database
@@ -312,11 +312,6 @@ def source_files_ok(root: Path, check: Callable[..., bool]) -> None:
             ):
                 unexpected.append(str(path.relative_to(root)))
     detail = ', '.join(unexpected)
-    if unexpected:
-        detail += (
-            '; keep local test logs outside the submission tree; review the'
-            ' files intended for delivery'
-        )
     check(
         not unexpected, 'submission files follow the subject file list', detail
     )

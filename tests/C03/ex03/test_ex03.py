@@ -71,8 +71,7 @@ def run_C03_ex03(student_file: str) -> bool:
         else:
             print_test_fail(
                 i,
-                f"{desc}: content not as expected (always NUL-terminate right"
-                " after the copied bytes - unlike strncpy, never pad to nb)",
+                f"{desc}: content not as expected",
                 expected=expected,
                 actual=dump,
             )

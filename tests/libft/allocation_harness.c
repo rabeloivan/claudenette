@@ -69,11 +69,11 @@ static int	release(void *result)
 	while (parts[i] && i < 16)
 	{
 		if (!h_alloc_owned(parts[i]))
-			return (0);
+			return (h_not_malloced("element ", i, " of the array"));
 		free(parts[i++]);
 	}
 	if (i == 16)
-		return (0);
+		return (h_fact("no NULL in the first ", i, " elements"));
 #elif defined(TEST_FT_LSTMAP)
 	t_list	*node = result;
 	t_list	*next;
@@ -81,13 +81,16 @@ static int	release(void *result)
 	while (node && count++ < 16)
 	{
 		if (!h_alloc_owned(node) || !h_alloc_owned(node->content))
-			return (0);
+			return (h_not_malloced("node ", count - 1,
+					" of the list or its content"));
 		next = node->next;
 		free(node->content);
 		free(node);
 		node = next;
 	}
-	return (node == NULL);
+	if (node)
+		return (h_fact("the list does not end after ", count - 1, " nodes"));
+	return (1);
 #endif
 	free(result);
 	return (1);
@@ -103,18 +106,31 @@ int	main(void)
 	result = construct();
 	attempts = h_alloc_attempts();
 	h_alloc_stop();
-	if (!result || !h_alloc_owned(result) || attempts < 1 || attempts > 128)
-		return (write(1, "BAD SUCCESS", 11), 0);
-	if (!release(result) || h_alloc_live())
-		return (write(1, "BAD OWNERSHIP", 13), 0);
+	if (!result)
+		return (h_say("returned NULL although no malloc call failed"), 0);
+	if (!h_alloc_owned(result))
+		return (h_say("the returned pointer" H_NOT_MALLOCED), 0);
+	if (attempts < 1 || attempts > 128)
+		return (h_fact("calls to malloc: ", attempts, ""), 0);
+	if (!release(result))
+		return (0);
+	if (h_alloc_live())
+		return (h_fact("blocks still allocated after freeing the result: ",
+				h_alloc_live(), ""), 0);
 	fail_at = 0;
 	while (fail_at < attempts)
 	{
 		h_alloc_begin(fail_at++);
 		result = construct();
 		h_alloc_stop();
-		if (result || h_alloc_live())
-			return (write(1, "BAD FAILURE CLEANUP", 19), 0);
+		if (result)
+			return (h_fact("when malloc call ", fail_at,
+					" failed, the returned pointer was not NULL"), 0);
+		if (h_alloc_live())
+		{
+			h_fact("when malloc call ", fail_at, " failed, blocks not freed: ");
+			return (h_say_number(h_alloc_live()), 0);
+		}
 		h_check_redzones();
 	}
 	h_check_redzones();

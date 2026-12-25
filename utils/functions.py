@@ -32,8 +32,8 @@ COMPILER_ARTIFACTS = {
     # leaves an undefined symbol behind, because <errno.h> defines errno as a
     # macro that calls a per-thread accessor. The accessor differs per libc:
     # macOS uses `(*__error())`, glibc `(*__errno_location())`, musl
-    # `(*__errno_location())` too. Several C10 exercises explicitly say "You
-    # may use the variable errno", so none of these may ever be flagged.
+    # `(*__errno_location())` too. Several C10 exercises allow reading
+    # errno, so none of these may ever be flagged.
     #
     # Names are matched with leading underscores stripped, hence the bare
     # spellings. Missing the glibc one made every errno-using exercise report

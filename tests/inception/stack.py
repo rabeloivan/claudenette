@@ -14,6 +14,8 @@ from typing import Any, Dict, List, Match, Optional, Tuple, Union
 
 import yaml
 
+from tests.make_utils import dry_make, dry_run_unfinished
+
 COMPOSE = Path('srcs/docker-compose.yml')
 ENV_FILE = Path('srcs/.env')
 REQUIREMENTS = Path('srcs/requirements')
@@ -137,14 +139,11 @@ def makefile_compose(root: Union[str, Path]) -> Verdict:
     if not (Path(root) / 'Makefile').is_file():
         return False, 'no Makefile at the repository root'
     try:
-        result = subprocess.run(
-            ['make', '-n'],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
+        with dry_make(root) as make:
+            result = make()
+    except subprocess.TimeoutExpired:
+        return None, dry_run_unfinished()
+    except OSError as exc:
         return None, f'make -n could not run: {exc}'
     text = result.stdout + result.stderr
     compose_call = re.search(r'docker(-|\s+)compose', text)

@@ -30,6 +30,7 @@ int	main(int argc, char **argv)
 	size_t	i;
 	size_t	j;
 	char	*original;
+	char	*before;
 
 	if (argc != 3)
 		return (1);
@@ -47,24 +48,30 @@ int	main(int argc, char **argv)
 	i = 0;
 	while (original[i] == argv[1][i] && original[i])
 		i++;
-	if (original[i] != argv[1][i] || !h_alloc_owned(parts))
-		return (write(1, "BAD SOURCE OR ARRAY", 19), 0);
+	if (original[i] != argv[1][i])
+		return (h_say("the source string was modified"), 0);
+	if (!h_alloc_owned(parts))
+		return (h_say("the returned array" H_NOT_MALLOCED), 0);
 	i = 0;
 	while (parts[i])
 	{
 		/* Each word must be independently allocated and freeable (Part 2). */
 		if (!h_alloc_owned(parts[i]))
-			return (write(1, "BAD WORD OWNERSHIP", 18), 0);
+		{
+			before = i ? "; element " : "element ";
+			return (h_not_malloced(before, i, " of the array"), 0);
+		}
 		j = 0;
 		while (j < i)
 			if (parts[j++] == parts[i])
-				return (write(1, "SHARED WORD", 11), 0);
+				return (h_fact("; element ", i, " of the array is the same "
+						"pointer as an earlier element"), 0);
 		write(1, "[", 1);
 		write(1, parts[i], ft_strlen(parts[i]));
 		write(1, "]", 1);
 		i++;
 		if (i > 64)
-			return (write(1, "|RUNAWAY", 8), 0);
+			return (h_fact("; no NULL in the first ", i, " elements"), 0);
 	}
 	write(1, "|", 1);
 	put_size(i);
@@ -73,7 +80,8 @@ int	main(int argc, char **argv)
 		free(parts[j++]);
 	free(parts);
 	if (h_alloc_live())
-		write(1, "LEAK", 4);
+		h_fact("; blocks still allocated after freeing every element and the "
+			"array: ", h_alloc_live(), "");
 	free(original);
 	h_check_redzones();
 	return (0);

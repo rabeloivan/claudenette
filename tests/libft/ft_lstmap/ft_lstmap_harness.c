@@ -70,33 +70,50 @@ int	main(int argc, char **argv)
 	h_alloc_stop();
 	if (g_mode == 3)
 	{
-		if (mapped || g_calls || h_alloc_live())
-			return (write(1, "BAD EMPTY LIST", 14), 0);
+		if (mapped)
+			return (h_say("the returned list is not NULL"), 0);
+		if (g_calls)
+			return (h_fact("f was called ", g_calls, " time(s)"), 0);
+		if (h_alloc_live())
+			return (h_fact("blocks not freed: ", h_alloc_live(), ""), 0);
 		return (write(1, "EMPTY", 5), 0);
 	}
 	walk = mapped;
 	for (i = 0; i < 3; i++)
 	{
-		if (!walk || !h_alloc_owned(walk) || walk->content != g_results[i])
-			return (write(1, "BAD NODE OR CONTENT", 19), 0);
+		if (i)
+			h_say(walk && h_alloc_owned(walk)
+				&& walk->content == g_results[i] ? "" : "; ");
+		if (!walk)
+			return (h_fact("the new list ends after ", i, " of 3 nodes"), 0);
 		for (j = 0; j < 3; j++)
 			if (walk == &nodes[j])
-				return (write(1, "REUSED SOURCE NODE", 18), 0);
+				return (h_fact("node ", i, " of the new list is a node of the "
+						"source list"), 0);
+		if (!h_alloc_owned(walk))
+			return (h_not_malloced("node ", i, " of the new list"), 0);
+		if (walk->content != g_results[i])
+			return (h_fact("node ", i, " of the new list does not hold what f "
+					"returned"), 0);
 		write(1, "[", 1);
 		if (walk->content)
 			write(1, walk->content, ft_strlen(walk->content));
 		write(1, "]", 1);
 		walk = walk->next;
 	}
-	if (walk || g_calls != 3 || g_deletes)
-		return (write(1, "BAD CALLBACKS OR TAIL", 21), 0);
+	if (walk)
+		return (h_say("; next of the last node is not NULL"), 0);
+	if (g_calls != 3)
+		return (h_fact("; f was called ", g_calls, " times for 3 nodes"), 0);
+	if (g_deletes)
+		return (h_fact("; del was called ", g_deletes, " time(s)"), 0);
 	for (i = 0; i < 3; i++)
 	{
 		if (nodes[i].content != values[i]
 			|| nodes[i].next != (i == 2 ? NULL : &nodes[i + 1])
 			|| values[i][0] != 'a' + i * 2 || values[i][1] != 'b' + i * 2
 			|| values[i][2] != '\0')
-			return (write(1, "MUTATED SOURCE", 14), 0);
+			return (h_say("; the source list was modified"), 0);
 	}
 	walk = mapped;
 	while (walk)
@@ -108,7 +125,8 @@ int	main(int argc, char **argv)
 		walk = next;
 	}
 	if (h_alloc_live())
-		return (write(1, "LEAK", 4), 0);
+		return (h_fact("; blocks still allocated after freeing the new list: ",
+				h_alloc_live(), ""), 0);
 	h_check_redzones();
 	write(1, "|NEW|SOURCEOK|FREED", 19);
 	return (0);

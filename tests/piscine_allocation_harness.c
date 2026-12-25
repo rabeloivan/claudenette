@@ -64,6 +64,19 @@ static int	cmp(void *a, void *b)
 }
 #endif
 
+static int	g_wrong_size;
+
+#if defined(TEST_ULTIMATE)
+
+static void	wrong_size(int count, int allocated)
+{
+	h_say("returned ");
+	h_say_number(count);
+	h_say(allocated ? " with a non-NULL *range" : " with a NULL *range");
+	g_wrong_size = 1;
+}
+#endif
+
 static void	*construct(void)
 {
 #if defined(TEST_DUP)
@@ -75,7 +88,7 @@ static void	*construct(void)
 	int		count = ft_ultimate_range(&out, -2, 3);
 
 	if ((!out && count != -1) || (out && count != 5))
-		write(1, "BAD RANGE STATUS", 16);
+		wrong_size(count, out != NULL);
 	return (out);
 #elif defined(TEST_JOIN)
 	char	*words[3] = {"one", "two", "three"};
@@ -123,7 +136,8 @@ static int	release(void *result)
 	{
 		void	*base = h_alloc_base(array[i].copy);
 		if (!base)
-			return (0);
+			return (h_fact("the copy of element ", i, " is not in a block "
+					"returned by malloc"));
 		for (j = 0; j < count && blocks[j] != base; j++)
 		{
 		}
@@ -141,12 +155,14 @@ static int	release(void *result)
 	while (walk && count++ < 16)
 	{
 		if (!h_alloc_owned(walk))
-			return (0);
+			return (h_not_malloced("node ", count - 1, " of the list"));
 		next = walk->next;
 		free(walk);
 		walk = next;
 	}
-	return (walk == NULL);
+	if (walk)
+		return (h_fact("the list does not end after ", count - 1, " nodes"));
+	return (1);
 #endif
 	free(result);
 	return (1);
@@ -162,26 +178,42 @@ int	main(void)
 	result = construct();
 	count = h_alloc_attempts();
 	h_alloc_stop();
-	if (!result || !h_alloc_owned(result) || count < 1 || count > 128)
-		return (write(1, "BAD SUCCESS", 11), 0);
-	if (!release(result) || h_alloc_live())
-		return (write(1, "BAD OWNERSHIP", 13), 0);
+	if (g_wrong_size)
+		return (0);
+	if (!result)
+		return (h_say("returned NULL although no malloc call failed"), 0);
+	if (!h_alloc_owned(result))
+		return (h_say("the returned pointer" H_NOT_MALLOCED), 0);
+	if (count < 1 || count > 128)
+		return (h_fact("calls to malloc: ", count, ""), 0);
+	if (!release(result))
+		return (0);
+	if (h_alloc_live())
+		return (h_fact("blocks still allocated after freeing the result: ",
+				h_alloc_live(), ""), 0);
 	for (fail_at = 0; fail_at < count; fail_at++)
 	{
 		h_alloc_begin(fail_at);
 		result = construct();
 		h_alloc_stop();
+		if (g_wrong_size)
+			return (0);
 #if defined(TEST_LIST)
 		/* This subject does not specify NULL on failure: a freeable partial
 		* list is accepted, but unreachable allocations are never accepted. */
-		if (result && (!h_alloc_owned(result) || !release(result)))
-			return (write(1, "BAD PARTIAL LIST", 16), 0);
+		if (result && !release(result))
+			return (h_fact(" (when malloc call ", fail_at + 1, " failed)"), 0);
 #else
 		if (result)
-			return (write(1, "BAD FAILURE RETURN", 18), 0);
+			return (h_fact("when malloc call ", fail_at + 1, " failed, the "
+					"returned pointer was not NULL"), 0);
 #endif
 		if (h_alloc_live())
-			return (write(1, "BAD FAILURE CLEANUP", 19), 0);
+		{
+			h_fact("when malloc call ", fail_at + 1,
+				" failed, blocks not freed: ");
+			return (h_say_number(h_alloc_live()), 0);
+		}
 		h_check_redzones();
 	}
 	h_check_redzones();

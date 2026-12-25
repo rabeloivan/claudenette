@@ -6,19 +6,17 @@ import shlex
 import subprocess
 from typing import Any, Optional, Union
 
+from tests.make_utils import dry_make
+from tests.python_project import IGNORED
+
 
 def find_config(root: Union[str, Path]) -> Optional[str]:
     """The configuration the Makefile's run rule passes, else a .json at the
     root."""
     root = Path(root)
     try:
-        done = subprocess.run(
-            ['make', '-n', 'run'],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
+        with dry_make(root, IGNORED) as make:
+            done = make('run')
         words = shlex.split(done.stdout) if done.returncode == 0 else []
     except (subprocess.TimeoutExpired, OSError, ValueError):
         words = []

@@ -360,6 +360,6 @@ def check_monitoring(system: System) -> list[Case]:
     if not out.strip():
         cases.append(case('monitoring.sh output could be read', False,
                           'the 12 lines (wall replaced to read them)',
-                          'nothing: does it call wall by its full path?'))
+                          'nothing was printed or sent to that wall'))
         return cases
     return cases + output_cases(out, facts(system))

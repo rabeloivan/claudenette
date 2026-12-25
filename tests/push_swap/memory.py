@@ -120,7 +120,7 @@ def memory_run(
             0,
             output,
             error,
-            'memory run did not reach its cleanup check',
+            'the program ended before its memory could be checked',
         )
     ok = code >= 0 and live == 0
     diagnostic = (

@@ -2,7 +2,7 @@ from tests.piscine_inputs import extend_cases
 import os
 
 from utils.compiler import compile_source
-from utils.runner import run_test_case
+from utils.runner import run_test_case, signal_text
 from utils.ui import print_command_execution, print_test_fail, print_test_pass
 from utils.result_lines import print_exercise_result
 
@@ -59,7 +59,9 @@ def run_C01_ex07(student_file: str) -> bool:
         print_test_fail(total_count, "tab=NULL (size=3): hung (timed out)")
     elif code < 0:
         print_test_fail(
-            total_count, "tab=NULL (size=3): crashed", actual=f"signal {-code}"
+            total_count,
+            "tab=NULL (size=3): crashed",
+            actual=signal_text(-code),
         )
     else:
         print_test_pass(

@@ -8,7 +8,8 @@ import subprocess
 import tempfile
 from typing import Any
 
-from tests.treenity.build import make, tail, tracked_files
+from tests.treenity.build import QUERY_TIMEOUT, make, tail, tracked_files
+from utils.runner import run_capped
 
 # The allowed languages: C, C++, Rust, Go and Zig.
 LANGUAGES = {
@@ -145,9 +146,9 @@ def targets(directory: Path) -> Any:
     """The explicit targets make's database knows in this directory, or
     None."""
     try:
-        result = subprocess.run(['make', '-C', str(directory), '-pRrq', '-f',
-                                 makefile(directory), ':'],
-                                capture_output=True, timeout=60, check=False)
+        result = run_capped(['make', '-C', str(directory), '-pRrq', '-f',
+                             makefile(directory), ':'],
+                            capture_output=True, timeout=QUERY_TIMEOUT)
     except subprocess.TimeoutExpired:
         return None
     # A target counts when the Makefile gives it a recipe or prerequisites: a

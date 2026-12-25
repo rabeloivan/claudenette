@@ -1,9 +1,9 @@
 """Check a function_calls.json against the subject's schema and Claudenette's
 answers.
 
-Validity (V.4.2) is all-or-nothing: valid JSON, one object per prompt in order,
+Validity is all-or-nothing: valid JSON, one object per prompt in order,
 exactly the keys prompt/name/parameters, a defined function, exactly its
-parameters with the declared JSON types. Correctness (V.5, 90%) compares each
+parameters with the declared JSON types. Correctness (90% needed) compares each
 call with an expected answer: the function name, then every argument. An
 expected argument is either a value (numbers compared as floats, strings
 exactly) or a Check callable, used where several answers are right (a regex is

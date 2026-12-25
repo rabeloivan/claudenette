@@ -14,6 +14,7 @@ from utils.runner import TestUnavailable
 from utils.runner import run_capped
 
 MAKE_TIMEOUT = 900          # gtest and Go builds are slow on emulated machines
+QUERY_TIMEOUT = 60          # make asked what it would do, building nothing
 EXECUTABLES = ('server', 'client')
 CXX_SOURCES = ('.cpp', '.cc', '.cxx', '.hpp', '.hh', '.hxx', '.h')
 # -std values older than C++17, the minimum standard.
@@ -177,8 +178,8 @@ def missing_test_framework(lang: str, output: str) -> Any:
 def cxx_standards(directory: Path) -> Any:
     """The -std values of the compile commands `make -n -B` prints, or None."""
     try:
-        result = subprocess.run(['make', '-C', str(directory), '-n', '-B'],
-                                capture_output=True, timeout=60, check=False)
+        result = run_capped(['make', '-C', str(directory), '-n', '-B'],
+                            capture_output=True, timeout=QUERY_TIMEOUT)
     except subprocess.TimeoutExpired:
         return None
     lines = [

@@ -220,8 +220,7 @@ def structure_errors(root: Union[str, Path]) -> List[str]:
             ):
                 errors.append(
                     f'{relative}:{node.lineno}: class {node.name} does not use'
-                    ' pydantic ("All classes must use pydantic for'
-                    ' validation")'
+                    ' pydantic, which the subject requires of every class'
                 )
             if (
                 isinstance(
@@ -332,8 +331,8 @@ def project_errors(root: Union[str, Path]) -> List[str]:
         for package in ('pydantic', 'numpy'):
             if package not in content:
                 errors.append(
-                    f'pyproject.toml does not list {package} ("install the'
-                    ' packages numpy and pydantic using uv")'
+                    f'pyproject.toml does not list {package}; the'
+                    ' subject requires numpy and pydantic'
                 )
     sdks = [p for p in root.rglob('llm_sdk/__init__.py')
             if not any(part in IGNORED for part in p.relative_to(root).parts)]

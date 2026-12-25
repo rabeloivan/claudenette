@@ -41,7 +41,7 @@ README_SECTIONS = (
     'General Software Architecture',
     'Project Management',
 )
-# pygame modules with no MiniLibX equivalent ("it is not allowed" at runtime).
+# pygame modules with no MiniLibX equivalent (the subject forbids them).
 NO_MLX_EQUIVALENT = ('transform', 'mixer', 'draw')
 
 

@@ -220,8 +220,8 @@ def global_errors(tree: ast.Module) -> list[str]:
                     names += [w.target.id for w in ast.walk(part)
                               if isinstance(w, ast.NamedExpr)]
     errors = [
-        f'global variable {name} (global variables are forbidden; keep data'
-        ' inside a function)'
+        f'global variable {name} (the subject forbids global'
+        ' variables)'
         for name in dict.fromkeys(names)
     ]
     if any(isinstance(node, ast.Global) for node in ast.walk(tree)):
@@ -321,12 +321,11 @@ def structure_errors(path: Union[str, Path]) -> list[str]:
                 if inner is not node
             ):
                 errors.append(
-                    f'{function} defines a nested function: use lambda '
-                    'expressions for these transformations'
+                    f'{function} defines a nested function, not only '
+                    'lambda expressions'
                 )
     reducer = top.get('spell_reducer')
     if index == 3 and isinstance(reducer, ast.FunctionDef):
-        # "Use functools.reduce" and "Use operator module functions".
         if not _module_uses(tree, reducer, 'functools', 'reduce'):
             errors.append('spell_reducer must use functools.reduce')
         if not _module_uses(tree, reducer, 'operator'):

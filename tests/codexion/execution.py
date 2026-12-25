@@ -10,7 +10,7 @@ import shutil
 import sys
 from typing import Iterable, Optional
 
-from utils.runner import run_capped, run_test_case
+from utils.runner import run_capped, run_test_case, signal_text
 
 from .build import NAME, copy_project
 from .cases import Simulation
@@ -141,7 +141,7 @@ def judge(simulation: Simulation, output: str, error: str, code: int,
         reason = (
             'timed out'
             if error == 'TIMEOUT'
-            else f'was killed by signal {-code}'
+            else f'crashed: {signal_text(-code)}'
         )
         return [
             f'the program {reason}'

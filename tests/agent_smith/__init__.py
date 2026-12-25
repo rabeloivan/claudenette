@@ -41,16 +41,9 @@ def get_mapping() -> TestMap:
     }
 
 
-NOT_CHECKED = (
-    'Not checked here: the SWE-bench run_tests tool and real solving (they'
-    ' need the task\'s SWE-bench Docker image and an LLM provider key); the'
-    ' MBPP agent is driven by a local scripted model instead.'
-)
-
-
 def get_advisories() -> list[str]:
-    """Return the README notes, what is not checked and the advice gathered."""
-    notes = readme_advisories() + [NOT_CHECKED] + take_advice()
+    """Return the README notes and the remarks gathered."""
+    notes = readme_advisories() + take_advice()
     missing = checks.readme_missing_sections('.')
     if missing:
         notes.append('README.md has no ' + ', '.join(f'"{s}"' for s in missing)

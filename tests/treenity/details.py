@@ -3,6 +3,7 @@ client received, and an exit code (or the signal that killed it)."""
 from typing import Any, Sequence
 
 from tests.case_kit import clip
+from utils.runner import signal_text
 
 
 def show_bytes(data_bytes: Any, limit: Any = 120) -> Any:
@@ -29,7 +30,7 @@ def exit_detail(code: Any, stderr: Any = '') -> Any:
     """Describe how a process ended, with the end of its stderr."""
     if code is None:
         return 'still running (timed out)'
-    shown = f'exit {code}' if code >= 0 else f'killed by signal {-code}'
+    shown = f'exit {code}' if code >= 0 else f'crashed: {signal_text(-code)}'
     return shown + (
         f', stderr: {show_bytes(stderr, 80)}' if stderr.strip() else ''
     )

@@ -6,7 +6,7 @@ from typing import Any, Optional
 from utils.compiler import compile_source
 from utils.functions import check_allowed_functions
 from utils.norminette import check_norminette
-from utils.runner import run_test_case
+from utils.runner import run_test_case, signal_text
 from utils.reporting import case_section
 from utils.ui import (
     display_str,
@@ -182,7 +182,7 @@ def run_variant(student_file: str, variant: int, variant_file: str) -> bool:
                 f"{desc} hung (timed out) - must never enter an infinite loop",
             )
         elif code < 0:
-            print_test_fail(j, f"{desc} crashed (signal {-code})")
+            print_test_fail(j, f"{desc} crashed", actual=signal_text(-code))
         else:
             print_test_pass(j, f"{desc} did not crash or hang (exit {code})")
             passed_count += 1

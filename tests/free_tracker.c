@@ -447,3 +447,43 @@ int	h_freed_count(void)
 	}
 	return (n);
 }
+
+void	h_say(const char *text)
+{
+	unsigned long	len;
+
+	len = 0;
+	while (text[len])
+		len++;
+	write(1, text, len);
+}
+
+void	h_say_number(long n)
+{
+	char	digit;
+
+	if (n < 0)
+	{
+		h_say("-");
+		n = -n;
+	}
+	if (n >= 10)
+		h_say_number(n / 10);
+	digit = '0' + n % 10;
+	write(1, &digit, 1);
+}
+
+int	h_fact(const char *before, long n, const char *after)
+{
+	h_say(before);
+	h_say_number(n);
+	h_say(after);
+	return (0);
+}
+
+int	h_not_malloced(const char *before, long n, const char *after)
+{
+	h_fact(before, n, after);
+	h_say(H_NOT_MALLOCED);
+	return (0);
+}

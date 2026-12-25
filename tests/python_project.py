@@ -13,6 +13,7 @@ import signal
 import subprocess
 from typing import Iterable, Optional, Union
 
+from tests.make_utils import dry_make, dry_run_unfinished
 from tests.python_tools import read_tree
 
 # Caches, virtual environments and build output are not turn-in files (EXTRA
@@ -129,46 +130,47 @@ def docstring_errors(root: Union[str, Path]) -> list[str]:
     return errors
 
 
+def _lint_errors(commands: str) -> list[str]:
+    """What the commands of the lint rule leave out."""
+    errors = []
+    if not re.search(r'\bflake8\b', commands):
+        errors.append('rule lint does not run flake8')
+    mypy_lines = [
+        line
+        for line in commands.splitlines()
+        if re.search(r'\bmypy\b', line)
+    ]
+    if not mypy_lines:
+        errors.append('rule lint does not run mypy')
+    elif not any(
+        all(flag in line for flag in MYPY_FLAGS) for line in mypy_lines
+    ):
+        missing = [
+            flag for flag in MYPY_FLAGS if flag not in ' '.join(mypy_lines)
+        ]
+        errors.append('rule lint runs mypy without ' + ', '.join(missing))
+    return errors
+
+
 def makefile_errors(root: Union[str, Path]) -> list[str]:
     """Check that the Makefile has every rule the subject asks for."""
     errors: list[str] = []
     if not (Path(root) / 'Makefile').is_file():
         return ['no Makefile at the repository root']
-    for rule in RULES:
-        result = subprocess.run(
-            ['make', '-n', rule],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        if result.returncode != 0:
-            errors.append(
-                f'rule {rule}:'
-                f' {(result.stderr or result.stdout).strip()[:200]}'
-            )
-        elif rule == 'lint':
-            commands = result.stdout
-            if not re.search(r'\bflake8\b', commands):
-                errors.append('rule lint does not run flake8')
-            mypy_lines = [
-                line
-                for line in commands.splitlines()
-                if re.search(r'\bmypy\b', line)
-            ]
-            if not mypy_lines:
-                errors.append('rule lint does not run mypy')
-            elif not any(
-                all(flag in line for flag in MYPY_FLAGS) for line in mypy_lines
-            ):
-                missing = [
-                    flag
-                    for flag in MYPY_FLAGS
-                    if flag not in ' '.join(mypy_lines)
-                ]
+    with dry_make(root, IGNORED) as make:
+        for rule in RULES:
+            try:
+                result = make(rule)
+            except subprocess.TimeoutExpired:
+                # The next rules read the same Makefile and would wait as long.
+                return errors + [f'rule {rule}: {dry_run_unfinished()}']
+            if result.returncode != 0:
                 errors.append(
-                    'rule lint runs mypy without ' + ', '.join(missing)
+                    f'rule {rule}:'
+                    f' {(result.stderr or result.stdout).strip()[:200]}'
                 )
+            elif rule == 'lint':
+                errors += _lint_errors(result.stdout)
     return errors
 
 

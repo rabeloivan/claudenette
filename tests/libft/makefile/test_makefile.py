@@ -31,6 +31,20 @@ def _turned_in(student_dir: Any) -> Any:
     ]
 
 
+def exit_status(target: str, code: int) -> str:
+    """Say how a make command ended."""
+    command = f"`make {target}`" if target else "`make`"
+    if code < 0:
+        return f"{command} did not finish"
+    return f"{command} exited with status {code}"
+
+
+def presence(path: str) -> str:
+    """Say whether a file is there after a rule ran."""
+    name = os.path.basename(path)
+    return f"{name} exists" if os.path.exists(path) else f"{name} is missing"
+
+
 def run_libft_makefile(student_file: str) -> bool:
     """Grade the Makefile: its rules, flags, relinking and the archive it
     builds.
@@ -90,27 +104,28 @@ def run_libft_makefile(student_file: str) -> bool:
         check(
             code == 0,
             "bare `make` exits successfully",
-            detail=output.strip()[-300:],
+            detail=output.strip()[-300:] or exit_status("", code),
             title='Default target',
             result='build succeeded',
         )
         check(
             os.path.exists(lib_path),
             f"bare `make` produces {NAME} at the root",
+            detail=presence(lib_path),
             title='Library output',
             result=NAME + ' created',
         )
         check(
             {"-Wall", "-Wextra", "-Werror"} <= dry_tokens,
             "compile commands use -Wall, -Wextra and -Werror",
-            detail=dry_output.strip()[:300],
+            detail=dry_output.strip()[:300] or "`make -n` printed no command",
             title='Compilation flags', result='-Wall -Wextra -Werror',
         )
         # Compiling with -std=c99 is forbidden.
         check(
             "-std=c99" not in dry_tokens,
             "compile commands do not use -std=c99, which the subject forbids",
-            detail=dry_output.strip()[:300],
+            detail=dry_output.strip()[:300] or "`make -n` printed no command",
             title='Language flags', result='-std=c99 absent',
         )
 
@@ -127,11 +142,16 @@ def run_libft_makefile(student_file: str) -> bool:
         check(
             archive_is_ar(lib_path),
             f"{NAME} is an ar archive whose members can be listed",
+            detail=(
+                "ar cannot list it" if os.path.exists(lib_path)
+                else presence(lib_path)
+            ),
             title='Archive format', result='readable ar archive',
         )
         check(
             not mentions_libtool(os.path.join(build_dir, "Makefile")),
             "the Makefile does not invoke libtool, which the subject forbids",
+            detail="the Makefile names libtool",
             title='Archive tool', result='libtool absent',
         )
         missing = sorted(
@@ -157,7 +177,8 @@ def run_libft_makefile(student_file: str) -> bool:
         check(
             before == after,
             "a second `make` on an unchanged tree does not relink",
-            detail=second_output.strip()[:300],
+            detail=(second_output.strip()[:300]
+                    or f"{NAME} was rebuilt"),
             title='Repeated make', result='no unnecessary relinking',
         )
 
@@ -167,28 +188,33 @@ def run_libft_makefile(student_file: str) -> bool:
         check(
             code == 0,
             "`make clean` exits successfully",
+            detail=exit_status("clean", code),
             title='clean',
             result='command succeeded',
         )
         check(
             not objects,
             "`make clean` removes the .o files",
+            detail="still there: " + ", ".join(sorted(objects)),
             title='clean — object files',
             result='removed',
         )
         check(os.path.exists(lib_path), f"`make clean` leaves {NAME} in place",
-              title='clean — library', result='preserved')
+              detail=presence(lib_path), title='clean — library',
+              result='preserved')
 
         _, code = run_make(build_dir, ["fclean"])
         check(
             code == 0,
             "`make fclean` exits successfully",
+            detail=exit_status("fclean", code),
             title='fclean',
             result='command succeeded',
         )
         check(
             not os.path.exists(lib_path),
             f"`make fclean` also removes {NAME}",
+            detail=presence(lib_path),
             title='fclean — library',
             result='removed',
         )
@@ -197,12 +223,14 @@ def run_libft_makefile(student_file: str) -> bool:
         check(
             code == 0,
             "`make re` exits successfully from a clean tree",
+            detail=exit_status("re", code),
             title='re',
             result='command succeeded',
         )
         check(
             os.path.exists(lib_path),
             f"`make re` rebuilds {NAME}",
+            detail=presence(lib_path),
             title='re — library',
             result='rebuilt',
         )
@@ -212,12 +240,14 @@ def run_libft_makefile(student_file: str) -> bool:
         check(
             code == 0,
             "`make all` exits successfully",
+            detail=exit_status("all", code),
             title='all',
             result='command succeeded',
         )
         check(
             os.path.exists(lib_path),
             f"explicit `make all` also builds {NAME}",
+            detail=presence(lib_path),
             title='all — library',
             result=NAME + ' created',
         )
@@ -229,6 +259,7 @@ def run_libft_makefile(student_file: str) -> bool:
         check(
             code == 0 and os.path.exists(lib_path),
             f"`make {NAME}` (the $(NAME) rule) builds the library",
+            detail=f"{exit_status(NAME, code)}; {presence(lib_path)}",
             title='Library target', result=NAME + ' created',
         )
 

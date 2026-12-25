@@ -2,7 +2,7 @@ import os
 from typing import Optional
 
 from utils.compiler import compile_source
-from utils.runner import run_test_case
+from utils.runner import run_test_case, signal_text
 from utils.ui import print_command_execution, print_test_fail, print_test_pass
 from utils.result_lines import print_exercise_result
 
@@ -120,7 +120,7 @@ def run_C12_ex06(student_file: str) -> bool:
         print_test_fail(
             total_count,
             "free_fct=NULL on a non-empty list: crashed",
-            actual=f"signal {-code}",
+            actual=signal_text(-code),
         )
     else:
         print_test_pass(

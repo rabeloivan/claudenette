@@ -14,6 +14,27 @@ from utils.build_dir import built_path
 _, core_hard_limit = resource.getrlimit(resource.RLIMIT_CORE)
 resource.setrlimit(resource.RLIMIT_CORE, (0, core_hard_limit))
 RUNTIME_ISSUES = []
+# Opens the line a crash adds to the program's output.
+CRASH_MARKER = '[crashed: '
+SIGNAL_NAMES = {
+    signal.SIGILL: 'illegal instruction',
+    signal.SIGTRAP: 'trap',
+    signal.SIGABRT: 'abort',
+    signal.SIGBUS: 'bus error',
+    signal.SIGFPE: 'floating point exception',
+    signal.SIGKILL: 'killed',
+    signal.SIGSEGV: 'segmentation fault',
+    signal.SIGPIPE: 'broken pipe',
+    signal.SIGTERM: 'terminated',
+}
+
+
+def signal_text(number: int) -> str:
+    """Name a signal as a shell does: 'segmentation fault (signal 11)'."""
+    names = {int(key): name for key, name in SIGNAL_NAMES.items()}
+    if number in names:
+        return f'{names[number]} (signal {number})'
+    return f'signal {number}'
 
 
 class TestUnavailable(RuntimeError):
@@ -354,9 +375,11 @@ def run_test_case(
         # ask whether an error was reported at all.
         if process.returncode < 0:
             RUNTIME_ISSUES.append(
-                f"Program crashed (signal {-process.returncode})"
+                f"Program crashed: {signal_text(-process.returncode)}"
             )
-            stdout_text += f"\n[killed by signal {-process.returncode}]"
+            stdout_text += (
+                f"\n{CRASH_MARKER}{signal_text(-process.returncode)}]"
+            )
         return stdout_text, stderr_data.decode("latin-1"), process.returncode
 
     except Exception as e:

@@ -11,7 +11,7 @@ from typing import Any, Optional, Union
 from tests.case_kit import check_factory, report_counts
 from tests.python_tree import run_tree_tool
 from tests.python_verdicts import record_mypy, skip_mypy
-from utils.runner import TestUnavailable, run_test_case
+from utils.runner import TestUnavailable, run_test_case, signal_text
 from utils.ui import home_path, print_command_execution, print_test_section
 from .cases import BENCH, INVALID, SOLVABLE, UNSOLVABLE
 from tests.python_project import copy_tree
@@ -132,7 +132,9 @@ def crashed(output: str, error: str, code: int) -> str:
     """Describe how a run crashed, or return an empty string."""
     if code < 0:
         return (
-            'timed out' if error == 'TIMEOUT' else f'killed by signal {-code}'
+            'timed out'
+            if error == 'TIMEOUT'
+            else f'crashed: {signal_text(-code)}'
         )
     if 'Traceback (most recent call last)' in output + error:
         return 'a Python traceback instead of an error message'

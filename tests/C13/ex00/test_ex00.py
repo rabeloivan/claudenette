@@ -1,4 +1,5 @@
 import os
+import re
 
 from utils.compiler import compile_source
 from utils.runner import run_test_case
@@ -14,6 +15,19 @@ FREE_TRACKER = os.path.join(
 
 C13_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS_UTILS = os.path.join(C13_DIR, "harness_utils.c")
+
+
+def node_fields(output: str) -> str:
+    """Name the fields the harness prints as A<item>,<left is NULL>,<right is
+    NULL>; any other output is returned as it is.
+    """
+    match = re.fullmatch(r'A(-?\d+),([01]),([01])(.*)', output, re.S)
+    if not match:
+        return 'NULL' if output == 'N' else output
+    left, right = (
+        'NULL' if flag == '1' else 'not NULL' for flag in match.group(2, 3)
+    )
+    return f'item={match[1]}, left={left}, right={right}{match[4]}'
 
 
 def run_C13_ex00(student_file: str) -> bool:
@@ -46,16 +60,16 @@ def run_C13_ex00(student_file: str) -> bool:
         if actual == expected_str:
             print_test_pass(
                 i,
-                f"{desc}: node fields (item/left/right) {expected_str} as"
-                " expected",
+                f"{desc}: node fields {node_fields(expected_str)}"
+                " as expected",
             )
             passed_count += 1
         else:
             print_test_fail(
                 i,
                 f"{desc}: node fields not as expected",
-                expected=expected_str,
-                actual=actual,
+                expected=node_fields(expected_str),
+                actual=node_fields(actual),
             )
 
     print_exercise_result(

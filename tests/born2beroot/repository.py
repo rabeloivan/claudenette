@@ -282,9 +282,7 @@ def _grade(path: Any, counter: Any) -> Any:
     return (
         'the signature matches none of the disks found ('
         + listing
-        + '). The disk changes as soon as the VM starts: sign it again, or'
-        ' keep the signed copy (a duplicate or a snapshot) where Claudenette'
-        ' can find it'
+        + ')'
     )
 
 

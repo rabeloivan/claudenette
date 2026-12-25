@@ -7,6 +7,7 @@ import re
 from itertools import groupby, zip_longest
 from typing import Any
 
+from utils.runner import CRASH_MARKER
 from utils.ui import CasePresentation, display_str
 
 RANGE_RULES = {
@@ -120,12 +121,13 @@ def readable_result(function: Any, value: Any) -> Any:
                 ' source unchanged; no leaks'
             )
     if function == 'ft_split':
-        match = re.fullmatch(r'((?:\[.*\])?)\|(\d+)', value, re.S)
+        match = re.fullmatch(r'((?:\[.*\])?)\|(\d+)(; .*)?', value, re.S)
         if match:
             unit = 'word' if match[2] == '1' else 'words'
             return (
                 f'{match[2]} {unit}:'
                 f' {display_str(match[1]) if match[1] else "empty array"}'
+                f'{match[3] or ""}'
             )
     return value
 
@@ -200,11 +202,11 @@ def failure_values(
         return description, expected, actual
     if function in RANGE_RULES:
         description = range_description(function, args)
-        if '[killed by signal ' in actual:
+        if CRASH_MARKER in actual:
             return (
                 description,
                 'all inputs handled without a crash',
-                actual[actual.index('[killed by signal '):],
+                actual[actual.index(CRASH_MARKER):],
             )
         conversion = function in ('ft_toupper', 'ft_tolower')
         wanted = expected.split(',') if conversion else list(expected)

@@ -6,12 +6,9 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterator, Optional
 
-from rich.console import Console
 from rich.table import Table
 from rich.text import Text
 from utils.runner import RUNTIME_ISSUES, TestInconclusive, TestUnavailable
-
-console = Console()
 
 
 @dataclass
@@ -248,11 +245,11 @@ def start_compact_report(names: list[str]) -> None:
 def compact_report(name: str, status: str, report: Optional[Report] = None,
                    cases: Optional[list[Case]] = None) -> None:
     """Print one entry's compact line and the details of its failures."""
+    from utils.ui import BANNER_WIDTH, console, print_test_stage
     global _header_shown
     report = report or Report()
     staged = ('ft_printf', 'get_next_line', 'push_swap', 'checker', 'codexion')
     if not _header_shown and (name.startswith(staged) or report.stages):
-        from utils.ui import print_test_stage
         print_test_stage(reset_index=False)
     cases = report.cases if cases is None else cases
     passed = sum(case.passed is True for case in cases)
@@ -306,7 +303,7 @@ def compact_report(name: str, status: str, report: Optional[Report] = None,
         padding=(0, 1),
         pad_edge=False,
         show_header=not _header_shown,
-        width=min(92, console.width),
+        width=BANNER_WIDTH,
     )
     table.add_column('FUNCTION', width=_name_width, no_wrap=False)
     table.add_column('TESTS', ratio=1, justify='center')
@@ -318,6 +315,7 @@ def compact_report(name: str, status: str, report: Optional[Report] = None,
 
 def finish_compact_report() -> None:
     """Print the compact report's legend and, for rush00, its summary."""
+    from utils.ui import console
     console.print()
     legend = 'TESTS: ✓ passed  ✖ failed  ' + (
         '? inconclusive  ' if _inconclusive_shown else ''
