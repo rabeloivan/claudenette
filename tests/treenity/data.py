@@ -6,9 +6,11 @@ tests/treenity/data/ first, then in the submission, for the binaries themselves
 or the subject's tree-nity-attachments.tar.gz, and uses them only when every
 byte matches.
 """
+import atexit
 import hashlib
 import os
 from pathlib import Path
+import shutil
 import stat
 import tarfile
 import tempfile
@@ -100,14 +102,18 @@ def find(root: Path) -> Any:
     return None
 
 
+def _scratch() -> Path:
+    """A new directory for the binaries, removed when the run ends."""
+    directory = tempfile.mkdtemp(prefix='claudenette-treenity-bin-')
+    atexit.register(shutil.rmtree, directory, ignore_errors=True)
+    return Path(directory)
+
+
 def _runnable(path: Path) -> Any:
     """The binary itself when it is executable, else an executable copy."""
     if os.access(path, os.X_OK):
         return Path(path)
-    copy = (
-        Path(tempfile.mkdtemp(prefix='claudenette-treenity-bin-'))
-        / Path(path).name
-    )
+    copy = _scratch() / Path(path).name
     copy.write_bytes(Path(path).read_bytes())
     copy.chmod(copy.stat().st_mode | stat.S_IXUSR)
     return copy
@@ -117,7 +123,7 @@ def _extract(archive: Path) -> Any:
     """Extract the subject's binaries from its archive into a scratch
     directory.
     """
-    target = Path(tempfile.mkdtemp(prefix='claudenette-treenity-bin-'))
+    target = _scratch()
     with tarfile.open(archive) as tar:
         for member in tar.getmembers():
             parts = Path(member.name).parts

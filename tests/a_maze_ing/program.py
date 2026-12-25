@@ -5,11 +5,12 @@ import os
 from pathlib import Path
 import re
 import shlex
-import signal
 import subprocess
 import sys
 import time
 from typing import Optional, Union
+
+from utils.runner import stop_running
 
 from .cases import OUTPUT
 
@@ -17,6 +18,7 @@ from .cases import OUTPUT
 MAIN = 'a_maze_ing.py'
 TIMEOUT = 30          # seconds for one run to write its maze
 SETTLE = 0.5          # the output file must stop changing for this long
+STOP_GRACE = 2        # seconds to end after SIGTERM
 CAPTURE = 200_000     # bytes of stdout/stderr kept per run
 # The program is interactive after it writes the maze: Claudenette
 # closes stdin, keeps any display off the screen where it can, and stops the
@@ -138,27 +140,13 @@ class Program:
                 size = target.stat().st_size
                 if size and size == last:
                     if time.monotonic() - stable_since >= SETTLE:
-                        self._stop(process)
+                        stop_running(process, STOP_GRACE)
                         return False
                 else:
                     last, stable_since = size, time.monotonic()
             time.sleep(0.05)
-        self._stop(process)
+        stop_running(process, STOP_GRACE)
         return True
-
-    @staticmethod
-    def _stop(process: subprocess.Popen) -> None:
-        """Terminate a process group, then kill it if needed."""
-        for sig in (signal.SIGTERM, signal.SIGKILL):
-            try:
-                os.killpg(process.pid, sig)
-            except (ProcessLookupError, PermissionError):
-                pass
-            try:
-                process.wait(timeout=2)
-                return
-            except subprocess.TimeoutExpired:
-                continue
 
     def unavailable(self, run: Run) -> str:
         """Why this run says nothing about the submission, or ''."""

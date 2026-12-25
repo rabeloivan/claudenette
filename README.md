@@ -246,7 +246,7 @@ The number after each name is the version of the subject. Directory names are ca
 | --- | --- | --- |
 | codexion (1.5) *(preview)* | `codexion` | The log is replayed against the rules: neighbours never share a dongle, cooldown, burnout logged within 10 ms, edf liveness. Also leaks and data races (ThreadSanitizer) |
 | fly-in (3.1) *(preview)* | `fly-in` or `fly_in` | Every turn is replayed: zone and link capacities, restricted and blocked zones. At most 1.25 × the optimum on the 9 maps; the bonus is the optimum. Needs the subject's map files, anywhere in your repository or in `~/claudenette/tests/fly_in/maps` |
-| call-me-maybe (1.7) *(preview)* | `call-me-maybe` or `call_me_maybe` | The static checks (structure, forbidden packages, lint) always run. The program run needs `uv`, and your project run once with internet (`uv sync`, then your program) so its packages and Qwen/Qwen3-0.6B are cached; otherwise it is UNKNOWN. The 5-minute limit is measured on your machine |
+| call-me-maybe (1.7) *(preview)* | `call-me-maybe` or `call_me_maybe` | The static checks (structure, forbidden packages, lint) always run. The program run needs `uv`, and your project run once with internet (`uv sync`, then your program) so its packages and Qwen/Qwen3-0.6B are cached; otherwise it is UNKNOWN. The 5-minute limit is measured on your machine: without a GPU, going over it is UNKNOWN, not KO |
 
 </details>
 

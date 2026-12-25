@@ -85,6 +85,7 @@ OUTPUT_LIMIT = 16 * 1024 * 1024
 OUTPUT_LIMIT_MARKER = f"[output exceeded {OUTPUT_LIMIT // (1024 * 1024)} MiB]"
 # what a pipe reported writable accepts without blocking (POSIX PIPE_BUF)
 _PIPE_CHUNK = 512
+PS_TIMEOUT = 5
 
 
 class OutputLimitExceeded(subprocess.TimeoutExpired):
@@ -111,6 +112,88 @@ def kill_group(process: subprocess.Popen) -> None:
     try:
         os.killpg(process.pid, signal.SIGKILL)
     except (ProcessLookupError, PermissionError):
+        pass
+
+
+def descendants(pid: int) -> list[int]:
+    """Return every process started below pid, none when ps cannot tell."""
+    try:
+        listed = subprocess.run(
+            ["ps", "-A", "-o", "pid=,ppid="],
+            capture_output=True, text=True, timeout=PS_TIMEOUT,
+        ).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    children: dict[int, list[int]] = {}
+    for row in listed.splitlines():
+        child, parent = map(int, row.split())
+        children.setdefault(parent, []).append(child)
+    found = [pid]
+    for parent in found:
+        found.extend(children.get(parent, []))
+    return found[1:]
+
+
+def kill_running(process: subprocess.Popen) -> None:
+    """SIGKILL a program that has not ended, with all it started.
+
+    A child in a session of its own is outside the group: a sandbox worker in
+    an endless loop kept a core busy after the grading. It is found through
+    its parents, so before any of them dies."""
+    below = descendants(process.pid) if process.poll() is None else []
+    _kill_started(process, below)
+
+
+def _kill_started(process: subprocess.Popen, below: list[int]) -> None:
+    """SIGKILL a program's group and the descendants listed before it was
+    asked to stop."""
+    kill_group(process)
+    for pid in below:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+
+
+def _exists(pid: int) -> bool:
+    """Whether a process of this user has that number."""
+    try:
+        os.kill(pid, 0)
+    except (ProcessLookupError, PermissionError):
+        return False
+    return True
+
+
+def stop_running(process: subprocess.Popen, grace: float) -> None:
+    """Ask a program to end, then SIGKILL what is left of all it started.
+
+    The list comes first: a program that obeys leaves its children without a
+    parent."""
+    below = descendants(process.pid) if process.poll() is None else []
+    end_started(process, below, grace)
+
+
+def end_started(
+    process: subprocess.Popen, below: list[int], grace: float
+) -> None:
+    """SIGTERM a program's group, then SIGKILL it and the listed descendants
+    after grace seconds.
+
+    The descendants get that time too: a virtual display then removes its lock
+    file."""
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        pass
+    deadline = time.monotonic() + grace
+    while time.monotonic() < deadline and (
+        process.poll() is None or any(map(_exists, below))
+    ):
+        time.sleep(0.02)
+    _kill_started(process, below)
+    try:
+        process.wait(timeout=grace)
+    except subprocess.TimeoutExpired:
         pass
 
 
@@ -245,12 +328,12 @@ def run_capped(
             process, cast(Optional[bytes], input), timeout, limit
         )
     except BaseException:
-        kill_group(process)
+        kill_running(process)
         process.kill()
         process.wait()
         raise
     if why is not None:
-        kill_group(process)
+        kill_running(process)
         process.kill()
     process.wait()
     for stream in (process.stdin, process.stdout, process.stderr):
@@ -346,11 +429,11 @@ def run_test_case(
                     process, input_bytes, timeout, OUTPUT_LIMIT
                 )
             except BaseException:
-                kill_group(process)
+                kill_running(process)
                 process.kill()
                 raise
             if why is not None:
-                kill_group(process)
+                kill_running(process)
                 process.kill()
             if why == "timeout":
                 RUNTIME_ISSUES.append(f"Program timed out after {timeout:g}s")

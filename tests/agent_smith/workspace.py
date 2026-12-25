@@ -4,13 +4,12 @@ import atexit
 import os
 from pathlib import Path
 import shutil
-import signal
 import subprocess
 import tempfile
 from typing import Any, Optional
 
 from tests.python_project import ignored_part
-from utils.runner import TestUnavailable
+from utils.runner import TestUnavailable, kill_running
 from utils.ui import print_command_execution, running
 
 SYNC_TIMEOUT = 900
@@ -127,8 +126,8 @@ class Workspace:
         extra_env: Optional[dict[str, str]] = None,
         **kwargs: Any,
     ) -> Any:
-        """A process of the project's environment, in its own session (killed
-        with killpg)."""
+        """A process of the project's environment, in its own session (ended
+        with kill)."""
         # --project: probes may run from another directory (the sandbox's own
         # files).
         return subprocess.Popen(
@@ -168,11 +167,9 @@ class Workspace:
 
 
 def kill(process: Any) -> None:
-    """Kill a process and its whole group."""
-    try:
-        os.killpg(process.pid, signal.SIGKILL)
-    except (ProcessLookupError, PermissionError):
-        pass
+    """Kill a process and all it started: a sandbox may run its worker in a
+    session of its own."""
+    kill_running(process)
 
 
 _WORKSPACES: dict[str, Any] = {}

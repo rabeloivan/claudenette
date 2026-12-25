@@ -13,7 +13,6 @@ import platform
 import pty
 import re
 import select
-import signal
 import socket
 import struct
 import subprocess
@@ -21,11 +20,14 @@ import threading
 import time
 from typing import Any, Optional
 
+from utils.runner import stop_running
+
 GREETING = 'OK hello proto=1'
 # run-server may compile first, on slow or emulated machines
 STARTUP = 180
 REPLY = 5              # one command's reply
 EVENT = 3              # an event caused by another client
+STOP_GRACE = 3         # seconds to end after SIGTERM
 OUTPUT_LIMIT = 1 << 20
 _running: list['Server'] = []
 
@@ -133,26 +135,10 @@ class Server:
         return self.proc is not None and self.proc.poll() is None
 
     def stop(self) -> None:
-        """Terminate the server's process group, then kill it if needed."""
+        """Terminate the server, then kill what is left of all it started."""
         if self.proc is None:
             return
-        for sig in (signal.SIGTERM, signal.SIGKILL):
-            try:
-                os.killpg(self.proc.pid, sig)
-            except (ProcessLookupError, PermissionError):
-                break
-            try:
-                self.proc.wait(timeout=3)
-                break
-            except subprocess.TimeoutExpired:
-                continue
-        # A server that left make's group (setsid, a daemon) is still found by
-        # its port.
-        for pid in _group_pids(self.proc.pid):
-            try:
-                os.kill(pid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                pass
+        stop_running(self.proc, STOP_GRACE)
         if self in _running:
             _running.remove(self)
         self.proc = None

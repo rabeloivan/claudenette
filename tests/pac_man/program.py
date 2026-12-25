@@ -6,14 +6,13 @@ import os
 from pathlib import Path
 import platform
 import shutil
-import signal
 import subprocess
 import tempfile
 import time
 from typing import Optional, Sequence, Union
 
 from tests.python_project import copy_tree, crash_signal
-from utils.runner import TestUnavailable, run_capped
+from utils.runner import TestUnavailable, run_capped, stop_running
 from utils.ui import running
 
 from .checks import LAUNCHER, graphics_library
@@ -23,6 +22,9 @@ ALIVE = 5            # seconds a configuration must keep the game running
 
 
 END_LIMIT = 20       # seconds a command-line error has to end the program
+
+
+STOP_GRACE = 3       # seconds to end after SIGTERM
 
 
 CAPTURE = 200_000    # bytes of output kept per run
@@ -248,22 +250,8 @@ class Program:
                     time.sleep(0.05)
             seconds = time.monotonic() - start
             if alive:
-                _stop(process)
+                stop_running(process, STOP_GRACE)
         output = out_path.read_bytes()[:CAPTURE].decode('utf-8', 'replace')
         return Run(
             output, None if alive else process.returncode, seconds, alive
         )
-
-
-def _stop(process: subprocess.Popen) -> None:
-    """Terminate a process group, then kill it if needed."""
-    for sig in (signal.SIGTERM, signal.SIGKILL):
-        try:
-            os.killpg(process.pid, sig)
-        except (ProcessLookupError, PermissionError):
-            pass
-        try:
-            process.wait(timeout=3)
-            return
-        except subprocess.TimeoutExpired:
-            continue

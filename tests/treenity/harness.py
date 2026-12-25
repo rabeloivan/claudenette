@@ -1,17 +1,18 @@
 """Running ./server and ./client: background processes and timeouts."""
-import os
 from pathlib import Path
 import signal
 import subprocess
 import threading
 import time
 from typing import Any, Optional, Sequence, Union
-from utils.runner import run_capped
+from utils.runner import (descendants, end_started, kill_running,
+                          run_capped)
 
 # one management command; generous for emulated machines
 CLIENT_TIMEOUT = 15
 WAIT = 15               # a message or an exit the subject expects
 SHUTDOWN = 5            # the subject's commit timeout
+STOP_GRACE = 3          # what a program started, once it has ended
 SHUTDOWN_GRACE = 5      # scheduling margin on top of it
 OUTPUT_LIMIT = 4 << 20  # bytes kept per stream
 
@@ -110,10 +111,7 @@ class Process:
 
     def kill(self) -> None:
         """Kills the process and everything it started."""
-        try:
-            os.killpg(self.proc.pid, signal.SIGKILL)
-        except (ProcessLookupError, PermissionError):
-            pass
+        kill_running(self.proc)
         try:
             self.proc.wait(5)
         except subprocess.TimeoutExpired:
@@ -188,6 +186,10 @@ class Session:
         """Terminate every process the session started, then kill what
         remains.
         """
+        # Listed first: a program that obeys leaves its children without a
+        # parent.
+        below = {process: descendants(process.proc.pid)
+                 for process in self.started if process.proc.poll() is None}
         for process in reversed(self.started):
             if process.proc.poll() is None:
                 process.signal(signal.SIGTERM)
@@ -196,6 +198,8 @@ class Session:
             left = max(0.1, deadline - time.monotonic())
             if process.wait(left) is None:
                 process.kill()
+            if process in below:
+                end_started(process.proc, below[process], STOP_GRACE)
 
 
 def consumed(process: Process, header_lines: Any = 1) -> Any:

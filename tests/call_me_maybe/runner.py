@@ -8,9 +8,9 @@ import shutil
 import subprocess
 import tempfile
 import time
-from typing import Any, Callable, Optional, Union
+from typing import Callable, NamedTuple, Optional, Union
 
-from tests.case_kit import check_factory, report_counts
+from tests.case_kit import Cases, report_entry
 from tests.python_tree import run_tree_tool
 from tests.python_verdicts import record_mypy, skip_mypy
 from utils.runner import TestUnavailable
@@ -33,6 +33,21 @@ MODEL = 'Qwen/Qwen3-0.6B'
 RUN = ['uv', 'run', '--offline', '--frozen', 'python', '-m', 'src']
 SYNC_TIMEOUT = 900
 ERROR_TIMEOUT = 180
+GPU_TIMEOUT = 120
+# The project's own PyTorch answers: it is what decides where the model runs.
+GPU_PROBE = (
+    'import torch; '
+    'print(torch.cuda.is_available() or torch.backends.mps.is_available())'
+)
+
+
+class Run(NamedTuple):
+    """One run of the program; code is None when it was stopped."""
+
+    stdout: str
+    stderr: str
+    code: Optional[int]
+    seconds: float
 
 
 def copy_tree(root: Union[str, Path], destination: Path) -> Path:
@@ -53,10 +68,10 @@ def copy_tree(root: Union[str, Path], destination: Path) -> Path:
     return destination
 
 
-def _static(root: Path) -> list[int]:
+def _static(root: Path) -> Cases:
     """Grade the static part: structure, imports, models and the Makefile."""
-    counter = [0, 0]
-    check = check_factory(counter)
+    cases = Cases()
+    check = cases.check
     print_command_execution('Python tests for call me maybe (no model needed)')
     files = [str(p) for p in source_files(root)]
 
@@ -120,7 +135,7 @@ def _static(root: Path) -> list[int]:
         title='Project',
         value='complete',
     )
-    return counter
+    return cases
 
 
 def model_snapshot() -> Optional[Path]:
@@ -160,8 +175,8 @@ def run_program(
     arguments: list[str],
     timeout: float,
     limit: Optional[int] = None,
-) -> tuple[str, str, Optional[int], float]:
-    """(stdout, stderr, exit code or None on timeout, seconds)."""
+) -> Run:
+    """Run the program on the model; return what it did."""
     start = time.monotonic()
     try:
         with running('Running your program with the LLM', limit):
@@ -174,7 +189,7 @@ def run_program(
                 timeout=timeout,
                 stdin=subprocess.DEVNULL,
             )
-        return (
+        return Run(
             done.stdout,
             done.stderr,
             done.returncode,
@@ -186,7 +201,24 @@ def run_program(
             if isinstance(exc.stdout, bytes)
             else ''
         )
-        return out, '', None, time.monotonic() - start
+        return Run(out, '', None, time.monotonic() - start)
+
+
+def has_gpu(project: Union[str, Path]) -> bool:
+    """Whether the project's PyTorch finds a GPU on this machine."""
+    try:
+        done = run_capped(
+            [*RUN[:-2], '-c', GPU_PROBE],
+            cwd=project,
+            env=environment(),
+            capture_output=True,
+            text=True,
+            timeout=GPU_TIMEOUT,
+            stdin=subprocess.DEVNULL,
+        )
+    except subprocess.TimeoutExpired:
+        return False
+    return done.returncode == 0 and done.stdout.split()[-1:] == ['True']
 
 
 def _traceback(text: str) -> bool:
@@ -208,28 +240,39 @@ def _write_inputs(folder: Path, prompt_set: PromptSet) -> tuple[Path, Path]:
     return functions, prompts
 
 
+def _too_slow(cases: Cases, title: str, actual: str, call: str,
+              gpu_found: Callable[[], bool]) -> None:
+    """Report a run over the time limit: a failure with a GPU, no verdict
+    without one.
+
+    On a CPU the same program can take twice as long from one run to the
+    next, so the time there says more about the machine than the program."""
+    expected = f'all prompts in under {TIME_LIMIT} s'
+    if gpu_found():
+        cases.check(False, title, expected, actual, call=call, title=title)
+    else:
+        cases.verdict((None, f'{actual} on a machine without a GPU'), title,
+                      expected, title)
+
+
 def _judge(
-    check: Callable[..., bool],
+    cases: Cases,
     prompt_set: PromptSet,
     output: Path,
-    stdout: str,
-    stderr: str,
-    code: Optional[int],
-    seconds: float,
+    run: Run,
     call: str,
     label: str,
-) -> None:
-    """Check the program's output file against a prompt set."""
+    gpu_found: Callable[[], bool],
+) -> bool:
+    """Check the program's output file against a prompt set; return whether
+    the program ended, so that there was an output to check.
+    """
+    check = cases.check
+    stdout, stderr, code, seconds = run
     if code is None:
-        check(
-            False,
-            f'{label}: finishes',
-            f'under {TIME_LIMIT} s',
-            f'still running after ' f'{seconds:.0f} s',
-            call=call,
-            title=label,
-        )
-        return
+        _too_slow(cases, label, f'still running after {seconds:.0f} s', call,
+                  gpu_found)
+        return False
     if _traceback(stdout + stderr) or not output.is_file():
         actual = (
             'a Python traceback: ' + (stderr or stdout).strip()[-400:]
@@ -245,7 +288,7 @@ def _judge(
             call=call,
             title=label,
         )
-        return
+        return True
     text = output.read_text(encoding='utf-8', errors='replace')
     problems = validity_problems(
         text, prompt_set.prompts, prompt_set.functions
@@ -271,22 +314,17 @@ def _judge(
             title=f'{label} — accuracy',
             value=detail,
         )
-    check(
-        seconds <= TIME_LIMIT,
-        (
-            f'{label}: {seconds:.0f} s'
-            if seconds <= TIME_LIMIT
-            else f'{label}: speed'
-        ),
-        f'all prompts in under {TIME_LIMIT} s',
-        f'{seconds:.0f} s',
-        call=call,
-        title=f'{label} — speed',
-        value=f'{seconds:.0f} s',
-    )
+    if seconds > TIME_LIMIT:
+        _too_slow(cases, f'{label} — speed', f'{seconds:.0f} s', call,
+                  gpu_found)
+    else:
+        check(True, f'{label}: {seconds:.0f} s',
+              f'all prompts in under {TIME_LIMIT} s', '', call=call,
+              title=f'{label} — speed', value=f'{seconds:.0f} s')
+    return True
 
 
-def _behaviour(root: Path) -> list[Any]:
+def _behaviour(root: Path) -> Cases:
     """Grade the run: the program on each prompt set with the real model."""
     missing = []
     if shutil.which('uv') is None:
@@ -300,8 +338,8 @@ def _behaviour(root: Path) -> list[Any]:
         raise TestUnavailable(
             'the program cannot run here: ' + '; '.join(missing)
         )
-    counter = [0, 0]
-    check = check_factory(counter)
+    cases = Cases()
+    unfinished = False
     with tempfile.TemporaryDirectory(prefix='claudenette-cmm-') as directory:
         temp = Path(directory)
         project = copy_tree(root, temp / 'project')
@@ -333,11 +371,11 @@ def _behaviour(root: Path) -> list[Any]:
         print_test_section('Default paths: data/input to data/output')
         _write_inputs(project / 'data' / 'input', EXAMPLE)
         output = project / 'data' / 'output' / 'function_calls.json'
-        stdout, stderr, code, seconds = run_program(
-            project, [], TIME_LIMIT + 60, TIME_LIMIT
-        )
-        _judge(check, EXAMPLE, output, stdout, stderr, code, seconds,
-               shlex.join(RUN[:2] + RUN[4:]), 'default inputs')
+        run = run_program(project, [], TIME_LIMIT + 60, TIME_LIMIT)
+        if not _judge(cases, EXAMPLE, output, run,
+                      shlex.join(RUN[:2] + RUN[4:]), 'default inputs',
+                      lambda: has_gpu(project)):
+            unfinished = True
 
         print_test_section(
             'Other prompts and functions (--functions_definition, --input, '
@@ -359,7 +397,7 @@ def _behaviour(root: Path) -> list[Any]:
                 '--output',
                 str(output),
             ]
-            stdout, stderr, code, seconds = run_program(
+            run = run_program(
                 project, arguments, TIME_LIMIT + 60, TIME_LIMIT
             )
             call = shlex.join(
@@ -374,17 +412,9 @@ def _behaviour(root: Path) -> list[Any]:
                     'calls.json',
                 ]
             )
-            _judge(
-                check,
-                prompt_set,
-                output,
-                stdout,
-                stderr,
-                code,
-                seconds,
-                call,
-                prompt_set.label,
-            )
+            if not _judge(cases, prompt_set, output, run, call,
+                          prompt_set.label, lambda: has_gpu(project)):
+                unfinished = True
 
         print_test_section('Broken inputs (a clear error, never a traceback)')
         for index, (description, which, content) in enumerate(BROKEN):
@@ -404,20 +434,18 @@ def _behaviour(root: Path) -> list[Any]:
                 '--output',
                 str(output),
             ]
-            stdout, stderr, code, seconds = run_program(
-                project, arguments, ERROR_TIMEOUT
-            )
-            text = (stdout + stderr).strip()
+            run = run_program(project, arguments, ERROR_TIMEOUT)
+            text = (run.stdout + run.stderr).strip()
             problem = (
                 'still running after the time limit'
-                if code is None
+                if run.code is None
                 else (
                     'a Python traceback'
                     if _traceback(text)
                     else 'no message at all' if not text else ''
                 )
             )
-            check(
+            cases.check(
                 not problem,
                 f'handles {description}',
                 'a clear error message, no ' 'traceback, the run ends',
@@ -425,14 +453,18 @@ def _behaviour(root: Path) -> list[Any]:
                 title=f'Handles {description}',
                 value='clear error',
             )
-    return counter
+    passed, total = cases.counter
+    if unfinished and passed + len(cases.notes) == total:
+        # An answer nobody could read is no reason for a full score.
+        raise TestUnavailable(' '.join(cases.notes))
+    return cases
 
 
 def run_static(path: str) -> bool:
     """Grade the static entry."""
-    return report_counts('call-me-maybe', _static, path)
+    return report_entry('call-me-maybe', _static)
 
 
 def run_behaviour(path: str) -> bool:
     """Grade the run entry."""
-    return report_counts('call-me-maybe run', _behaviour, path)
+    return report_entry('call-me-maybe run', _behaviour)
